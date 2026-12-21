@@ -36,6 +36,9 @@
    const bin=atob(d.b64), a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i);
    const url=URL.createObjectURL(new Blob([a],{type:d.mime||'application/octet-stream'})); const l=document.createElement('a'); l.href=url; l.download=d.name; document.body.appendChild(l); l.click(); setTimeout(()=>{URL.revokeObjectURL(url); l.remove();},1000);
   }).catch(e=>alert(e.message)); };
+ B.copyAtt=function(u,key,field){ const id=+String(u).replace('att:',''); if(!id||(B.att&&B.att[key]&&B.att[key][field])) return;
+  RT.call('rt_download',{p_token:tok,p_id:id}).then(d=>RT.call('rt_upload',{p_token:tok,p_form:key,p_field:field,p_name:d.name,p_mime:d.mime||'',p_b64:d.b64}))
+   .then(d=>{ if(d){ B.forms=d.forms; B.att=d.att; } }).catch(()=>{}); };
  B.viewUrl=id=>'index.html?view='+id;
  B.act=function(id,body){ const x=RT.callSync('rt_action',{p_token:tok,p_id:+id,p_to:body.to,p_res:body.res||null,p_note:body.note||null,p_rec:body.rec||null,p_no:body.no||null});
   if(!x.ok){ if(x.msg!=='AUTH') alert(x.msg); return false; } return true; };

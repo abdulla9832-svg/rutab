@@ -5901,6 +5901,7 @@ const L_TEACH=[{k:'teach',t:'التدريس الجامعي',cols:[FC('المرح
 const L_SERV={k:'serv',t:'خدمة المجتمع',cols:[FC('عنوان الخدمة'),FC('نوع الخدمة'),FC('مدة الخدمة'),FC('الجهة المستفيدة'),FC('تاريخ البدء','d')]};
 const L_EXTRA={k:'extraAtt',t:'مستندات إضافية',cols:[FC('اسم المستند'),FC('وصف المستند'),FC('المستند المؤيد','f')]};
 /* القوائم المشتركة بين الترقية والتعيين والإنتاج العلمي */
+const F_SHARED_FILES=new Set(['hid','cv','cvEn','decision']);
 const LCOMMON=new Set(['quals','jobs','admin','arts','acc','confs','books','research','confAtt','courses','mem','ref','teach','clinics','sup','serv']);
 const REPORT=(nameLab)=>[FQ('rName',nameLab,'t',1),FQ('abs','ملخص البرنامج (بما لا يزيد على 250 كلمة)','ta',1,{words:250}),FQ('intro','المقدمة','ta',1),FQ('goal','الهدف','ta',1),FQ('lit','مراجعة الدراسات السابقة','ta'),FQ('method','منهجية البرنامج ومراحله وخطة العمل','ta',1),FQ('results','النتائج والمناقشة','ta',1)];
 const TRIP=(w)=>({t:'التعليق على رحلة '+w,f:[FQ('obst','العقبات التي واجهتك في '+w,'ta',1),FQ('over','سبل التغلب عليها','ta',1),FQ('sugg','التوصيات والمقترحات للبحث والتطوير','ta',1)]});
@@ -6009,14 +6010,14 @@ function fListsOf(def){ return def.s.flatMap(st=>st.lists||[]); }
 function fFieldsOf(def){ return def.s.flatMap(st=>st.f||[]); }
 /* تعبئة الحقول الفارغة من الملف ومما أُدخل سابقًا */
 function fPrefill(key,S){ if(window.RT_BOOT&&RT_BOOT.viewOnly) return; const def=FORMS[key], c=fCom();
- fFieldsOf(def).forEach(([k,lab,type])=>{ if(type==='c') return; if(S.v[k]) return; const x=(FCOMMON.has(k)&&c.v[k])||fMePre(k); if(x){ S.v[k]=x; S.pre[k]=1; } });
+ fFieldsOf(def).forEach(([k,lab,type])=>{ if(type==='c') return; if(S.v[k]) return; if(type==='f'&&F_SHARED_FILES.has(k)&&c.f&&c.f[k]){ S.v[k]=c.f[k].name; S.pre[k]=4; if(window.RT_BOOT&&RT_BOOT.copyAtt&&c.f[k].att&&c.f[k].form!==key) RT_BOOT.copyAtt(c.f[k].att,key,k); return; } const x=(FCOMMON.has(k)&&c.v[k])||fMePre(k); if(x){ S.v[k]=x; S.pre[k]=1; } });
  fListsOf(def).forEach(L=>{ if((S.l[L.k]||[]).length) return;
   if(LCOMMON.has(L.k)&&(c.l[L.k]||[]).length){ S.l[L.k]=JSON.parse(JSON.stringify(c.l[L.k])); S.pre['L:'+L.k]=1; }
   else if(L.pre){ const row=L.pre.map(k=>(c.v[k]||fMePre(k)||'')); if(row.some(Boolean)){ S.l[L.k]=[row]; S.pre['L:'+L.k]=1; } } }); }
 const F_HIJ={pG:'pH',regG:'regH'};
 function fHijri(g){ try{ const d=new Date(g+'T12:00:00'); if(isNaN(d)) return ''; return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(d); }catch(e){ return ''; } }
 function fDays(a,b){ const x=new Date(a),y=new Date(b); return (isNaN(x)||isNaN(y))?0:Math.round((y-x)/864e5)+1; }
-function fSetV(key,S,k,val){ let more=false; S.v[k]=val; delete S.pre[k];
+function fSetV(key,S,k,val){ let more=false; S.v[k]=val; delete S.pre[k]; if(F_SHARED_FILES.has(k)&&val){ const c=fCom(); c.f=c.f||{}; c.f[k]={name:val,form:key,att:(window.RT_BOOT&&RT_BOOT.att&&RT_BOOT.att[key]&&RT_BOOT.att[key][k])||''}; store.set('fcommon',c); }
  if(F_HIJ[k]&&val&&!S.v[F_HIJ[k]]){ const h=fHijri(val); if(h){ S.v[F_HIJ[k]]=h; S.pre[F_HIJ[k]]=2; more=true; } }
  if((k==='from'||k==='to')&&S.v.from&&S.v.to){ const n=fDays(S.v.from,S.v.to); if(n>0){ S.v.days=String(n); S.pre.days=3; more=true; } } if(FCOMMON.has(k)){ const c=fCom(); c.v[k]=val; store.set('fcommon',c); } fPut(key,S); return more; }
 function fSetL(key,S,lk){ delete S.pre['L:'+lk]; if(LCOMMON.has(lk)){ const c=fCom(); c.l[lk]=S.l[lk]; store.set('fcommon',c); } fPut(key,S); }
@@ -6044,13 +6045,41 @@ function fCheck(key,S){ const def=FORMS[key], miss=[];
 function fStepMiss(key,S){ const m={}; fCheck(key,S).forEach(([i])=>m[i]=(m[i]||0)+1); return m; }
 function fPct(key,S){ const def=FORMS[key]; let tot=0,ok=0; def.s.forEach(st=>{ if(st.when&&!st.when(S.v)) return; (st.f||[]).forEach(([k,,,req,opt])=>{ if(!req||(opt&&opt.when&&!opt.when(S.v))) return; tot++; if(S.v[k]) ok++; }); (st.lists||[]).forEach(L=>{ if(!L.req) return; tot++; if((S.l[L.k]||[]).some(r=>r&&r.some(Boolean))) ok++; }); }); return tot?Math.round(ok*100/tot):100; }
 const F_ST={draft:'مسودة',sent:'لدى رئيس القسم',fwd:'لدى عميد الكلية',cmt:'لدى اللجنة العلمية المختصة',council:'معروض على المجلس العلمي',ret:'معاد لاستكمال النواقص',done:'صدر قرار المجلس العلمي'};
+function fAgo(d){ const n=Math.max(0,Math.floor((Date.now()-new Date(d))/864e5)); return n===0?'اليوم':n===1?'يوم':n===2?'يومين':n<=10?n+' أيام':n+' يومًا'; }
 const F_LOCK=['sent','fwd','cmt','council','done'], F_OPEN=['sent','fwd','cmt','council','ret'];
 const F_DOC='https://sc.iau.edu.sa/publicDoc/';
 const F_GUIDE={promo:['الترقيات',F_DOC+'اجراءات وضوابط شؤون المجلس العلمي - الترقيات.pdf'],appoint:['التعيين','https://www.iau.edu.sa/ar/administration/offices-of-the-vice-presidents/office-of-the-vice-president-for-scientific-research-and-innovation/scientific-council/scientific-council-services'],pub:['النشر العلمي',F_DOC+'اجراءات وضوابط شؤون المجلس العلمي -النشر العلمي .pdf'],judge:['النشر العلمي',F_DOC+'اجراءات وضوابط شؤون المجلس العلمي -النشر العلمي .pdf'],rpub:['المكافأة التشجيعية للنشر',F_DOC+'اجراءات وضوابط شؤون المجلس العلمي - المكافأة التشجيعية للنشر.pdf'],rdisc:['مكافأة التميز',F_DOC+'اجراءات وضوابط شؤون المجلس العلمي - مكافأة التميز.pdf'],award:['مكافأة التميز',F_DOC+'اجراءات وضوابط شؤون المجلس العلمي - مكافأة التميز.pdf'],surg:['مكافأة التميز',F_DOC+'اجراءات وضوابط شؤون المجلس العلمي - مكافأة التميز.pdf'],sab:['التفرغ العلمي',F_DOC+'القواعد التنفيذية والاجرائية للتفرغ العلمي.pdf'],sabrep:['التفرغ العلمي',F_DOC+'القواعد التنفيذية والاجرائية للتفرغ العلمي.pdf'],ct:['الاتصال العلمي',F_DOC+'القواعد التنفيذية والاجرائية للاتصال العلمي.pdf'],ctrep:['الاتصال العلمي',F_DOC+'القواعد التنفيذية والاجرائية للاتصال العلمي.pdf']};
 const fUrl=u=>encodeURI(u);
+/* ---------- استيراد المنشورات ---------- */
+function fMyPubs(){ const out={arts:[],acc:[],books:[]}, seen=new Set();
+ const add=(k,row)=>{ const key=(row[1]||'').trim().toLowerCase(); if(!key||seen.has(key)) return; seen.add(key); out[k].push(row); };
+ let rd=[]; try{ rd=store.get('rd_items',[])||[]; }catch(e){}
+ rd.filter(x=>x&&x.type!=='excluded').forEach(x=>{ const j=(typeof byName==='function'&&x.journal)?byName(x.journal):null;
+  if(x.status==='accepted') add('acc',['نعم',x.title,'',x.journal||'','','','','']);
+  else add('arts',['نعم',x.title,'',String(x.year||''),x.journal||'',j&&j.pub||'','','','','','',x.iau?'جامعة الإمام عبدالرحمن بن فيصل':'',j&&j.issn||'','','','']); });
+ let ach=[]; try{ ach=store.get('ach_items',[])||[]; }catch(e){}
+ ach.forEach(x=>{ if(x.t==='paper') add('arts',['نعم',x.ti,x.au||'',String(x.y||''),x.src||'','','','','','',x.link||'',x.aff==='u'?'جامعة الإمام عبدالرحمن بن فيصل':'','','','',''] );
+  else if(x.t==='book'||x.t==='tahqiq'||x.t==='chapter') add('books',['نعم',x.ti,x.au||'','']); });
+ return out; }
+function fImportPubs(key,S){ const P=fMyPubs(); let n=0;
+ ['arts','acc','books'].forEach(k=>{ const cur=S.l[k]=S.l[k]||[]; const have=new Set(cur.map(r=>String((r||[])[1]||'').trim().toLowerCase()));
+  P[k].forEach(r=>{ if(!have.has(String(r[1]).trim().toLowerCase())){ cur.push(r); n++; } }); fSetL(key,S,k); });
+ return n; }
+/* ملخص جاهزية الترقية في أعلى طلب الترقية */
+function fReadyBox(){ try{ if(typeof evaluate!=='function'||typeof prof!=='function') return ''; const it=store.get('rd_items',[])||[];
+  if(!it.length) return `<div class="callout" style="margin-bottom:10px"><b>جاهزية الترقية:</b> لم تُجرِ فحص الجاهزية بعد. <a href="#ready">افحص جاهزيتك قبل رفع الطلب ←</a></div>`;
+  const P=prof(), r=evaluate(P,it), v=typeof readyVerdict==='function'?readyVerdict(r,P):null, bad=r.checks.filter(k=>k.level==='fail');
+  return `<div class="callout ${bad.length?'r':''}" style="margin-bottom:10px"><b>جاهزية الترقية:</b> ${esc(v?v.t:'')} · ${typeof fmtN==='function'?fmtN(r.total):r.total} من ${r.cfg.min} وحدات محتسبة.${bad.length?`<div class="small" style="margin-top:4px">ما يحتاج إلى استكمال: ${bad.slice(0,3).map(k=>esc(k.title||k.t||'')).join('، ')}</div>`:''} <a href="#ready">تفاصيل الفحص ←</a></div>`; }catch(e){ return ''; } }
+/* مكافأة النشر: تعبئة بيانات المجلة من قائمة المجلات برقم ISSN */
+function fJournalFill(key,S){ if(typeof JOURNALS==='undefined') return false; const n=String(S.v.issn||'').toUpperCase().replace(/[^0-9X]/g,''); if(n.length<7) return false;
+ const iss=n.padStart(8,'0').slice(0,4)+'-'+n.padStart(8,'0').slice(4); const j=JOURNALS.find(x=>x.issn===iss||x.eissn===iss); if(!j) return false;
+ const set=(k,v)=>{ if(v&&!S.v[k]){ S.v[k]=String(v); S.pre[k]=5; } };
+ set('journal',j.name); set('isiCat',[...(j._cats||[])].slice(0,4).join('; ')); set('if',j.jif?String(j.jif):''); set('site',j.url||'');
+ S.jq={q:j.qW||j.qWn||'',qs:j.qS||j.qSn||'',pW:j.pW,pS:j.pS,rW:j.rW,rS:j.rS,name:j.name}; fPut(key,S); return true; }
+
 /* ---------- العرض ---------- */
 let F_CUR='';
-function fAttLink(fid){ const B=window.RT_BOOT; const u=B&&B.att&&B.att[F_CUR]&&B.att[F_CUR][fid]; if(!u) return ''; if(B.attLink) return B.attLink(u); return ` <a class="small" href="${u}" target="_blank" rel="noopener">تنزيل</a>`; }
+function fAttLink(fid){ const B=window.RT_BOOT; let u=B&&B.att&&B.att[F_CUR]&&B.att[F_CUR][fid]; if(!u&&F_SHARED_FILES.has(fid)){ const c=fCom(); u=c.f&&c.f[fid]&&c.f[fid].att; } if(!u) return ''; if(B.attLink) return B.attLink(u); return ` <a class="small" href="${u}" target="_blank" rel="noopener">تنزيل</a>`; }
 function fInput(attr,type,val,opt,fid){ const v=esc(val||'');
  if(type==='ta') return `<textarea ${attr} rows="3">${v}</textarea>`;
  if(type==='s') return `<select ${attr}><option value="">اختر</option>${(opt||[]).map(o=>`<option ${val===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
@@ -6064,27 +6093,27 @@ function renderForm(key){ const w=$('#fm-wrap'); if(!w) return; const def=FORMS[
  const fld=([k,lab,type,req,opt])=>{ if(opt&&opt.when&&!opt.when(S.v)) return '';
   const wc=opt&&opt.words?`<span class="hint">عدد الكلمات: ${fWords(S.v[k])} من ${opt.words}</span>`:'';
   if(type==='c') return `<label class="chk" style="grid-column:1/-1"><input type="checkbox" data-fv="${k}" ${S.v[k]?'checked':''}><span>${esc(lab)}${req?' <b style="color:var(--red,#a33)">*</b>':''}</span></label>`;
-  return `<div ${type==='ta'?'style="grid-column:1/-1"':''}><label class="f">${esc(lab)}${req?' <b style="color:var(--red,#a33)">*</b>':''}</label>${fInput(`data-fv="${k}"`,type,S.v[k],opt,k)}${S.pre[k]===2?'<span class="hint">حُوّل تلقائيًا من التاريخ الميلادي، ويمكنك تعديله.</span>':S.pre[k]===3?'<span class="hint">حُسب من تاريخي البداية والنهاية.</span>':S.pre[k]?'<span class="hint">معبّأ مسبقًا، ويمكنك تعديله.</span>':''}${wc}</div>`; };
+  return `<div ${type==='ta'?'style="grid-column:1/-1"':''}><label class="f">${esc(lab)}${req?' <b style="color:var(--red,#a33)">*</b>':''}</label>${fInput(`data-fv="${k}"`,type,S.v[k],opt,k)}${S.pre[k]===5?'<span class="hint">من قائمة المجلات المعتمدة، ويمكنك تعديله.</span>':S.pre[k]===4?'<span class="hint">رُفع في طلب سابق ويُعتمد هنا، ويمكنك استبداله.</span>':S.pre[k]===2?'<span class="hint">حُوّل تلقائيًا من التاريخ الميلادي، ويمكنك تعديله.</span>':S.pre[k]===3?'<span class="hint">حُسب من تاريخي البداية والنهاية.</span>':S.pre[k]?'<span class="hint">معبّأ مسبقًا، ويمكنك تعديله.</span>':''}${wc}</div>`; };
  const list=L=>{ const rows=S.l[L.k]||[];
   const sum=L.sum!=null?rows.reduce((a,r)=>a+(+(r||[])[L.sum]||0),0):null;
   return `<div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px">${esc(L.t)}${L.req?' <b style="color:var(--red,#a33)">*</b>':''}</h3>${S.pre['L:'+L.k]?'<span class="hint">معبّأ مسبقًا مما أدخلته من قبل، ويمكنك تعديله.</span>':''}
   ${rows.map((r,i)=>`<div class="card" style="margin-top:8px;background:var(--tint,#faf6f3)"><div style="display:flex;justify-content:space-between;align-items:center"><b class="small">${i+1}</b><button class="btn g sm" data-fdel="${L.k}" data-i="${i}">حذف</button></div><div class="grid g3" style="margin-top:4px">${L.cols.map(([lab,type,opt],j)=>`<div><label class="f">${esc(lab)}</label>${fInput(`data-fl="${L.k}" data-i="${i}" data-j="${j}"`,type,(r||[])[j],opt,'L:'+L.k+':'+i+':'+j)}</div>`).join('')}</div></div>`).join('')}
   ${sum!=null?`<p class="small" style="margin:8px 0 0">المجموع: <b>${sum}</b>${L.sumTo?'% من '+L.sumTo+'%':''}</p>`:''}
   <button class="btn g sm" style="margin-top:8px" data-fadd="${L.k}">إضافة</button></div>`; };
- let body;
+ let body; const pubStep=(st.lists||[]).some(L=>L.k==='arts');
  if(st.when&&!st.when(S.v)) body=`<div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px">${esc(st.t)}</h3><p class="hint">${esc(st.skipMsg||'لا تنطبق هذه الخطوة.')}</p></div>`;
  else { const prog=st.progress?(()=>{ const n=(st.lists||[]).filter(L=>(S.l[L.k]||[]).some(r=>r&&r.some(Boolean))).length; return `<p class="small" style="margin:6px 0 0">العناصر التي أُضيفت لها مؤشرات: <b>${n}</b> من ${(st.lists||[]).length}</p>`; })():'';
   const flds=(st.f||[]).filter(x=>x[2]!=='c'||!(st.lists||[]).length);
-  body=`${st.warn?`<div class="callout r" style="margin-top:12px">${esc(st.warn)}</div>`:''}${st.hint?`<p class="hint" style="margin-top:10px">${esc(st.hint)}</p>`:''}${prog}
+  body=`${pubStep&&!sent?`<div class="card" style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="small" style="flex:1;min-width:200px">أدخلت بحوثك من قبل في «منشوراتي» أو «فحص الجاهزية»؟ استوردها هنا بدل كتابتها من جديد.</span><button class="btn sm" data-fimp="1">استيراد من منشوراتي</button></div>`:''}${key==='rpub'&&S.step===1&&S.jq?`<div class="callout" style="margin-top:12px">بيانات المجلة من قائمة المجلات: ${esc(S.jq.name)}${S.jq.rW||S.jq.rS?' · مؤهلة للمكافأة':' · غير مدرجة في قائمة المكافأة'}${S.jq.q?' · WoS Q'+esc(S.jq.q):''}${S.jq.qs?' · Scopus Q'+esc(S.jq.qs):''}</div>`:''}${st.warn?`<div class="callout r" style="margin-top:12px">${esc(st.warn)}</div>`:''}${st.hint?`<p class="hint" style="margin-top:10px">${esc(st.hint)}</p>`:''}${prog}
   ${flds.length?`<div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px">${esc(st.t)}</h3><div class="grid g3">${flds.map(fld).join('')}</div></div>`:''}
   ${(st.lists||[]).map(list).join('')}${(st.lists||[]).length?(st.f||[]).filter(x=>x[2]==='c').map(x=>`<div class="card" style="margin-top:12px">${fld(x)}</div>`).join(''):''}`; }
- w.innerHTML=`<div class="ph"><h2 style="display:flex;align-items:center;gap:10px">${fIcon(key)}${esc(def.t)}</h2><p><a href="#newreq">تقديم طلب جديد</a> / ${esc(def.t)} · <b>${esc(F_ST[S.status]||'مسودة')}</b>${S.id?' · رقم الطلب '+esc(S.id)+' بتاريخ '+esc((S.sentAt||'').slice(0,10)):''} · مكتمل ${pct}%</p>${F_GUIDE[key]?`<p class="small" style="margin:4px 0 0"><a href="${fUrl(F_GUIDE[key][1])}" target="_blank" rel="noopener">إجراءات وضوابط شؤون المجلس العلمي (${esc(F_GUIDE[key][0])}) ←</a></p>`:''}</div>
+ w.innerHTML=`<div class="ph"><h2 style="display:flex;align-items:center;gap:10px">${fIcon(key)}${esc(def.t)}</h2><p><a href="#newreq">تقديم طلب جديد</a> / ${esc(def.t)} · <b>${esc(F_ST[S.status]||'مسودة')}</b>${['sent','fwd','cmt','council'].includes(S.status)&&S.upd?` منذ ${fAgo(S.upd)}`:''}${S.id?' · رقم الطلب '+esc(S.id)+' بتاريخ '+esc((S.sentAt||'').slice(0,10)):''} · مكتمل ${pct}%</p>${F_GUIDE[key]?`<p class="small" style="margin:4px 0 0"><a href="${fUrl(F_GUIDE[key][1])}" target="_blank" rel="noopener">إجراءات وضوابط شؤون المجلس العلمي (${esc(F_GUIDE[key][0])}) ←</a></p>`:''}</div>
  ${S.status==='done'&&S.dec?`<div class="callout ${S.dec.res==='موافقة'?'':'r'}" style="margin-bottom:10px"><b>قرار المجلس العلمي:</b> ${esc(S.dec.res)}${S.dec.no?' · رقم القرار '+esc(S.dec.no):''} · بتاريخ ${esc(S.dec.date)}${S.dec.rec?`<div class="small" style="margin-top:4px">توصية اللجنة: ${esc(S.dec.rec)}</div>`:''} <button class="btn sm" data-fdec="1" style="margin-inline-start:8px">طباعة القرار</button>${window.RT_BOOT&&RT_BOOT.viewOnly?'':' <button class="btn g sm" data-fnew="1">بدء طلب جديد من النوع نفسه</button>'}</div>`:''}
  ${window.RT_BOOT&&RT_BOOT.viewOnly?`<div class="callout" style="margin-bottom:10px">عرض للقراءة فقط: طلب ${esc(RT_BOOT.viewOf||'')}.</div>`:''}
- ${S.status==='ret'&&S.note?`<div class="callout r" style="margin-bottom:10px"><b>ملحوظات الإعادة:</b> ${esc(S.note)}</div>`:''}
+ ${key==='promo'&&!sent?fReadyBox():''}${S.status==='ret'&&S.note?`<div class="callout r" style="margin-bottom:10px"><b>ملحوظات الإعادة:</b> ${esc(S.note)}</div>`:''}
  ${sent&&S.status!=='done'?`<div class="callout" style="margin-bottom:10px">الطلب قيد الإجراء، ولا يُعدَّل إلا إذا أُعيد لاستكمال النواقص.</div>`:''}${(S.log||[]).length?`<details style="margin-bottom:10px"><summary class="small"><b>مراحل الطلب</b></summary>${S.log.map(x=>`<div class="small">${esc(x[0])}: ${esc(x[1])}</div>`).join('')}</details>`:''}
  ${key==='ct'&&S.v.from&&!sent&&fDays(new Date().toISOString().slice(0,10),S.v.from)<120?`<div class="callout r" style="margin-bottom:10px">يُقدَّم طلب الاتصال العلمي قبل موعد المهمة بأربعة أشهر على الأقل، والتاريخ المختار أقرب من ذلك.</div>`:''}
- <div class="chips" style="margin-bottom:6px">${def.s.map((x,i)=>`<span class="chip ${i===S.step?'on':''}" data-fgo="${i}" title="${esc(x.t)}${SM[i]?' · ناقص '+SM[i]:''}">${i+1}${SM[i]?'<b style="color:var(--fail,#b33);margin-inline-start:3px">•</b>':''}</span>`).join('')}</div>
+ <div class="fm-steps" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px">${def.s.map((x,i)=>`<button type="button" class="chip ${i===S.step?'on':''}" data-fgo="${i}" title="${esc(x.t)}" style="flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:74px;max-width:110px;padding:5px 8px;line-height:1.3"><b>${i+1}${SM[i]?'<span style="color:var(--fail,#b33);margin-inline-start:3px">•</span>':''}</b><span style="font-size:11px;white-space:normal;text-align:center">${esc(x.t.length>26?x.t.slice(0,24)+'…':x.t)}</span></button>`).join('')}</div>
  <p class="small" style="margin:0">الخطوة ${S.step+1} من ${def.s.length}: <b>${esc(st.t)}</b></p>
  ${body}
  <div id="fm-miss"></div>
@@ -6092,15 +6121,15 @@ function renderForm(key){ const w=$('#fm-wrap'); if(!w) return; const def=FORMS[
   ${last?'<button class="btn sm" data-fsave="1">حفظ مسودة</button>':'<button class="btn sm" data-fnext="1">حفظ والتالي</button>'}
   <button class="btn g sm" data-fprev="1" ${S.step===0?'disabled':''}>السابق</button>
   <button class="btn p sm" data-fsend="1" ${lock}>${S.status==='ret'?'إعادة الرفع إلى رئيس القسم':'رفع الطلب إلى رئيس القسم'}</button>
-  <button class="btn g sm" data-fprint="1">معاينة وطباعة</button>
-  <button class="btn g sm" data-fclear="1" ${lock}>مسح النموذج</button></div>
+  <button class="btn g sm" data-fprint="1">معاينة وطباعة</button></div>
+ ${sent?'':`<p class="small" style="margin-top:14px;text-align:end"><button class="btn g sm" data-fclear="1" style="color:var(--fail,#b33);border-color:var(--fail,#b33)">حذف المسودة والبدء من جديد</button></p>`}
  <p class="hint" style="margin-top:8px">الحقول المعلَّمة بنجمة (*) إلزامية. البيانات المشتركة، مثل الاسم والقسم والمنشورات، تُدخل مرة واحدة وتظهر في بقية الطلبات، ويمكن تعديلها في كل طلب. ${window.RT_BOOT?'ويُحفظ الطلب تلقائيًا في حسابك.':'ويُحفظ الطلب في هذه النسخة التجريبية على هذا الجهاز.'}</p>`;
  const re=()=>renderForm(key);
  if(sent) w.querySelectorAll('[data-fv],[data-fl],[data-fadd],[data-fdel]').forEach(e=>e.disabled=true);
  w.querySelectorAll('[data-fv]').forEach(e=>{ const k=e.dataset.fv;
   if(e.type==='file') e.onchange=()=>{ const f=e.files&&e.files[0]; if(!f) return; Promise.resolve(fUp(key,k,f)).then(n=>{ if(n){ const T=fGet(key); Object.assign(S,T); fSetV(key,S,k,n); re(); } }); };
   else if(e.type==='checkbox') e.onchange=()=>{ fSetV(key,S,k,e.checked?'1':''); re(); };
-  else e.onchange=()=>{ const more=fSetV(key,S,k,e.value); if(more||e.tagName==='SELECT') re(); }; });
+  else e.onchange=()=>{ let more=fSetV(key,S,k,e.value); if(key==='rpub'&&k==='issn'&&fJournalFill(key,S)) more=true; if(more||e.tagName==='SELECT') re(); }; });
  w.querySelectorAll('[data-fl]').forEach(e=>{ const lk=e.dataset.fl,i=+e.dataset.i,j=+e.dataset.j;
   const set=v=>{ const r=S.l[lk]=S.l[lk]||[]; r[i]=r[i]||[]; r[i][j]=v; fSetL(key,S,lk); };
   if(e.type==='file') e.onchange=()=>{ const f=e.files&&e.files[0]; if(!f) return; Promise.resolve(fUp(key,'L:'+lk+':'+i+':'+j,f)).then(n=>{ if(n){ const T=fGet(key); Object.assign(S,T); set(n); re(); } }); };
@@ -6109,6 +6138,7 @@ function renderForm(key){ const w=$('#fm-wrap'); if(!w) return; const def=FORMS[
  w.querySelectorAll('[data-fdel]').forEach(b=>b.onclick=()=>{ const lk=b.dataset.fdel; S.l[lk].splice(+b.dataset.i,1); fSetL(key,S,lk); re(); });
  w.querySelectorAll('[data-fgo]').forEach(b=>b.onclick=()=>{ S.step=+b.dataset.fgo; fPut(key,S); re(); scrollTo(0,0); });
  const q=s=>w.querySelector(s);
+ if(q('[data-fimp]')) q('[data-fimp]').onclick=()=>{ const n=fImportPubs(key,S); re(); const b=$('#fm-miss'); if(b) b.innerHTML=`<div class="callout" style="margin-top:12px">${n?'استُورد '+n+' عملًا. راجع الخانات وأكمل الناقص، مثل المجلد والصفحات والمرفق.':'لا توجد أعمال جديدة للاستيراد. أضف بحوثك أولًا في «منشوراتي» أو «فحص الجاهزية».'}</div>`; };
  q('[data-fprev]').onclick=()=>{ if(S.step>0){ S.step--; fPut(key,S); re(); scrollTo(0,0); } };
  if(q('[data-fnext]')) q('[data-fnext]').onclick=()=>{ S.step++; fPut(key,S); re(); scrollTo(0,0); };
  if(q('[data-fsave]')) q('[data-fsave]').onclick=e=>{ fPut(key,S); e.target.textContent='حُفظت المسودة ✓'; };
@@ -6119,7 +6149,7 @@ function renderForm(key){ const w=$('#fm-wrap'); if(!w) return; const def=FORMS[
  if(q('[data-fnew]')) q('[data-fnew]').onclick=()=>{ const A=fAll(); if(window.RT_BOOT) A[key]={_new:1,step:0,v:{},l:{},pre:{}}; else { const O=store.get('forms_archive',[]); O.push(Object.assign({key:key},A[key])); store.set('forms_archive',O); delete A[key]; } fSaveAll(A); re(); scrollTo(0,0); };
  if(q('[data-fdec]')) q('[data-fdec]').onclick=()=>{ fPrintDec(key,S); if(typeof doPrint==='function') doPrint('قرار المجلس العلمي'); };
  q('[data-fprint]').onclick=()=>{ fPrintHtml(key,S); if(typeof doPrint==='function') doPrint(def.t); };
- q('[data-fclear]').onclick=e=>{ const b=e.target; if(b.dataset.c!=='1'){ b.dataset.c='1'; b.textContent='اضغط مرة أخرى للتأكيد'; return; } const A=fAll(); delete A[key]; fSaveAll(A); re(); };
+ if(q('[data-fclear]')) q('[data-fclear]').onclick=e=>{ const b=e.target; if(b.dataset.c!=='1'){ b.dataset.c='1'; b.textContent='ستُحذف كل بيانات هذا الطلب. اضغط مرة أخرى للتأكيد'; return; } const A=fAll(); delete A[key]; fSaveAll(A); re(); };
 }
 function fPrintDec(key,S){ const pr=$('#print-report'); if(!pr||!S.dec) return; const v=S.v||{};
  pr.innerHTML=`<h2>قرار المجلس العلمي</h2><table class="fd-t"><tr><td style="width:35%">الطلب</td><td>${esc(FORMS[key].t)}</td></tr><tr><td>رقم الطلب وتاريخه</td><td>${esc(S.id||'')} · ${esc((S.sentAt||'').slice(0,10))}</td></tr><tr><td>مقدم الطلب</td><td>${esc(v.name||'')}</td></tr><tr><td>الكلية والقسم</td><td>${esc([v.col,v.dept].filter(Boolean).join(' · '))}</td></tr>${S.dec.rec?`<tr><td>توصية اللجنة العلمية المختصة</td><td>${esc(S.dec.rec)}</td></tr>`:''}<tr><td>القرار</td><td><b>${esc(S.dec.res)}</b></td></tr><tr><td>رقم القرار</td><td>${esc(S.dec.no||'—')}</td></tr><tr><td>تاريخ القرار</td><td>${esc(S.dec.date)}</td></tr></table><h3>مراحل الطلب</h3>${(S.log||[]).map(x=>`<p>${esc(x[0])}: ${esc(x[1])}</p>`).join('')}`; }
@@ -6154,7 +6184,7 @@ const fIcon=k=>`<svg class="ico" viewBox="0 0 24 24" style="width:36px;height:36
 /* ---------- صفحة تقديم طلب جديد ---------- */
 let NR_TAB='new';
 function renderNewReq(){ const w=$('#nr-wrap'); if(!w) return; const A=fAll();
- const steps=k=>{ const S=A[k]; if(!S) return ''; S.v=S.v||{}; S.l=S.l||{}; return S.status&&S.status!=='draft'?F_ST[S.status]:'مسودة · مكتمل '+fPct(k,S)+'%'; };
+ const steps=k=>{ const S=A[k]; if(!S) return ''; S.v=S.v||{}; S.l=S.l||{}; return S.status&&S.status!=='draft'?F_ST[S.status]+(['sent','fwd','cmt','council'].includes(S.status)&&S.upd?' منذ '+fAgo(S.upd):''):'مسودة · مكتمل '+fPct(k,S)+'%'; };
  const tile=k=>{ const d=FORMS[k], s=steps(k); return `<a class="card svc" href="#f-${k}" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:16px">${fIcon(k)}<b>${esc(d.t)}</b>${s?`<span class="hint">${esc(s)}</span>`:''}</a>`; };
  const rowsOf=st=>Object.keys(A).filter(k=>{ const x=(A[k]||{}).status||'draft'; return FORMS[k]&&(st==='sent'?F_OPEN.includes(x):st==='done'?x==='done':x==='draft'); });
  const tbl=ks=>ks.length?`<table class="fd-t"><tr><td><b>الطلب</b></td><td><b>رقم الطلب وتاريخه</b></td><td><b>الحالة</b></td><td><b>آخر تحديث</b></td><td></td></tr>${ks.map(k=>`<tr><td>${esc(FORMS[k].t)}</td><td>${A[k].id?esc(A[k].id)+'<div class="small muted">'+esc((A[k].sentAt||'').slice(0,10))+'</div>':'—'}</td><td>${esc(steps(k))}${A[k].status==='done'&&A[k].dec?': '+esc(A[k].dec.res):''}</td><td>${esc((A[k].upd||'').slice(0,10))}</td><td><a href="#f-${k}">عرض الطلب</a></td></tr>`).join('')}</table>`:'<p class="hint">لا توجد طلبات.</p>';
@@ -6219,13 +6249,22 @@ if(typeof EN!=='undefined') Object.assign(EN,{'إجراءات أخرى من ال
  const cur=()=>(location.hash||'#home').slice(1)||'home';
  const b=document.createElement('button'); b.id='back-btn'; b.type='button';
  b.innerHTML='<svg viewBox="0 0 24 24" style="width:18px;height:18px"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></g></svg><span>رجوع</span>';
- b.style.cssText='position:fixed;bottom:18px;right:18px;z-index:60;display:none;align-items:center;gap:4px;padding:9px 16px;border-radius:999px;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:var(--ink,#333);font:inherit;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.12);cursor:pointer';
+ b.style.cssText='display:none;align-items:center;gap:4px;margin:10px 14px 0;padding:5px 14px;border-radius:999px;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:var(--ink,#333);font:inherit;font-size:13px;font-weight:600;cursor:pointer';
  const upd=()=>{ b.style.display=cur()==='home'?'none':'inline-flex'; };
  b.onclick=()=>{ if(H.length>1){ H.pop(); back=true; location.hash=H[H.length-1]; } else { H.length=0; location.hash='home'; } };
  addEventListener('hashchange',()=>{ const ov=document.getElementById('prev-ov'); if(ov) ov.remove(); const c=cur(); if(back){ back=false; } else if(H[H.length-1]!==c) H.push(c); if(H.length>50) H.shift(); upd(); });
- const init=()=>{ document.body.appendChild(b); H.push(cur()); upd(); };
+ const init=()=>{ const m=document.querySelector('main'); if(m) m.parentNode.insertBefore(b,m); else document.body.insertBefore(b,document.body.firstChild); H.push(cur()); upd(); };
  document.readyState==='loading'?addEventListener('DOMContentLoaded',init):init();
 })();
+
+/* تنبيه بالطلبات المعادة لاستكمال النواقص، والقرارات الجديدة، في أعلى الصفحات */
+function fAlerts(){ let A={}; try{ A=fAll(); }catch(e){ return; } const ret=Object.keys(A).filter(k=>FORMS[k]&&A[k].status==='ret'); const seen=new Set(store.get('dec_seen',[])||[]); const done=Object.keys(A).filter(k=>FORMS[k]&&A[k].status==='done'&&!seen.has(k+':'+(A[k].id||'')));
+ let el=document.getElementById('fm-alert'); if(!ret.length&&!done.length){ if(el) el.remove(); return; }
+ if(!el){ el=document.createElement('div'); el.id='fm-alert'; el.style.cssText='margin:10px auto;max-width:1100px;padding:0 14px'; const m=document.querySelector('main')||document.body; m.insertBefore(el,m.firstChild); }
+ el.innerHTML=ret.map(k=>`<div class="callout r" style="margin-bottom:6px"><b>طلب معاد لاستكمال النواقص:</b> ${esc(FORMS[k].t)}${A[k].note?' · '+esc(A[k].note):''} <a href="#f-${k}">افتح الطلب ←</a></div>`).join('')
+  +done.map(k=>`<div class="callout" style="margin-bottom:6px"><b>صدر قرار المجلس العلمي:</b> ${esc(FORMS[k].t)} · ${esc((A[k].dec||{}).res||'')} <a href="#f-${k}">اطّلع على القرار ←</a></div>`).join(''); }
+addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(h.startsWith('f-')){ const k=h.slice(2); try{ const A=fAll(); if(A[k]&&A[k].status==='done'){ const L=store.get('dec_seen',[])||[]; const id=k+':'+(A[k].id||''); if(!L.includes(id)){ L.push(id); store.set('dec_seen',L); } } }catch(e){} } setTimeout(fAlerts,50); });
+addEventListener('DOMContentLoaded',()=>setTimeout(fAlerts,300));
 
 /* ============ معاينة قبل الطباعة ============
    يفتح كل تقرير أو ملخص للطباعة في نافذة معاينة أولًا، ثم يطبعه أو يحفظه ملفًا عند الضغط. */
