@@ -4374,7 +4374,7 @@ const GS_SERV=[
  ['مكتبة اللوائح','اسأل اللوائح بالمادة','لائحة لوائح مادة نظام قواعد',"go('regs')"],
  ['الأسئلة الشائعة','أجوبة مختصرة بمراجعها','سؤال أسئلة شائعة',"goTab('regs','.tab8[data-t=faq]')"],
  ['ملخصي','ملخص وضعك','ملخصي ملخص وضعي',"go('today')"],
- ['ملفي','بياناتك الأساسية','ملف بيانات رتبة',"goTab('me','.tab9[data-t=prof]')"],
+ ['بياناتي','بياناتك الأساسية','ملف ملفي بيانات بياناتي رتبة',"goTab('me','.tab9[data-t=prof]')"],
  ['تقويمي النظامي','مواعيدك النظامية','تقويم مواعيد موعد',"goTab('me','.tab9[data-t=cal]')"],
  ['مولّد النماذج','برنامج التفرغ والاتصال والإقرارات','نموذج نماذج برنامج إقرار',"goTab('me','.tab9[data-t=frm]')"],
  ['لوحات المتابعة','رئيس القسم والعميد والأمانة','لوحة رئيس قسم عميد أمانة إدارة',"go('admin')"],
@@ -4383,9 +4383,9 @@ const GS_SERV=[
  ['المحكّمون','مرشحون بشروط مفحوصة','محكم محكمين ترشيح',"goTab('admin','.tab5[data-t=rev]')"],
  ['المجلس العلمي','نبذة وهيكل وتواصل','مجلس علمي تشكيل أعضاء تواصل',"go('council')"],
  ['روزنامة المجلس','مواعيد الجلسات','روزنامة جلسات مواعيد',"goTab('council','.tab4[data-t=cal]')"],
- ['إنجازات المنسوبين','بحوث وكتب وبراءات','إنجاز إنجازات براءة كتاب جائزة',"go('pubs')"],
- ['المجلس في أرقام','أعداد القرارات ومددها','أرقام إحصاءات',"go('numbers')"],
- ['المؤشرات','مؤشرات أعمال المجلس','مؤشرات',"go('kpi')"]];
+ ['الإنتاج العلمي','بحوث وكتب وبراءات','إنتاج علمي إنجاز إنجازات براءة كتاب جائزة',"go('pubs')"],
+ ['الإحصاءات','أعداد القرارات ومددها','أرقام إحصاءات احصائيات',"go('numbers')"],
+ ['مؤشرات النشر','مؤشرات أعمال المجلس','مؤشرات مؤشر',"go('kpi')"]];
 const gsN=s=>String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^ال|\sال/g,' ').replace(/\s+/g,' ').trim();
 function gsSearch(q){ const n=gsN(q); if(n.length<2) return null; const W=n.split(' ').filter(w=>w.length>1);
   const hit=s=>{ const h=gsN(s); return W.every(w=>h.includes(w))?2:W.some(w=>h.includes(w))?1:0; };
@@ -4393,7 +4393,9 @@ function gsSearch(q){ const n=gsN(q); if(n.length<2) return null; const W=n.spli
   const jr=[]; if(typeof JOURNALS!=='undefined'){ for(const j of JOURNALS){ const h=gsN(j.name); if(W.every(w=>h.includes(w))){ jr.push(j); if(jr.length>=4) break; } } }
   let rg=[]; try{ rg=regSearch(q).slice(0,3).map(o=>REG_ITEMS[o.i]); }catch(e){}
   const fq=(typeof FAQ!=='undefined'?FAQ:[]).map(f=>({f,sc:hit(f.q)*2+hit(f.a)})).filter(x=>x.sc>1).sort((a,b)=>b.sc-a.sc).slice(0,3).map(x=>x.f);
-  return {serv,jr,rg,fq}; }
+  const FK={ct:'اتصال مهمة زيارة ايفاد مؤتمر',ctrep:'تقرير اتصال',sab:'تفرغ اجازه',sabrep:'تقرير تفرغ',promo:'ترقيه استاذ مشارك',appoint:'تعيين استاذ مساعد',ret:'استقاله تقاعد',contract:'تعاقد',pub:'نشر كتاب اصدار',judge:'تحكيم كتاب',prod:'انتاج علمي بيان',rpub:'مكافاه نشر بحث مجله',rdisc:'براءه اختراع اكتشاف مكافاه',award:'جائزه مكافاه',surg:'جراحه عمليه',bdl:'بدل تميز مستشفي'};
+  const frm=(typeof FORMS!=='undefined'?Object.keys(FORMS):[]).map(k=>({k,sc:hit(FORMS[k].t)*2+hit((FORMS[k].d||'')+' '+(FK[k]||''))})).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,4).map(x=>x.k);
+  return {frm,serv,jr,rg,fq}; }
 function gsOpen(kind,arg){ gsClose();
   if(kind==='s') { (new Function(GS_SERV[arg][3]))(); return; }
   if(kind==='j'){ go('manafidh'); setTimeout(()=>{ const i=$('#qi'); if(i){ i.value=arg; const b=$('#go'); if(b) b.click(); } },120); return; }
@@ -4408,8 +4410,9 @@ function gsRender(){ const q=$('#gs-q').value, box=$('#gs-res'), r=gsSearch(q);
   const hJ=r.jr.map(j=>it(`gsOpen('j',${JSON.stringify(j.name).replace(/"/g,'&quot;')})`,esc(j.name),[j.code?L(`الفئة ${catAr(j.code)}`,`Category ${j.code}`):'',j.q||''].filter(Boolean).join(' · '))).join('');
   const hR=r.rg.map(x=>it(`gsOpen('r',${JSON.stringify(q).replace(/"/g,'&quot;')})`,esc(x[3]),esc(x[1]))).join('');
   const hF=r.fq.map(f=>it(`gsOpen('f',${JSON.stringify(f.q.slice(0,30)).replace(/"/g,'&quot;')})`,esc(f.q),'')).join('');
-  const any=hS||hJ||hR||hF;
-  box.innerHTML=any?sec(L('الخدمات','Services'),hS)+sec(L('المجلات','Journals'),hJ)+sec(L('مواد اللوائح','Regulation provisions'),hR)+sec(L('الأسئلة الشائعة','FAQ'),hF)
+  const hQ=(r.frm||[]).map(k=>it(`gsClose();location.hash='#f-${k}'`,esc(FORMS[k].t),L('قدّم الطلب أو أكمل مسودتك','Submit or continue your draft'))).join('');
+  const any=hQ||hS||hJ||hR||hF;
+  box.innerHTML=any?sec(L('الطلبات','Requests'),hQ)+sec(L('الخدمات','Services'),hS)+sec(L('المجلات','Journals'),hJ)+sec(L('مواد اللوائح','Regulation provisions'),hR)+sec(L('الأسئلة الشائعة','FAQ'),hF)
     +`<button type="button" class="gs-all" onclick="gsOpen('r',${JSON.stringify(q).replace(/"/g,'&quot;')})">${L('ابحث في نصوص اللوائح كلها ←','Search all regulation texts →')}</button>`
     :`<div class="gs-none">${L('لا نتائج. جرّب كلمة أخرى، مثل «تفرغ» أو «مكافأة» أو اسم مجلة.','No results. Try another word.')}</div>`;
   box.hidden=false; }
@@ -6409,7 +6412,7 @@ const V_IDX={sent:0,fwd:1,cmt:2,council:3,done:5};
 function vStages(status){ const n=V_IDX[status]; if(n==null) return '';
  return `<div class="v-st" role="img" aria-label="${esc(F_ST[status]||'')}">${V_STAGES.map((s,i)=>`<i class="${i<n?'d':i===n?'c':''}"><u>${i<n?'✓':''}</u>${esc(L(s[0],s[1]))}</i>`).join('')}</div>`; }
 function vPill(status,txt){ const c=status==='draft'||!status?'draft':status==='ret'?'ret':status==='done'?'done':''; return `<span class="v-pill ${c}">${esc(txt)}</span>`; }
-function vBar(p){ p=Math.max(0,Math.min(100,p||0)); return `<div class="v-bar${p>=100?' full':''}" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><span style="width:${p}%"></span></div>`; }
+function vBar(p,plain){ p=Math.max(0,Math.min(100,p||0)); return `<div class="v-bar${p>=100&&!plain?' full':''}" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><span style="width:${p}%"></span></div>`; }
 /* ترويسة الطلب: شريط الاكتمال، ومراحل الطلب إذا رُفع */
 function vFormHead(key,S,pct){ const sent=S.status&&S.status!=='draft';
  return (sent&&S.status!=='ret'?`<div class="card" style="margin-bottom:10px;padding:12px 16px">${vStages(S.status)}</div>`:'')+(!sent||S.status==='ret'?`<div class="v-fp">${vBar(pct)}<b>${L('مكتمل','Complete')} ${pct}%</b></div>`:''); }
@@ -6464,6 +6467,30 @@ Object.assign(EN,{});
  const _rs=renderSess; renderSess=function(){ sessSync(); const live=SESS_ITEMS.filter(i=>i.live).length;
   return `<div class="callout" style="margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:220px">${live?`في جدول الأعمال <b>${live}</b> ${live===1?'طلب وارد':'طلبات واردة'} إلكترونيًّا من النماذج، بعد توصية اللجنة العلمية المختصة. اختر قرار كل طلب في «نص المحضر»، ثم اعتمد القرارات فتصل إلى أصحابها.`:'لا توجد الآن طلبات إلكترونية معروضة على المجلس. ما يُرفع من اللجان يظهر هنا تلقائيًّا في أول جدول الأعمال.'}</span>${live?'<button class="btn sm" id="sess-apply">اعتماد القرارات على الطلبات</button>':''}</div>`+_rs.apply(this,arguments); };
  const _bs=bindSess; bindSess=function(){ _bs.apply(this,arguments); const b=$('#sess-apply'); if(b) b.onclick=sessApply; };
+})();
+
+/* ================== مؤشرات لوحات القيادات: رئيس القسم والعميد والأمانة ================== */
+(function(){ if(typeof REQS==='undefined') return;
+ const STG=['لدى القسم','لدى الكلية','لدى الأمانة','لدى اللجنة','لدى المجلس'], SM={sent:0,fwd:1,cmt:3,council:4};
+ function scope(role){ let R=REQS.slice(); if(role==='dean'&&typeof COLLEGE!=='undefined'){ const c=R.filter(q=>q.col===String(COLLEGE.name).replace(/^كلية /,'')); R=c.length>=4?c:R.slice(0,15); } if(role==='head') R=R.slice(0,9);
+  let live=[]; try{ const A=fAll(); live=Object.keys(A).filter(k=>FORMS[k]&&SM[A[k].status]!=null).map(k=>({st:SM[A[k].status],days:Math.max(0,Math.floor((Date.now()-new Date(fStAt(A[k])))/864e5)),miss:[],col:''})); }catch(e){}
+  return R.concat(live); }
+ window.vLead=function(role){ const R=scope(role); if(!R.length) return '';
+  const n=R.length, avg=Math.round(R.reduce((a,q)=>a+q.days,0)/n), late=R.filter(q=>q.days>30).length, inc=R.filter(q=>q.miss&&q.miss.length).length;
+  const byS=STG.map((t,i)=>R.filter(q=>q.st===i).length), mx=Math.max(1,...byS);
+  const tile=(v,t,c)=>`<div class="v-num${c?' '+c:''}"><b>${fmtN0(v)}</b><span>${esc(t)}</span></div>`;
+  const ok=n?Math.round((n-late)/n*100):0;
+  let side='';
+  if(role==='sec'){ const C={}; R.forEach(q=>{ if(q.col) C[q.col]=(C[q.col]||0)+1; }); const L=Object.entries(C).sort((a,b)=>b[1]-a[1]).slice(0,6), m=Math.max(1,...L.map(x=>x[1]));
+   side=`<div class="vd"><div class="vd-h"><b>الطلبات حسب الكلية</b></div>${L.map(([c,v])=>`<div class="v-dr" style="cursor:default"><div><span>${esc(c)}</span><b>${fmtN0(v)}</b></div>${vBar(Math.round(v/m*100),1)}</div>`).join('')}</div>`; }
+  else side=`<div class="vd"><div class="vd-h"><b>الالتزام بالمدة النظامية</b></div><div class="vd-body">${vRing(ok,90,ok+'%',ok>=90)}<div class="vd-t"><b>${fmtN0(n-late)} من ${fmtN0(n)}</b><div class="muted">طلبات لم تتجاوز ثلاثين يومًا في مسارها</div></div></div></div>`;
+  return `<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 10px">مؤشرات ${role==='head'?'القسم':role==='dean'?'الكلية':'الأمانة'}</h3>
+   <div class="v-nums" style="margin-bottom:14px">${tile(n,'طلبات قيد الإجراء')}${tile(avg,'متوسط الأيام في المسار')}${tile(late,'تجاوزت 30 يومًا','w')}${tile(inc,'تنتظر استكمال مرفق','w')}</div>
+   <div class="vdash" style="margin:0;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)">
+    <div class="vd"><div class="vd-h"><b>توزيع الطلبات على المراحل</b></div>${STG.map((t,i)=>`<div class="v-dr" style="cursor:default"><div><span>${t}</span><b>${fmtN0(byS[i])}</b></div>${vBar(Math.round(byS[i]/mx*100),1)}</div>`).join('')}</div>
+    ${side}</div>
+   <p class="hint" style="margin-top:8px">الأرقام من الطلبات التجريبية للعرض، ومعها ما يُرفع فعلًا من النماذج.</p></div>`; };
+ [['head','renderHead'],['dean','renderDean'],['sec','renderSec']].forEach(([r,f])=>{ if(typeof window[f]==='function'){ const o=window[f]; window[f]=function(){ let h=''; try{ h=vLead(r); }catch(e){} return h+o.apply(this,arguments); }; } });
 })();
 
 /* ===================== ملف الترقية الجاهز، والاستيراد من ORCID ===================== */
