@@ -6083,6 +6083,7 @@ function fCheck(key,S){ const def=FORMS[key], miss=[];
 function fStepMiss(key,S){ const m={}; fCheck(key,S).forEach(([i])=>m[i]=(m[i]||0)+1); return m; }
 function fPct(key,S){ const def=FORMS[key]; let tot=0,ok=0; def.s.forEach(st=>{ if(st.when&&!st.when(S.v)) return; (st.f||[]).forEach(([k,,,req,opt])=>{ if(!req||(opt&&opt.when&&!opt.when(S.v))) return; tot++; if(S.v[k]) ok++; }); (st.lists||[]).forEach(L=>{ if(!L.req) return; tot++; if((S.l[L.k]||[]).some(r=>r&&r.some(Boolean))) ok++; }); }); return tot?Math.round(ok*100/tot):100; }
 const F_ST={draft:'مسودة',sent:'لدى رئيس القسم',fwd:'لدى عميد الكلية',cmt:'لدى اللجنة العلمية المختصة',council:'معروض على المجلس العلمي',ret:'معاد لاستكمال النواقص',done:'صدر قرار المجلس العلمي'};
+function fStAt(S){ const L=S.log||[]; const d=L.length?L[L.length-1][0]:''; return /^\d{4}-\d\d-\d\d/.test(d)?d:(S.sentAt||S.upd||new Date().toISOString()); }
 function fAgo(d){ const n=Math.max(0,Math.floor((Date.now()-new Date(d))/864e5)); return n===0?'اليوم':n===1?'يوم':n===2?'يومين':n<=10?n+' أيام':n+' يومًا'; }
 const F_LOCK=['sent','fwd','cmt','council','done'], F_OPEN=['sent','fwd','cmt','council','ret'];
 const F_DOC='https://sc.iau.edu.sa/publicDoc/';
@@ -6145,13 +6146,13 @@ function renderForm(key){ const w=$('#fm-wrap'); if(!w) return; const def=FORMS[
   body=`${pubStep&&!sent?`<div class="card" style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="small" style="flex:1;min-width:200px">أدخلت بحوثك من قبل في «منشوراتي» أو «فحص الجاهزية»؟ استوردها هنا بدل كتابتها من جديد.</span><button class="btn sm" data-fimp="1">استيراد من منشوراتي</button></div>`:''}${key==='rpub'&&S.step===1&&S.jq?`<div class="callout" style="margin-top:12px">بيانات المجلة من قائمة المجلات: ${esc(S.jq.name)}${S.jq.rW||S.jq.rS?' · مؤهلة للمكافأة':' · غير مدرجة في قائمة المكافأة'}${S.jq.q?' · WoS Q'+esc(S.jq.q):''}${S.jq.qs?' · Scopus Q'+esc(S.jq.qs):''}</div>`:''}${st.warn?`<div class="callout r" style="margin-top:12px">${esc(st.warn)}</div>`:''}${st.hint?`<p class="hint" style="margin-top:10px">${esc(st.hint)}</p>`:''}${prog}
   ${flds.length?`<div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px">${esc(st.t)}</h3><div class="grid g3">${flds.map(fld).join('')}</div></div>`:''}
   ${(st.lists||[]).map(list).join('')}${(st.lists||[]).length?(st.f||[]).filter(x=>x[2]==='c').map(x=>`<div class="card" style="margin-top:12px">${fld(x)}</div>`).join(''):''}`; }
- w.innerHTML=`<div class="ph"><h2 style="display:flex;align-items:center;gap:10px">${fIcon(key)}${esc(def.t)}</h2><p><a href="#newreq">تقديم طلب جديد</a> / ${esc(def.t)} · <b>${esc(F_ST[S.status]||'مسودة')}</b>${['sent','fwd','cmt','council'].includes(S.status)&&S.upd?` منذ ${fAgo(S.upd)}`:''}${S.id?' · رقم الطلب '+esc(S.id)+' بتاريخ '+esc((S.sentAt||'').slice(0,10)):''} · مكتمل ${pct}%</p>${F_GUIDE[key]?`<p class="small" style="margin:4px 0 0"><a href="${fUrl(F_GUIDE[key][1])}" target="_blank" rel="noopener">إجراءات وضوابط شؤون المجلس العلمي (${esc(F_GUIDE[key][0])}) ←</a></p>`:''}</div>
- ${S.status==='done'&&S.dec?`<div class="callout ${S.dec.res==='موافقة'?'':'r'}" style="margin-bottom:10px"><b>قرار المجلس العلمي:</b> ${esc(S.dec.res)}${S.dec.no?' · رقم القرار '+esc(S.dec.no):''} · بتاريخ ${esc(S.dec.date)}${S.dec.rec?`<div class="small" style="margin-top:4px">توصية اللجنة: ${esc(S.dec.rec)}</div>`:''} <button class="btn sm" data-fdec="1" style="margin-inline-start:8px">طباعة القرار</button>${window.RT_BOOT&&RT_BOOT.viewOnly?'':' <button class="btn g sm" data-fnew="1">بدء طلب جديد من النوع نفسه</button>'}</div>`:''}
+ w.innerHTML=`<div class="ph"><h2 style="display:flex;align-items:center;gap:10px">${fIcon(key)}${esc(def.t)}</h2><p><a href="#newreq">تقديم طلب جديد</a> / ${esc(def.t)} · <b>${esc(F_ST[S.status]||'مسودة')}</b>${['sent','fwd','cmt','council'].includes(S.status)?` منذ ${fAgo(fStAt(S))}`:''}${S.id?' · رقم الطلب '+esc(S.id)+' بتاريخ '+esc((S.sentAt||'').slice(0,10)):''} · مكتمل ${pct}%</p>${F_GUIDE[key]?`<p class="small" style="margin:4px 0 0"><a href="${fUrl(F_GUIDE[key][1])}" target="_blank" rel="noopener">إجراءات وضوابط شؤون المجلس العلمي (${esc(F_GUIDE[key][0])}) ←</a></p>`:''}</div>
+ ${typeof vFormHead==='function'?vFormHead(key,S,pct):''}${S.status==='done'&&S.dec?`<div class="callout ${S.dec.res==='موافقة'?'':'r'}" style="margin-bottom:10px"><b>قرار المجلس العلمي:</b> ${esc(S.dec.res)}${S.dec.no?' · رقم القرار '+esc(S.dec.no):''} · بتاريخ ${esc(S.dec.date)}${S.dec.rec?`<div class="small" style="margin-top:4px">توصية اللجنة: ${esc(S.dec.rec)}</div>`:''} <button class="btn sm" data-fdec="1" style="margin-inline-start:8px">طباعة القرار</button>${window.RT_BOOT&&RT_BOOT.viewOnly?'':' <button class="btn g sm" data-fnew="1">بدء طلب جديد من النوع نفسه</button>'}</div>`:''}
  ${window.RT_BOOT&&RT_BOOT.viewOnly?`<div class="callout" style="margin-bottom:10px">عرض للقراءة فقط: طلب ${esc(RT_BOOT.viewOf||'')}.</div>`:''}
  ${key==='promo'&&!sent?fReadyBox():''}${S.status==='ret'&&S.note?`<div class="callout r" style="margin-bottom:10px"><b>ملحوظات الإعادة:</b> ${esc(S.note)}</div>`:''}
  ${sent&&S.status!=='done'?`<div class="callout" style="margin-bottom:10px">الطلب قيد الإجراء، ولا يُعدَّل إلا إذا أُعيد لاستكمال النواقص.</div>`:''}${(S.log||[]).length?`<details style="margin-bottom:10px"><summary class="small"><b>مراحل الطلب</b></summary>${S.log.map(x=>`<div class="small">${esc(x[0])}: ${esc(x[1])}</div>`).join('')}</details>`:''}
  ${key==='ct'&&S.v.from&&!sent&&fDays(new Date().toISOString().slice(0,10),S.v.from)<120?`<div class="callout r" style="margin-bottom:10px">يُقدَّم طلب الاتصال العلمي قبل موعد المهمة بأربعة أشهر على الأقل، والتاريخ المختار أقرب من ذلك.</div>`:''}
- <div class="fm-steps" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px">${def.s.map((x,i)=>`<button type="button" class="chip ${i===S.step?'on':''}" data-fgo="${i}" title="${esc(x.t)}" style="flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:74px;max-width:110px;padding:5px 8px;line-height:1.3"><b>${i+1}${SM[i]?'<span style="color:var(--fail,#b33);margin-inline-start:3px">•</span>':''}</b><span style="font-size:11px;white-space:normal;text-align:center">${esc(x.t.length>26?x.t.slice(0,24)+'…':x.t)}</span></button>`).join('')}</div>
+ <div class="fm-steps" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px">${def.s.map((x,i)=>`<button type="button" class="chip ${i===S.step?'on':''}${i<S.step&&!SM[i]?' vdone':''}" data-fgo="${i}" title="${esc(x.t)}" style="flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:74px;max-width:110px;padding:5px 8px;line-height:1.3"><b>${i<S.step&&!SM[i]?'✓ ':''}${i+1}${SM[i]?'<span style="color:var(--fail,#b33);margin-inline-start:3px">•</span>':''}</b><span style="font-size:11px;white-space:normal;text-align:center">${esc(x.t.length>26?x.t.slice(0,24)+'…':x.t)}</span></button>`).join('')}</div>
  <p class="small" style="margin:0">الخطوة ${S.step+1} من ${def.s.length}: <b>${esc(st.t)}</b></p>
  ${body}
  <div id="fm-miss"></div>
@@ -6222,10 +6223,10 @@ const fIcon=k=>`<svg class="ico" viewBox="0 0 24 24" style="width:36px;height:36
 /* ---------- صفحة تقديم طلب جديد ---------- */
 let NR_TAB='new';
 function renderNewReq(){ const w=$('#nr-wrap'); if(!w) return; const A=fAll();
- const steps=k=>{ const S=A[k]; if(!S) return ''; S.v=S.v||{}; S.l=S.l||{}; return S.status&&S.status!=='draft'?F_ST[S.status]+(['sent','fwd','cmt','council'].includes(S.status)&&S.upd?' منذ '+fAgo(S.upd):''):'مسودة · مكتمل '+fPct(k,S)+'%'; };
+ const steps=k=>{ const S=A[k]; if(!S) return ''; S.v=S.v||{}; S.l=S.l||{}; return S.status&&S.status!=='draft'?F_ST[S.status]+(['sent','fwd','cmt','council'].includes(S.status)?' منذ '+fAgo(fStAt(S)):''):'مسودة · مكتمل '+fPct(k,S)+'%'; };
  const tile=k=>{ const d=FORMS[k], s=steps(k); return `<a class="card svc" href="#f-${k}" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:16px">${fIcon(k)}<b>${esc(d.t)}</b>${s?`<span class="hint">${esc(s)}</span>`:''}</a>`; };
  const rowsOf=st=>Object.keys(A).filter(k=>{ const x=(A[k]||{}).status||'draft'; return FORMS[k]&&(st==='sent'?F_OPEN.includes(x):st==='done'?x==='done':x==='draft'); });
- const tbl=ks=>ks.length?`<table class="fd-t"><tr><td><b>الطلب</b></td><td><b>رقم الطلب وتاريخه</b></td><td><b>الحالة</b></td><td><b>آخر تحديث</b></td><td></td></tr>${ks.map(k=>`<tr><td>${esc(FORMS[k].t)}</td><td>${A[k].id?esc(A[k].id)+'<div class="small muted">'+esc((A[k].sentAt||'').slice(0,10))+'</div>':'—'}</td><td>${esc(steps(k))}${A[k].status==='done'&&A[k].dec?': '+esc(A[k].dec.res):''}</td><td>${esc((A[k].upd||'').slice(0,10))}</td><td><a href="#f-${k}">عرض الطلب</a></td></tr>`).join('')}</table>`:'<p class="hint">لا توجد طلبات.</p>';
+ const tbl=ks=>ks.length?`<table class="fd-t"><tr><td><b>الطلب</b></td><td><b>رقم الطلب وتاريخه</b></td><td><b>الحالة</b></td><td><b>آخر تحديث</b></td><td></td></tr>${ks.map(k=>`<tr><td>${esc(FORMS[k].t)}</td><td>${A[k].id?esc(A[k].id)+'<div class="small muted">'+esc((A[k].sentAt||'').slice(0,10))+'</div>':'—'}</td><td>${typeof vPill==='function'?vPill(A[k].status,steps(k)+(A[k].status==='done'&&A[k].dec?': '+A[k].dec.res:'')):esc(steps(k))}</td><td>${esc((A[k].upd||'').slice(0,10))}</td><td><a href="#f-${k}">عرض الطلب</a></td></tr>`).join('')}</table>`:'<p class="hint">لا توجد طلبات.</p>';
  const tabs=[['new','تقديم طلب جديد'],['sent','الطلبات قيد الإجراء'],['draft','المسودات'],['done','الطلبات المنتهية'],['q','استعلام عن طلب']];
  let body='';
  if(NR_TAB==='new') body=`<p class="eyebrow" style="margin:6px 0">اختر نوع الطلب من الأسفل:</p><div class="grid g4" style="margin-top:10px">${FORM_ORDER.flat().filter(k=>!FORM_MED.has(k)).map(tile).join('')}</div>
@@ -6339,6 +6340,107 @@ function prevSave(name){
    +'@media print{ body>*:not(#prev-ov){display:none!important} #prev-ov{position:static!important;background:#fff!important;padding:0!important;overflow:visible!important} #prev-ov .prev-bar{display:none!important} #prev-ov .prev-sheet{box-shadow:none!important;border-radius:0!important;padding:0!important;max-width:none!important} }';
   document.head.appendChild(s);
 })();
+
+/* ================== التغذية البصرية: مؤشرات ورسوم وحركة هادئة ================== */
+(function(){ const css=`
+.hero{background:radial-gradient(1200px 380px at 100% 0%,#F6EEF3 0%,rgba(246,238,243,0) 60%),radial-gradient(700px 300px at 0% 100%,#FAF3E4 0%,rgba(250,243,228,0) 55%),#fff;border-color:#EADDE4}
+.hero:after{content:"";position:absolute;inset:auto 0 0 0;height:3px;background:linear-gradient(90deg,var(--gold),var(--plum) 60%,var(--plum-2))}
+.hero .facts .fact{background:#fff;border:1px solid #EFE4EA;box-shadow:0 1px 2px rgba(74,31,61,.04)}
+.hero .facts .fact b{color:var(--plum);font-size:1.7rem;display:block;line-height:1.2}
+.card,.door{box-shadow:0 1px 2px rgba(74,31,61,.04),0 4px 14px rgba(74,31,61,.04)}
+.door{transition:border-color .18s,transform .18s,box-shadow .18s}
+.door:hover,a.card.svc:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(74,31,61,.05),0 10px 24px rgba(74,31,61,.08);border-color:#D9C3CF}
+a.card.svc{transition:transform .18s,box-shadow .18s,border-color .18s}
+.door .di,.vd-ic{background:linear-gradient(135deg,#F6EEF3,#EFE2EA);color:var(--plum)}
+.door[data-door=pub] .di,.door[data-door=rw] .di{background:linear-gradient(135deg,#FBF4E6,#F4E6C9);color:var(--gold-ink)}
+.ph h2:not(:has(svg)){position:relative;padding-inline-start:14px}
+.ph h2:not(:has(svg)):before{content:"";position:absolute;inset-inline-start:0;top:.25em;bottom:.25em;width:4px;border-radius:4px;background:linear-gradient(var(--gold),var(--plum))}
+.btn{transition:transform .08s,background-color .15s,box-shadow .15s}
+.btn:active{transform:scale(.97)}
+:focus-visible{outline:2px solid var(--plum-2);outline-offset:2px}
+.page.on{animation:vIn .22s ease-out}
+@keyframes vIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.v-ring{display:block}
+.v-ring .v-arc{transition:stroke-dashoffset .8s cubic-bezier(.2,.7,.2,1)}
+.vdash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0 6px}
+@media(max-width:900px){.vdash{grid-template-columns:1fr}}
+.vd{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 2px rgba(74,31,61,.04),0 4px 14px rgba(74,31,61,.04);min-width:0}
+.vd-h{display:flex;align-items:center;gap:10px}
+.vd-ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none}
+.vd-ic .ico{width:19px;height:19px}
+.vd-h b{color:var(--plum);font-size:1rem}
+.vd-body{display:flex;align-items:center;gap:16px}
+.vd-t{font-size:.92rem;line-height:1.65;min-width:0}
+.vd-t .muted{font-size:.84rem}
+.vd-a{margin-top:auto;font-size:.86rem;font-weight:600;text-decoration:none;color:var(--plum-2)}
+.vd-a:hover{text-decoration:underline}
+.v-nums{display:flex;gap:8px}
+.v-num{flex:1;background:var(--paper);border-radius:10px;padding:8px 6px;text-align:center;min-width:0}
+.v-num b{display:block;font-size:1.35rem;line-height:1.2;color:var(--plum)}
+.v-num span{font-size:.74rem;color:var(--muted)}
+.v-num.w b{color:var(--warn)} .v-num.k b{color:var(--ok)}
+.v-st{display:flex;align-items:flex-start;margin:4px 0 2px}
+.v-st i{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-style:normal;font-size:.7rem;color:var(--muted);position:relative;text-align:center;line-height:1.3}
+.v-st i:before{content:"";position:absolute;top:8px;inset-inline-start:-50%;width:100%;height:3px;background:var(--line);z-index:0}
+.v-st i:first-child:before{display:none}
+.v-st i u{width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--line);z-index:1;text-decoration:none;display:grid;place-items:center;font-size:10px;color:#fff}
+.v-st i.d u{background:var(--plum);border-color:var(--plum)} .v-st i.d:before,.v-st i.c:before{background:var(--plum)}
+.v-st i.c u{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 4px rgba(198,154,69,.22)}
+.v-st i.c{color:var(--ink);font-weight:600}
+.v-bar{height:6px;border-radius:6px;background:var(--plum-soft);overflow:hidden}
+.v-bar>span{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--plum-2),var(--plum));transition:width .6s ease}
+.v-bar.full>span{background:var(--ok)}
+.v-dr{display:flex;flex-direction:column;gap:4px;font-size:.84rem;text-decoration:none;color:var(--ink)}
+.v-dr div{display:flex;justify-content:space-between;gap:8px}
+.v-pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:600;line-height:1.7;background:var(--plum-soft);color:var(--plum);white-space:nowrap}
+.v-pill.draft{background:#F1EEF0;color:var(--muted)} .v-pill.ret{background:var(--warn-soft);color:var(--warn)} .v-pill.done{background:var(--ok-soft);color:var(--ok)}
+.v-fp{display:flex;align-items:center;gap:12px;margin:2px 0 10px}
+.v-fp .v-bar{flex:1}
+.v-fp b{font-size:.84rem;color:var(--plum);white-space:nowrap}
+.fm-steps .chip.vdone b{color:var(--ok)}
+@media(prefers-reduced-motion:reduce){.page.on{animation:none}.door,.btn,a.card.svc,.v-ring .v-arc,.v-bar>span{transition:none}.door:hover,a.card.svc:hover{transform:none}}
+`; const st=document.createElement('style'); st.id='v-css'; st.textContent=css; document.head.appendChild(st); })();
+
+/* حلقة تقدم: نسبة واحدة، لون واحد، والرقم في الوسط بلون النص */
+function vRing(pct,size,txt,full){ size=size||84; const r=size/2-7, c=2*Math.PI*r, p=Math.max(0,Math.min(100,pct||0));
+ return `<svg class="v-ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${esc(txt||p+'%')}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--plum-soft)" stroke-width="8"/><circle class="v-arc" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${full||p>=100?'var(--ok)':'var(--plum)'}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c*(1-p/100)).toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="${Math.round(size/4.6)}" font-weight="700" fill="var(--ink)" font-family="inherit">${esc(txt!=null?txt:p+'%')}</text></svg>`; }
+const V_STAGES=[['رئيس القسم','Head'],['عميد الكلية','Dean'],['اللجنة العلمية','Committee'],['المجلس العلمي','Council'],['القرار','Decision']];
+const V_IDX={sent:0,fwd:1,cmt:2,council:3,done:5};
+function vStages(status){ const n=V_IDX[status]; if(n==null) return '';
+ return `<div class="v-st" role="img" aria-label="${esc(F_ST[status]||'')}">${V_STAGES.map((s,i)=>`<i class="${i<n?'d':i===n?'c':''}"><u>${i<n?'✓':''}</u>${esc(L(s[0],s[1]))}</i>`).join('')}</div>`; }
+function vPill(status,txt){ const c=status==='draft'||!status?'draft':status==='ret'?'ret':status==='done'?'done':''; return `<span class="v-pill ${c}">${esc(txt)}</span>`; }
+function vBar(p){ p=Math.max(0,Math.min(100,p||0)); return `<div class="v-bar${p>=100?' full':''}" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><span style="width:${p}%"></span></div>`; }
+/* ترويسة الطلب: شريط الاكتمال، ومراحل الطلب إذا رُفع */
+function vFormHead(key,S,pct){ const sent=S.status&&S.status!=='draft';
+ return (sent&&S.status!=='ret'?`<div class="card" style="margin-bottom:10px;padding:12px 16px">${vStages(S.status)}</div>`:'')+(!sent||S.status==='ret'?`<div class="v-fp">${vBar(pct)}<b>${L('مكتمل','Complete')} ${pct}%</b></div>`:''); }
+
+/* لوحة العضو في الرئيسية */
+function vDash(){ const home=$('#p-home'); if(!home) return; let el=$('#vdash');
+ if(typeof ROLE!=='undefined'&&ROLE&&ROLE!=='fac'){ if(el) el.remove(); return; }
+ if(!el){ el=document.createElement('div'); el.id='vdash'; el.className='vdash'; const ask=home.querySelector('.sec.ask'); if(ask) ask.before(el); else home.appendChild(el); }
+ // الجاهزية
+ let rc=''; try{ const it=store.get('rd_items',[])||[];
+  if(it.length&&typeof evaluate==='function'&&typeof prof==='function'){ const P=prof(), r=evaluate(P,it), v=readyVerdict(r,P), tot=r.checks.filter(x=>x.level!=='info').length, ok=r.checks.filter(x=>x.level==='ok').length, pc=tot?Math.round(ok/tot*100):0;
+   rc=`<div class="vd-body">${vRing(pc,84,ok+'/'+tot,v.k==='ok')}<div class="vd-t"><b>${esc(v.t)}</b><div class="muted">${esc(L('الشروط المستوفاة من شروط الترقية التي تُفحص آليًّا','Conditions met, of those checked automatically'))}</div></div></div><a class="vd-a" href="#ready">${esc(L('تفاصيل الجاهزية ←','Readiness details →'))}</a>`; }
+  else rc=`<div class="vd-body">${vRing(0,84,'—')}<div class="vd-t"><b>${esc(L('لم تفحص جاهزيتك بعد','Not checked yet'))}</b><div class="muted">${esc(L('أدخل بحوثك، فتعرف ما يُحتسب لك وما ينقصك.','Enter your papers to see what counts and what is missing.'))}</div></div></div><a class="vd-a" href="#ready">${esc(L('افحص جاهزيتك ←','Check readiness →'))}</a>`; }catch(e){ rc=''; }
+ // الطلبات
+ let A={}; try{ A=fAll(); }catch(e){}
+ const ks=Object.keys(A).filter(k=>typeof FORMS!=='undefined'&&FORMS[k]); const stOf=k=>(A[k]||{}).status||'draft';
+ const act=ks.filter(k=>['sent','fwd','cmt','council'].includes(stOf(k))).sort((a,b)=>String(A[b].upd||'').localeCompare(String(A[a].upd||'')));
+ const ret=ks.filter(k=>stOf(k)==='ret'), done=ks.filter(k=>stOf(k)==='done'), dr=ks.filter(k=>stOf(k)==='draft').map(k=>[k,fPct(k,A[k])]).sort((a,b)=>b[1]-a[1]);
+ const lead=act[0];
+ const qc=`<div class="v-nums"><div class="v-num"><b>${fmtN0(act.length)}</b><span>${esc(L('قيد الإجراء','In progress'))}</span></div><div class="v-num w"><b>${fmtN0(ret.length)}</b><span>${esc(L('معادة للنواقص','Returned'))}</span></div><div class="v-num k"><b>${fmtN0(done.length)}</b><span>${esc(L('صدر قرارها','Decided'))}</span></div></div>`+
+  (lead?`<div class="vd-t"><b>${esc(FORMS[lead].t)}</b> <span class="muted">${esc(L('منذ ','for ')+fAgo(fStAt(A[lead])))}</span></div>${vStages(stOf(lead))}`:ret.length?`<div class="vd-t">${vPill('ret',L('معاد لاستكمال النواقص','Returned for completion'))} <b>${esc(FORMS[ret[0]].t)}</b></div>`:`<div class="vd-t muted">${esc(L('لا طلبات قيد الإجراء الآن.','No requests in progress.'))}</div>`)+
+  `<a class="vd-a" href="${lead?'#f-'+lead:ret.length?'#f-'+ret[0]:'#track'}">${esc(lead||ret.length?L('افتح الطلب ←','Open request →'):L('طلباتي ←','My requests →'))}</a>`;
+ // المسودات
+ const dc=dr.length?dr.slice(0,3).map(([k,p])=>`<a class="v-dr" href="#f-${k}"><div><span>${esc(FORMS[k].t)}</span><b>${fmtN0(p)}%</b></div>${vBar(p)}</a>`).join('')+`<a class="vd-a" href="#newreq">${esc(L('كل المسودات ←','All drafts →'))}</a>`
+  :`<div class="vd-t muted">${esc(L('لا مسودات. ابدأ طلبًا جديدًا، ويُحفظ ما تكتبه أولًا بأول.','No drafts. Start a request; your work is saved as you go.'))}</div><a class="vd-a" href="#newreq">${esc(L('قدّم طلبًا ←','Submit a request →'))}</a>`;
+ const card=(ic,t,b)=>`<div class="vd"><div class="vd-h"><span class="vd-ic"><svg class="ico"><use href="#${ic}"/></svg></span><b>${esc(t)}</b></div>${b}</div>`;
+ el.innerHTML=card('i-up',L('جاهزية الترقية','Promotion readiness'),rc)+card('i-list',L('طلباتي','My requests'),qc)+card('i-plus',L('المسودات','Drafts'),dc); }
+function fmtN0(n){ return typeof fmtN==='function'?fmtN(n):String(n); }
+(function(){ const _rm=roleMark; roleMark=function(){ _rm(); const p=(location.hash||'#home').slice(1)||'home'; if(p==='home') try{ vDash(); }catch(e){} };
+ addEventListener('DOMContentLoaded',()=>setTimeout(()=>{ try{ vDash(); }catch(e){} },350)); })();
+Object.assign(EN,{});
 
 /* ===================== ملف الترقية الجاهز، والاستيراد من ORCID ===================== */
 Object.assign(EN,{'استيراد من ORCID':'Import from ORCID','رقم ORCID':'ORCID iD','جلب البحوث':'Fetch works','جهّز ملف الترقية':'Prepare promotion file',
