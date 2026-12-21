@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة الإدارة — رُتَب</title>
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script><script src="api.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html">رُتَب</a>
+  <nav id="nav"></nav>
+  <div class="who"><span id="who"></span> <a href="#" id="out" class="btn g">تسجيل الخروج</a></div>
+</header>
+<main>
+  <div id="msg"></div>
+  <div id="view"><p class="muted">جارٍ التحميل…</p></div>
+</main>
+<script>
+const tok=RT.token(); if(!tok) location.replace('login.html');
+const $=s=>document.querySelector(s), V=$('#view');
+const e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ST={draft:'مسودة',sent:'عند رئيس القسم',fwd:'عند عميد الكلية',cmt:'عند اللجنة العلمية المختصة',council:'معروض على المجلس العلمي',ret:'أُعيد للاستكمال',done:'صدر القرار'};
+const FM={ct:'الاتصال العلمي',ctrep:'تقرير من الاتصال العلمي',sab:'التفرغ العلمي',sabrep:'تقرير التفرغ العلمي',promo:'الترقية العلمية',appoint:'التعيين',ret:'تقديم استقالة أو تقاعد',contract:'تعاقد للسعوديين',pub:'النشر العلمي',judge:'تحكيم مصنف',prod:'نموذج الإنتاج العلمي',rpub:'مكافأة النشر العلمي',rdisc:'مكافأة الاكتشاف العلمي',award:'جائزة علمية محلية أو إقليمية أو عالمية',surg:'إجراء عملية جراحية نادرة',bdl:'استحقاق بدل تميز لأعضاء مستشفى الملك فهد الجامعي'};
+const ROLES={faculty:'عضو هيئة تدريس',head:'رئيس قسم',dean:'عميد كلية',staff:'موظف المجلس العلمي',secretary:'أمين المجلس العلمي',admin:'مدير النظام'};
+const FEES={free:'مجانية',paid:'برسوم',unknown:'غير محدد'}, JST={approved:'معتمدة',suspended:'موقوفة'};
+let ME=null, TAB=location.hash.slice(1)||'dash';
+const call=(fn,a)=>RT.call(fn,Object.assign({p_token:tok},a||{}));
+function ok(t){ $('#msg').innerHTML=`<div class="ok">${e(t)}</div>`; scrollTo(0,0); }
+function bad(t){ $('#msg').innerHTML=`<div class="err">${e(t)}</div>`; scrollTo(0,0); }
+const opts=(o,v,all)=>(all?`<option value="">${all}</option>`:'')+Object.entries(o).map(([k,t])=>`<option value="${k}" ${v===k?'selected':''}>${e(t)}</option>`).join('');
+const pager=(p,total,per,fn)=>{ const n=Math.max(1,Math.ceil(total/per)); return n>1?`<div class="pager"><span>صفحة ${p} من ${n}</span>${p>1?`<a href="#" onclick="${fn}(${p-1});return false">السابقة</a>`:''}${p<n?`<a href="#" onclick="${fn}(${p+1});return false">التالية</a>`:''}</div>`:''; };
+const reqRows=rows=>rows.length?`<div style="overflow-x:auto"><table><tr><th>رقم الطلب</th><th>الطلب</th><th>مقدم الطلب</th><th>الكلية والقسم</th><th>تاريخ الإرسال</th><th>المرحلة</th><th>آخر تحديث</th><th></th></tr>${rows.map(x=>`<tr><td>${e(x.number||'—')}</td><td>${e(FM[x.form_key]||x.form_key)}</td><td>${e(x.name)}</td><td class="small">${e(x.college)}<br><span class="muted">${e(x.department)}</span></td><td class="small">${e(x.sent_at)}</td><td><span class="tag">${e(ST[x.status])}</span>${x.status==='done'?`<div class="small">${e(x.res)}</div>`:''}</td><td class="small">${e(x.upd)}</td><td><a href="index.html?view=${x.id}" target="_blank">عرض الطلب</a></td></tr>`).join('')}</table></div>`:'<p class="muted small">لا توجد طلبات.</p>';
+
+function nav(){ const t=[['dash','لوحة الإدارة'],['req','الطلبات'],['jr','إدارة المجلات']].concat(ME.isAdmin?[['regs','اللوائح'],['users','المستخدمون'],['codes','رموز الدخول']]:[]);
+ $('#nav').innerHTML='<a href="index.html">المنصة</a>'+t.map(([k,l])=>`<a href="#${k}" class="${TAB===k?'on':''}">${l}</a>`).join(''); }
+addEventListener('hashchange',()=>{ TAB=location.hash.slice(1)||'dash'; $('#msg').innerHTML=''; show(); });
+$('#out').onclick=ev=>{ ev.preventDefault(); RT.logout(); };
+
+function show(){ nav(); ({dash,req,jr,regs,users,codes}[TAB]||dash)(); }
+
+/* ---------- لوحة الإدارة ---------- */
+function dash(){ call('rt_admin_stats').then(S=>{ ME=S.user; nav(); const b=S.byStatus, open=(b.sent||0)+(b.fwd||0)+(b.cmt||0)+(b.council||0), max=Math.max(1,open+(b.done||0)+(b.ret||0));
+ const demo=ME.isAdmin?`<div class="card" style="border-color:var(--gold)"><h2>بيانات العرض</h2>${S.demo?`<p class="small">بيانات العرض مضافة. للدخول بأحد الأدوار في العرض استعمل رمز الدور، والرقم الوظيفي من الجدول، وأي اسم.</p>
+   <div style="overflow-x:auto"><table><tr><th>الدور</th><th>الرقم الوظيفي</th><th>الاسم</th></tr>${[['head','DEMO-H1','د. فهد بن سالم العتيبي (قسم الشريعة)'],['head','DEMO-H2','د. نورة بنت خالد القحطاني (قسم الأنظمة)'],['dean','DEMO-D1','أ.د. عبدالرحمن بن محمد الشمري'],['staff','DEMO-S1','أ. ريم بنت عبدالله الدوسري'],['secretary','DEMO-S2','د. ماجد بن عبدالعزيز الحربي'],['faculty','DEMO-F1','د. سارة بنت عبدالله المطيري']].map(x=>`<tr><td>${ROLES[x[0]]}</td><td><code>${x[1]}</code></td><td>${e(x[2])}</td></tr>`).join('')}</table></div>
+   <button class="btn r" style="margin-top:10px" onclick="demoSet(false)">حذف بيانات العرض</button>`:`<p class="small">أضف أعضاء وطلبات وهمية في كل المراحل لتعرض المنصة ممتلئة، واحذفها بضغطة قبل الاستعمال الحقيقي.</p><button class="btn" onclick="demoSet(true)">إضافة بيانات العرض</button>`}</div>`:'';
+ const seed=ME.isAdmin&&(!S.seeded||!S.regs)?`<div class="card" style="border-color:var(--gold)"><h2>تهيئة البيانات</h2><p class="small">قاعدة البيانات ليس فيها ${!S.seeded?'المجلات':''}${!S.seeded&&!S.regs?' ولا ':''}${!S.regs?'اللوائح':''} بعد. اضغط لإضافة قوائم المجلس (أكثر من 16 ألف مجلة) ونصوص اللوائح. تستغرق دقيقة أو دقيقتين.</p><button class="btn" id="seedb" onclick="seedAll(${!S.seeded},${!S.regs})">تهيئة البيانات</button> <span id="seedm" class="small muted"></span></div>`:'';
+ const kv=(o,lab)=>Object.entries(o).length?Object.entries(o).map(([k,n])=>`<div class="small" style="display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0"><span>${e(lab[k]||k)}</span><b>${n}</b></div>`).join(''):'<p class="muted small">لا توجد طلبات مرسلة بعد.</p>';
+ V.innerHTML=`<h1>لوحة الإدارة</h1><p class="muted">الأرقام من قاعدة البيانات مباشرة.</p>${seed}${demo}
+ <div class="grid g4">
+  <div class="card stat"><span class="muted small">طلبات قيد الإجراء</span><b>${open}</b></div>
+  <div class="card stat"><span class="muted small">صدر فيها قرار</span><b>${b.done||0}</b><span class="small muted">موافقة ${S.decided['موافقة']||0} · عدم موافقة ${S.decided['عدم الموافقة']||0}</span></div>
+  <div class="card stat"><span class="muted small">أُعيدت للاستكمال</span><b>${b.ret||0}</b></div>
+  <div class="card stat"><span class="muted small">متأخرة أكثر من 14 يومًا في مرحلتها</span><b style="color:var(--fail)">${S.late}</b></div>
+  <div class="card stat"><span class="muted small">مسودات لم تُرسل</span><b>${b.draft||0}</b></div>
+ </div>
+ <div class="grid g2">
+  <div class="card"><h2>الطلبات بحسب المرحلة</h2>${['sent','fwd','cmt','council','ret','done'].map(k=>`<div class="small" style="display:flex;justify-content:space-between"><span>${ST[k]}</span><b>${b[k]||0}</b></div><div class="bar" style="margin-bottom:8px"><i style="width:${Math.round(100*(b[k]||0)/max)}%"></i></div>`).join('')}</div>
+  <div class="card"><h2>الطلبات بحسب النوع</h2>${kv(S.byForm,FM)}</div>
+  <div class="card"><h2>المستخدمون</h2>${Object.keys(ROLES).map(k=>`<div class="small" style="display:flex;justify-content:space-between;padding:3px 0"><span>${ROLES[k]}</span><b>${S.users[k]||0}</b></div>`).join('')}<hr style="border:0;border-top:1px solid var(--line)"><div class="small" style="display:flex;justify-content:space-between"><span>أعضاء أجروا فحص جاهزية الترقية</span><b>${S.readiness}</b></div><div class="small" style="display:flex;justify-content:space-between"><span>أعضاء استعملوا حاسبة المكافأة</span><b>${S.rewardCalc}</b></div></div>
+  <div class="card"><h2>المجلات واللوائح</h2><div class="small" style="display:flex;justify-content:space-between"><span>كل المجلات</span><b>${S.journals.all.toLocaleString('en')}</b></div><div class="small" style="display:flex;justify-content:space-between"><span>المعتمدة</span><b>${S.journals.approved.toLocaleString('en')}</b></div><div class="small" style="display:flex;justify-content:space-between"><span>نصوص اللوائح</span><b>${S.regs}</b></div><p style="margin-bottom:0"><a class="btn g" href="#jr">إدارة المجلات</a></p></div>
+ </div>
+ <div class="card"><h2>آخر الطلبات تحديثًا</h2>${reqRows(S.recent)}<p style="margin-bottom:0"><a href="#req">كل الطلبات ←</a></p></div>`;
+}).catch(x=>bad(x.message)); }
+function demoSet(add){ if(!add&&!confirm('حذف كل بيانات العرض وطلباتها نهائيًا؟')) return; call('rt_demo',{p_add:add}).then(()=>{ ok(add?'أُضيفت بيانات العرض.':'حُذفت بيانات العرض.'); dash(); }).catch(x=>bad(x.message)); }
+async function seedAll(j,r){ const m=$('#seedm'), b=$('#seedb'); b.disabled=true;
+ try{
+  if(r){ m.textContent='إضافة اللوائح…'; const R=await (await fetch('data/regulations.json')).json(); await call('rt_seed',{p_kind:'regs',p_rows:R}); }
+  if(j){ m.textContent='تنزيل قائمة المجلات…'; const J=await (await fetch('data/journals.json')).json();
+   for(let i=0;i<J.length;i+=1500){ m.textContent=`إضافة المجلات: ${Math.min(i+1500,J.length).toLocaleString('en')} من ${J.length.toLocaleString('en')}`; await call('rt_seed',{p_kind:'journals',p_rows:J.slice(i,i+1500)}); } }
+  ok('تمت تهيئة البيانات.'); dash();
+ }catch(x){ bad('توقفت التهيئة: '+x.message); b.disabled=false; } }
+
+/* ---------- الطلبات ---------- */
+let RQ={p:1};
+function req(p){ if(p) RQ.p=p; if(!$('#rqf')) V.innerHTML=`<h1>الطلبات</h1><p class="muted small">لنقل طلب إلى المرحلة التالية، افتح المنصة من حسابك: تظهر الطلبات التي تنتظرك في «لوحات الإدارة» مع أزرار الإجراء.</p>
+ <form class="card row" id="rqf"><div><label>بحث بالرقم أو الاسم</label><input name="q"></div><div><label>المرحلة</label><select name="status">${opts(Object.fromEntries(Object.entries(ST).filter(([k])=>k!=='draft')),'','الكل')}</select></div><div><label>نوع الطلب</label><select name="form">${opts(FM,'','الكل')}</select></div><div><label>الكلية</label><input name="college"></div><div style="flex:0"><button class="btn">تصفية</button></div></form><div class="card" id="rqo"></div>`;
+ const f=$('#rqf'); f.onsubmit=ev=>{ ev.preventDefault(); RQ.p=1; req(); };
+ call('rt_admin_requests',{p_q:f.q.value,p_status:f.status.value,p_form:f.form.value,p_college:f.college.value,p_page:RQ.p}).then(d=>{ $('#rqo').innerHTML=`<p class="small muted" style="margin-top:0">عدد الطلبات: ${d.total}</p>${reqRows(d.rows)}${pager(RQ.p,d.total,30,'req')}`; }).catch(x=>bad(x.message)); }
+
+/* ---------- المجلات ---------- */
+let JR={p:1}, JROWS={};
+function jr(p){ if(p) JR.p=p; if(!$('#jrf')) V.innerHTML=`<h1>إدارة المجلات</h1>
+ <div class="grid g2"><div class="card"><h2>إضافة مجلة</h2><p class="small muted">أضف مجلة واحدة بيدك.</p><button class="btn" onclick="jEdit()">إضافة مجلة</button></div>
+ <div class="card"><h2>رفع من ملف Excel</h2><p class="small muted">نزّل النموذج، واملأه، ثم ارفعه. المجلة الموجودة برقم ISSN نفسه تُحدَّث، والجديدة تُضاف.</p><div class="row"><div><input type="file" id="xf" accept=".xlsx,.xls,.csv"></div><div style="flex:0"><button class="btn" onclick="jImport()">رفع</button></div></div><p class="small" style="margin-bottom:0"><a href="#" onclick="jTemplate();return false">تنزيل نموذج ملف Excel</a> <span id="xm" class="muted"></span></p></div></div>
+ <div id="jed"></div>
+ <form class="card row" id="jrf"><div style="flex:2"><label>اسم المجلة أو ISSN</label><input name="q"></div><div><label>التصنيف</label><select name="qq"><option value="">الكل</option>${[1,2,3,4].map(i=>`<option value="${i}">Q${i}</option>`).join('')}</select></div><div><label>الرسوم</label><select name="fee">${opts(FEES,'','الكل')}</select></div><div><label>الحالة</label><select name="st">${opts(JST,'','الكل')}</select></div><div style="flex:0"><button class="btn">بحث</button></div></form><div class="card" id="jro"></div>`;
+ const f=$('#jrf'); f.onsubmit=ev=>{ ev.preventDefault(); JR.p=1; jr(); };
+ call('rt_journals_list',{p_q:f.q.value,p_quartile:f.qq.value?+f.qq.value:null,p_fee:f.fee.value,p_status:f.st.value,p_page:JR.p}).then(d=>{ JROWS={}; d.rows.forEach(j=>JROWS[j.id]=j);
+  const best=j=>{ const q=[j.q_scopus,j.q_wos].filter(Boolean); return q.length?'Q'+Math.min(...q):'غير مصنفة'; };
+  $('#jro').innerHTML=`<p class="small muted" style="margin-top:0">عدد النتائج: ${d.total.toLocaleString('en')}</p><div style="overflow-x:auto"><table><tr><th>المجلة</th><th>ISSN</th><th>Scopus</th><th>WoS</th><th>الأفضل</th><th>الرسوم</th><th>الحالة</th><th></th></tr>${d.rows.map(j=>`<tr><td>${e(j.title)}<div class="small muted">${e(j.publisher)}</div></td><td class="small">${e(j.issn)}<br>${e(j.eissn)}</td><td>${j.q_scopus?'Q'+j.q_scopus:'—'}</td><td>${j.q_wos?'Q'+j.q_wos:'—'}</td><td><span class="tag">${best(j)}</span></td><td>${FEES[j.fee]}</td><td>${JST[j.status]}</td><td style="white-space:nowrap"><a href="#" onclick="jEdit(${j.id});return false">تعديل</a> · <a href="#" style="color:var(--fail)" onclick="jDel(${j.id});return false">حذف</a></td></tr>`).join('')}</table></div>${pager(JR.p,d.total,50,'jr')}`; }).catch(x=>bad(x.message)); }
+function jEdit(id){ const j=id?JROWS[id]:{status:'approved',fee:'unknown',q_scopus:0,q_wos:0}; const q=n=>[0,1,2,3,4].map(i=>`<option value="${i}" ${j[n]==i?'selected':''}>${i?'Q'+i:'غير مصنفة'}</option>`).join('');
+ $('#jed').innerHTML=`<form class="card" id="jef"><h2>${id?'تعديل مجلة':'إضافة مجلة'}</h2>
+ <div class="row"><div style="flex:2"><label>اسم المجلة</label><input name="title" value="${e(j.title)}" required></div><div><label>ISSN</label><input name="issn" value="${e(j.issn)}"></div><div><label>E-ISSN</label><input name="eissn" value="${e(j.eissn)}"></div></div><br>
+ <div class="row"><div><label>تصنيف Scopus</label><select name="q_scopus">${q('q_scopus')}</select></div><div><label>تصنيف WoS</label><select name="q_wos">${q('q_wos')}</select></div><div><label>الرسوم</label><select name="fee">${opts(FEES,j.fee)}</select></div><div><label>حالة الاعتماد</label><select name="status">${opts(JST,j.status)}</select></div></div><br>
+ <div class="row"><div><label>الناشر</label><input name="publisher" value="${e(j.publisher)}"></div><div><label>فئة المكافأة في Scopus</label><input name="reward_scopus" value="${e(j.reward_scopus)}"></div><div><label>فئة المكافأة في WoS</label><input name="reward_wos" value="${e(j.reward_wos)}"></div></div><br>
+ <div class="row" style="align-items:center">${[['promo_scopus','في قائمة الترقية (Scopus)'],['promo_wos','في قائمة الترقية (WoS)'],['open_access','وصول مفتوح']].map(([k,l])=>`<label style="display:flex;gap:6px;color:var(--ink)"><input type="checkbox" name="${k}" style="width:auto" ${j[k]?'checked':''}> ${l}</label>`).join('')}</div><br>
+ <div><label>المجالات</label><textarea name="categories" rows="2">${e(j.categories)}</textarea></div><br><div><label>ملاحظات</label><textarea name="notes" rows="2">${e(j.notes)}</textarea></div><br>
+ <button class="btn">حفظ</button> <button type="button" class="btn g" onclick="$('#jed').innerHTML=''">إلغاء</button></form>`;
+ const f=$('#jef'); f.scrollIntoView({block:'start'}); f.onsubmit=ev=>{ ev.preventDefault(); const p={id:id||''}; [...f.elements].forEach(x=>{ if(x.name) p[x.name]=x.type==='checkbox'?x.checked:x.value; });
+  call('rt_journal_save',{p:p}).then(()=>{ $('#jed').innerHTML=''; ok('حُفظت المجلة.'); jr(); }).catch(x=>bad(x.message)); }; }
+function jDel(id){ if(!confirm('حذف هذه المجلة نهائيًا؟')) return; call('rt_journal_delete',{p_id:id}).then(()=>{ ok('حُذفت المجلة.'); jr(); }).catch(x=>bad(x.message)); }
+const JCOLS=['اسم المجلة','ISSN','E-ISSN','تصنيف Scopus','تصنيف WoS','الرسوم','الحالة','الناشر','في قائمة الترقية Scopus','في قائمة الترقية WoS','ملاحظات'];
+function needX(){ return new Promise((ok,no)=>{ if(window.XLSX) return ok(); const s=document.createElement('script'); s.src='vendor/xlsx.full.min.js'; s.onload=ok; s.onerror=()=>no(new Error('تعذّر تحميل قارئ Excel.')); document.head.appendChild(s); }); }
+function jTemplate(){ needX().then(()=>{ const ws=XLSX.utils.aoa_to_sheet([JCOLS,['Journal of Islamic Studies','1234-5678','','Q1','Q2','برسوم','معتمدة','Oxford University Press','نعم','نعم','']]); ws['!views']=[{RTL:true}]; const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'المجلات'); XLSX.writeFile(wb,'نموذج-المجلات.xlsx'); }).catch(x=>bad(x.message)); }
+function jImport(){ const f=$('#xf').files[0]; if(!f) return bad('اختر ملف Excel أولًا.'); $('#xm').textContent='جارٍ القراءة…';
+ needX().then(()=>f.arrayBuffer()).then(buf=>{ const wb=XLSX.read(buf), rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});
+  if(rows.length<2) throw new Error('الملف فارغ.'); const H=rows[0].map(h=>String(h).trim()), c=n=>H.indexOf(n); let it=c('اسم المجلة'); if(it<0) it=c('Title'); if(it<0) throw new Error('لم أجد عمود «اسم المجلة». نزّل النموذج واستعمله.');
+  const g=(r,n)=>{ const i=c(n); return i<0?'':String(r[i]??'').trim(); }, qv=v=>{ const m=String(v).match(/[1-4]/); return v===''?'':(m?m[0]:'0'); }, yes=v=>v===''?null:['نعم','yes','1','true','y'].includes(String(v).toLowerCase());
+  const issn=v=>{ v=String(v).toUpperCase().replace(/[^0-9X]/g,''); if(!v) return ''; v=v.padStart(8,'0').slice(0,8); return v.slice(0,4)+'-'+v.slice(4); };
+  const out=rows.slice(1).filter(r=>String(r[it]||'').trim()).map(r=>{ const fee=g(r,'الرسوم'), st=g(r,'الحالة');
+   return {title:String(r[it]).trim(),issn:issn(g(r,'ISSN')),eissn:issn(g(r,'E-ISSN')),q_scopus:qv(g(r,'تصنيف Scopus')),q_wos:qv(g(r,'تصنيف WoS')),
+    fee:fee?(/مجان|free/i.test(fee)?'free':/رسوم|paid/i.test(fee)?'paid':'unknown'):'',status:st?(/موقوف|susp/i.test(st)?'suspended':'approved'):'',
+    publisher:g(r,'الناشر'),notes:g(r,'ملاحظات'),promo_scopus:yes(g(r,'في قائمة الترقية Scopus')),promo_wos:yes(g(r,'في قائمة الترقية WoS'))}; });
+  $('#xm').textContent='جارٍ الرفع…'; return call('rt_journals_import',{p_rows:out}); })
+ .then(d=>{ $('#xm').textContent=''; ok(`تم الرفع: أُضيفت ${d.added} مجلة، وحُدّثت ${d.updated}.`); jr(); }).catch(x=>{ $('#xm').textContent=''; bad(x.message); }); }
+
+/* ---------- اللوائح ---------- */
+let RG={p:1}, RROWS={};
+function regs(p){ if(p) RG.p=p; if(!$('#rgf')) V.innerHTML=`<h1>اللوائح ونصوصها</h1><p class="muted small">ما تعدّله هنا يظهر في صفحة «اللوائح» وفي «اسأل اللوائح» داخل المنصة.</p><div id="red"></div>
+ <form class="card row" id="rgf"><div style="flex:2"><label>بحث في العنوان أو النص</label><input name="q"></div><div><label>اللائحة</label><select name="doc"><option value="">الكل</option></select></div><div style="flex:0"><button class="btn">بحث</button></div><div style="flex:0"><button type="button" class="btn g" onclick="rEdit()">إضافة نص</button></div></form><div class="card" id="rgo"></div>`;
+ const f=$('#rgf'); f.onsubmit=ev=>{ ev.preventDefault(); RG.p=1; regs(); };
+ call('rt_regs_list',{p_q:f.q.value,p_doc:f.doc.value,p_page:RG.p}).then(d=>{ RROWS={}; d.rows.forEach(x=>RROWS[x.id]=x); RG.docs=d.docs;
+  if(f.doc.options.length<2) f.doc.innerHTML='<option value="">الكل</option>'+d.docs.map(x=>`<option>${e(x)}</option>`).join('');
+  $('#rgo').innerHTML=`<div style="overflow-x:auto"><table><tr><th>اللائحة</th><th>القسم</th><th>المادة</th><th>العنوان</th><th></th></tr>${d.rows.map(x=>`<tr><td class="small">${e(x.doc)}</td><td>${e(x.label)}</td><td>${x.article||'—'}</td><td>${e(x.title)}<div class="small muted">${e(String(x.body).slice(0,120))}…</div></td><td style="white-space:nowrap"><a href="#" onclick="rEdit(${x.id});return false">تعديل</a> · <a href="#" style="color:var(--fail)" onclick="rDel(${x.id});return false">حذف</a></td></tr>`).join('')}</table></div>${pager(RG.p,d.total,40,'regs')}`; }).catch(x=>bad(x.message)); }
+function rEdit(id){ const x=id?RROWS[id]:{}; $('#red').innerHTML=`<form class="card" id="ref"><h2>${id?'تعديل نص':'إضافة نص'}</h2><div class="row"><div><label>رمز اللائحة</label><input name="doc" list="docs" value="${e(x.doc)}" required><datalist id="docs">${(RG.docs||[]).map(d=>`<option value="${e(d)}">`).join('')}</datalist></div><div><label>القسم</label><input name="label" value="${e(x.label)}" required></div><div><label>رقم المادة</label><input type="number" name="article" value="${e(x.article)}"></div><div><label>الترتيب</label><input type="number" name="sort" value="${e(x.sort)}"></div></div><br><div><label>العنوان</label><input name="title" value="${e(x.title)}" required></div><br><div><label>النص</label><textarea name="body" rows="10" required>${e(x.body)}</textarea></div><br><button class="btn">حفظ</button> <button type="button" class="btn g" onclick="$('#red').innerHTML=''">إلغاء</button></form>`;
+ const f=$('#ref'); f.scrollIntoView({block:'start'}); f.onsubmit=ev=>{ ev.preventDefault(); const p={id:id||''}; [...f.elements].forEach(el=>{ if(el.name) p[el.name]=el.value; }); call('rt_reg_save',{p:p}).then(()=>{ $('#red').innerHTML=''; ok('حُفظ النص.'); regs(); }).catch(x=>bad(x.message)); }; }
+function rDel(id){ if(!confirm('حذف هذا النص نهائيًا؟')) return; call('rt_reg_delete',{p_id:id}).then(()=>{ ok('حُذف النص.'); regs(); }).catch(x=>bad(x.message)); }
+
+/* ---------- المستخدمون ---------- */
+let US={p:1};
+function users(p){ if(p) US.p=p; if(!$('#usf')) V.innerHTML=`<h1>المستخدمون</h1><p class="muted small">يُنشأ الحساب عند أول دخول بالرمز. ومن هنا تصحّح الاسم والكلية والقسم، أو توقف الحساب. وتصحيح الكلية والقسم يصحّح الطلبات المفتوحة معه.</p>
+ <form class="card row" id="usf"><div style="flex:2"><label>بحث بالاسم أو الرقم الوظيفي</label><input name="q"></div><div><label>الدور</label><select name="role">${opts(ROLES,'','الكل')}</select></div><div style="flex:0"><button class="btn">بحث</button></div></form><div id="uso"></div>`;
+ const f=$('#usf'); f.onsubmit=ev=>{ ev.preventDefault(); US.p=1; users(); };
+ call('rt_users_list',{p_q:f.q.value,p_role:f.role.value,p_page:US.p}).then(d=>{ $('#uso').innerHTML=d.rows.map(u=>`<form class="card row" onsubmit="uSave(event,${u.id})"><div style="flex:0;min-width:150px"><span class="tag">${e(u.roleName)}</span><div class="small muted">رقم ${e(u.employee_no)}<br>آخر دخول ${e(u.last||'—')}</div></div><div><label>الاسم</label><input name="name" value="${e(u.name)}"></div><div><label>الكلية</label><input name="col" value="${e(u.college)}"></div><div><label>القسم</label><input name="dept" value="${e(u.department)}"></div><div style="flex:0"><label style="display:flex;gap:6px;color:var(--ink);white-space:nowrap"><input type="checkbox" name="active" style="width:auto" ${u.active?'checked':''}> فعّال</label></div><div style="flex:0"><button class="btn">حفظ</button></div></form>`).join('')+pager(US.p,d.total,40,'users'); }).catch(x=>bad(x.message)); }
+function uSave(ev,id){ ev.preventDefault(); const f=ev.target; call('rt_user_save',{p_id:id,p_name:f.name.value,p_col:f.col.value,p_dept:f.dept.value,p_active:f.active.checked}).then(()=>ok('حُفظ المستخدم.')).catch(x=>bad(x.message)); }
+
+/* ---------- رموز الدخول ---------- */
+function codes(){ V.innerHTML=`<h1>رموز الدخول</h1><p class="muted small">لكل دور رمز واحد. اكتب رمزًا جديدًا للدور الذي تريد تغييره، واترك البقية فارغة. الرمز لا يقل عن 8 أحرف، ولا يظهر بعد حفظه، فاحفظه عندك.</p>
+ <form class="card" id="cdf">${Object.entries(ROLES).map(([k,v])=>`<div class="row" style="margin-bottom:10px"><div style="flex:0;min-width:180px;padding-bottom:8px"><b>${v}</b></div><div><input name="${k}" placeholder="رمز جديد (اختياري)" autocomplete="off"></div></div>`).join('')}<button class="btn">حفظ الرموز</button></form>`;
+ const f=$('#cdf'); f.onsubmit=ev=>{ ev.preventDefault(); const c={}; Object.keys(ROLES).forEach(k=>{ if(f[k].value.trim()) c[k]=f[k].value.trim(); }); call('rt_codes_set',{p_codes:c}).then(d=>{ f.reset(); ok(d.changed?`غُيّر ${d.changed} من رموز الدخول.`:'لم يتغير شيء.'); }).catch(x=>bad(x.message)); }; }
+
+/* البداية */
+call('rt_admin_stats').then(S=>{ ME=S.user; $('#who').textContent=ME.name+' · '+ME.roleName; if(!ME.isAdmin&&['regs','users','codes'].includes(TAB)) TAB='dash'; show(); })
+ .catch(x=>{ if(/صلاحيتك/.test(x.message)) location.replace('index.html'); else bad(x.message); });
+</script>
+</body></html>
