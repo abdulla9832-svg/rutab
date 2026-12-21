@@ -12,32 +12,19 @@
   <div id="err" class="err hidden"></div>
   <form class="card" id="f">
     <h2>الدخول</h2>
-    <p class="small muted" style="margin-top:0">اختر دورك، واكتب رمز الدخول الذي أعطاك إياه مدير النظام. وفي أول دخول يُنشأ حسابك باسمك ورقمك الوظيفي.</p>
-    <div style="margin-bottom:10px"><label>الدور</label>
-      <select id="role" required>
-        <option value="faculty">عضو هيئة تدريس</option><option value="head">رئيس قسم</option><option value="dean">عميد كلية</option>
-        <option value="staff">موظف المجلس العلمي</option><option value="secretary">أمين المجلس العلمي</option><option value="admin">مدير النظام</option>
-      </select></div>
-    <div style="margin-bottom:10px"><label>رمز الدخول</label><input type="password" id="code" required autocomplete="current-password"></div>
-    <div style="margin-bottom:10px"><label>الاسم</label><input id="name" required></div>
-    <div style="margin-bottom:10px"><label>الرقم الوظيفي</label><input id="emp" required></div>
-    <div id="scope">
-      <div style="margin-bottom:10px"><label>الكلية</label><input id="col" placeholder="مثال: الشريعة والقانون"></div>
-      <div style="margin-bottom:10px" id="deptw"><label>القسم</label><input id="dept" placeholder="مثال: الشريعة"></div>
-    </div>
+    <div style="margin-bottom:10px"><label>اسم المستخدم أو البريد</label><input id="user" type="text" dir="ltr" autocomplete="username" autocapitalize="off" spellcheck="false" required></div>
+    <div style="margin-bottom:10px"><label>كلمة المرور</label><input id="pass" type="password" autocomplete="current-password" required></div>
     <label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="rem" style="width:auto"> تذكّرني على هذا الجهاز</label>
     <button class="btn" type="submit" id="go" style="margin-top:12px;width:100%">دخول</button>
-    <p class="small muted" style="margin-bottom:0">الدخول بالرمز مؤقت، وسيُستبدل به الدخول ببريدك الجامعي. إن كان حسابك موجودًا، يكفي الرقم الوظيفي، والاسم والكلية يبقيان كما سُجّلا أول مرة.</p>
+    <p class="small muted" style="margin-bottom:0">اسم المستخدم هو الجزء الأول من بريدك الجامعي، ويمكنك كتابة البريد كاملًا.</p>
   </form>
 </div>
 </main>
 <script>
-const $=id=>document.getElementById(id), r=$('role');
-function u(){ const v=r.value; $('scope').style.display=['faculty','head','dean'].includes(v)?'':'none'; $('deptw').style.display=v==='dean'?'none':''; }
-r.onchange=u; u();
+const $=id=>document.getElementById(id);
 if(RT.token()) location.replace('index.html');
 $('f').onsubmit=ev=>{ ev.preventDefault(); $('err').classList.add('hidden'); $('go').disabled=true; $('go').textContent='جارٍ الدخول…';
- RT.call('rt_login',{p_role:r.value,p_code:$('code').value,p_name:$('name').value,p_emp:$('emp').value,p_col:$('col').value||null,p_dept:$('dept').value||null,p_remember:$('rem').checked})
+ RT.call('rt_login_user',{p_user:$('user').value,p_pass:$('pass').value,p_remember:$('rem').checked})
   .then(d=>{ RT.setToken(d.token); location.href=d.user.isCouncil?'admin.html':'index.html'; })
   .catch(e=>{ $('err').textContent=e.message; $('err').classList.remove('hidden'); $('go').disabled=false; $('go').textContent='دخول'; });
 };
