@@ -4443,7 +4443,7 @@ const ROLES={
   head:{n:['رئيس قسم','Department head'],d:['متابعة أعضاء قسمك وطلباتهم ومواعيدهم','Track your members, their requests and dates'],
        nav:['@head','leave','regs','me'],
        act:[['افتح لوحة القسم','Open department board',"goAdm('head')",1],['افحص أهلية طلب','Check a request',"go('leave')"],['اسأل اللوائح','Ask the regulations',"go('regs')"]]},
-  dean:{n:['قيادة الكلية','College leadership'],d:['صورة الكلية: الترقيات والطلبات والإنتاج','College view: promotions, requests and output'],
+  dean:{n:['إدارة الكلية','College administration'],d:['صورة الكلية: الترقيات والطلبات والإنتاج','College view: promotions, requests and output'],
        nav:['@dean','numbers','kpi','cplan','regs'],
        act:[['افتح لوحة الكلية','Open college board',"goAdm('dean')",1],['الكلية في أرقام','College in numbers',"go('numbers')"],['المؤشرات','Indicators',"go('kpi')"]]},
   sec:{n:['أمانة المجلس','Council secretariat'],d:['إعداد الجلسات والمعاملات والقرارات','Sessions, cases and decisions'],
@@ -4715,7 +4715,7 @@ function psToday(){ const src=$('#td-out'); if(!src) return; const pr=$('#print-
   doPrint(L('ملخصي','My status today')); }
 Object.assign(EN,{'اطبع الملخص':'Print summary','التقرير الكامل':'Full report'});
 
-Object.assign(EN,{'قدّم طلبًا':'Submit a request','طلباتي':'My requests','الترقية':'Promotion','النشر والمكافآت':'Publishing & rewards','اللوائح':'Regulations','ملخصي':'My summary','بياناتي':'My details','فحص الأهلية':'Eligibility check','حاسبة المكافآت':'Rewards calculator','عن المجلس':'About the council','الإنتاج العلمي':'Research output','لوحات المتابعة':'Oversight boards','الإحصاءات':'Statistics','مؤشرات النشر':'Publishing indicators','مراحل المنصة':'Platform phases','تقديم طلب جديد':'Submit a new request','جاهزية الترقية':'Promotion readiness','دليل الترقية':'Promotion guide','المجلات المعتمدة':'Approved journals','نسخة تجريبية للعرض على المجلس العلمي':'Trial version for the Scientific Council','قيادة الكلية':'College leadership','الخدمات':'Services','خطة المجلس':'Council plan'});
+Object.assign(EN,{'قدّم طلبًا':'Submit a request','طلباتي':'My requests','الترقية':'Promotion','النشر والمكافآت':'Publishing & rewards','اللوائح':'Regulations','ملخصي':'My summary','بياناتي':'My details','فحص الأهلية':'Eligibility check','حاسبة المكافآت':'Rewards calculator','عن المجلس':'About the council','الإنتاج العلمي':'Research output','لوحات المتابعة':'Oversight boards','الإحصاءات':'Statistics','مؤشرات النشر':'Publishing indicators','مراحل المنصة':'Platform phases','تقديم طلب جديد':'Submit a new request','جاهزية الترقية':'Promotion readiness','دليل الترقية':'Promotion guide','المجلات المعتمدة':'Approved journals','نسخة تجريبية للعرض على المجلس العلمي':'Trial version for the Scientific Council','إدارة الكلية':'College administration','الخدمات':'Services','خطة المجلس':'Council plan'});
 
 /* ================== معاملاتي: أين طلبي؟ وكم يأخذ عادة؟ ================== */
 /* المراحل والمدد المعتادة لكل نوع. المدد تقديرية الآن، وتُحسب عند الربط من أرشيف المجلس الفعلي
@@ -6469,7 +6469,7 @@ Object.assign(EN,{});
  const _bs=bindSess; bindSess=function(){ _bs.apply(this,arguments); const b=$('#sess-apply'); if(b) b.onclick=sessApply; };
 })();
 
-/* ================== مؤشرات لوحات القيادات: رئيس القسم والعميد والأمانة ================== */
+/* ================== مؤشرات لوحات الإدارة: رئيس القسم والعميد والأمانة ================== */
 (function(){ if(typeof REQS==='undefined') return;
  const STG=['لدى القسم','لدى الكلية','لدى الأمانة','لدى اللجنة','لدى المجلس'], SM={sent:0,fwd:1,cmt:3,council:4};
  function scope(role){ let R=REQS.slice(); if(role==='dean'&&typeof COLLEGE!=='undefined'){ const c=R.filter(q=>q.col===String(COLLEGE.name).replace(/^كلية /,'')); R=c.length>=4?c:R.slice(0,15); } if(role==='head') R=R.slice(0,9);
