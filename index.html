@@ -6533,6 +6533,14 @@ Object.assign(EN,{});
  const _rm=roleMark; roleMark=function(){ _rm(); const p=(location.hash||'#home').slice(1); if(p==='manafidh') setTimeout(()=>{ try{ vMyField(); }catch(e){} },60); };
 })();
 
+/* ================== سحب الطلب: قبل اعتماد رئيس القسم فقط ================== */
+window.fWithdraw=function(key){ let A={}; try{ A=fAll(); }catch(e){} const S=A[key]; if(!S||S.status!=='sent'){ alert('لا يمكن سحب الطلب بعد اعتماد رئيس القسم.'); return; }
+ const n=prompt('سبب سحب الطلب (اختياري):',''); if(n===null) return;
+ if(window.RT_BOOT){ if(!RT_BOOT.act||!S.rid){ alert('تعذّر سحب الطلب الآن.'); return; } if(RT_BOOT.act(S.rid,{to:'draft',note:n})) location.reload(); return; }
+ const d=new Date().toISOString().slice(0,10); S.status='draft'; (S.log=S.log||[]).push([d,'سحبه صاحبه قبل اعتماد رئيس القسم'+(n?': '+n:'')+'، وعاد مسودة']); A[key]=S; fSaveAll(A);
+ if(typeof toast==='function') toast('سُحب الطلب وعاد إلى مسوداتك، فعدّله وارفعه متى شئت.'); location.hash='#f-'+key; window.dispatchEvent(new HashChangeEvent('hashchange')); };
+(function(){ const o=vFormHead; vFormHead=function(key,S,pct){ return o(key,S,pct)+(S.status==='sent'?`<div class="callout" style="margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:200px">طلبك لدى رئيس القسم ولم يُعتمد بعد، فيمكنك سحبه وتعديله ثم رفعه من جديد.</span><button class="btn g sm" onclick="fWithdraw('${key}')">سحب الطلب</button></div>`:''); }; })();
+
 /* ===================== ملف الترقية الجاهز، والاستيراد من ORCID ===================== */
 Object.assign(EN,{'استيراد من ORCID':'Import from ORCID','رقم ORCID':'ORCID iD','جلب البحوث':'Fetch works','جهّز ملف الترقية':'Prepare promotion file',
  'تُجلب بحوثك المنشورة من سجلك العام في ORCID، ثم تراجع نوع كل عمل وتأليفه قبل الاعتماد عليه.':'Your published works are fetched from your public ORCID record; then review each work\'s type and authorship before relying on it.',
