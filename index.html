@@ -1337,7 +1337,7 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
 <div id="print-report"></div>
 <div class="cmpbar" id="cmpbar"><span id="cmpn"></span><button class="btn gold sm" onclick="openCmp()">قارن</button><button class="btn g sm" onclick="cmp.clear();renderCmp();render()">مسح</button></div>
 <div class="modal" id="modal" onclick="if(event.target===this)this.classList.remove('on')"><div class="card" id="mbody"></div></div>
-<footer>رُتَب · نموذج أولي مقترح للعرض على المجلس العلمي · ليس نظامًا رسميًّا · قوائم المجلات من ملفات المجلس العلمي 2026 لكل التخصصات · <a href="#regs" onclick="setRgTab('faq')">الأسئلة الشائعة</a> · <a href="#council" onclick="SC_TAB='contact';renderAbout()">تواصل مع الأمانة</a> · <a href="javascript:void 0" onclick="fbOpen()" id="fb-link">اقترح تحسينًا</a></footer>
+<footer>رُتَب · نموذج أولي مقترح للعرض على المجلس العلمي · ليس نظامًا رسميًّا · قوائم المجلات من ملفات المجلس العلمي 2027 لكل التخصصات · <a href="#regs" onclick="setRgTab('faq')">الأسئلة الشائعة</a> · <a href="#council" onclick="SC_TAB='contact';renderAbout()">تواصل مع الأمانة</a> · <a href="javascript:void 0" onclick="fbOpen()" id="fb-link">اقترح تحسينًا</a></footer>
 
 <script>
 /* ===== محرك مسبار: فهم دلالي مبني على شبكة مفاهيم + تطبيع عربي ===== */
@@ -1754,9 +1754,9 @@ function evaluate(profile, items){
 }
 
 
-/* ===== قوائم المجلس العلمي 2026 (من ملفات الجامعة) ===== */
+/* ===== قوائم المجلس العلمي 2027 (من ملفات الجامعة) ===== */
 const COUNCIL_RAW=RT_LOAD('journals');
-let DATA_SOURCES=[{"label": "قائمة الترقية — Scopus", "field": "الآداب والعلوم الإنسانية والاجتماعية", "rows": 8768, "year": 2026}, {"label": "قائمة الترقية — Web of Science", "field": "الآداب والعلوم الإنسانية والاجتماعية", "rows": 2444, "year": 2026}, {"label": "قائمة مكافأة التميز — Scopus", "field": "الآداب والعلوم الإنسانية والاجتماعية", "rows": 2470, "year": 2026}, {"label": "قائمة مكافأة التميز — Web of Science", "field": "الآداب والعلوم الإنسانية والاجتماعية", "rows": 1101, "year": 2026}, {"label": "قائمة الترقية — Scopus", "field": "الصحة والعلوم والهندسة", "rows": 26467, "year": 2026}, {"label": "قائمة الترقية — Web of Science", "field": "الصحة والعلوم والهندسة", "rows": 11917, "year": 2026}, {"label": "قائمة مكافأة التميز — Scopus", "field": "الصحة والعلوم والهندسة", "rows": 8539, "year": 2026}, {"label": "قائمة مكافأة التميز — Web of Science", "field": "الصحة والعلوم والهندسة", "rows": 5327, "year": 2026}];
+let DATA_SOURCES=[{"label": "قائمة الترقية — Scopus", "field": "الآداب والعلوم الإنسانية والاجتماعية", "rows": 9222, "year": 2027}, {"label": "قائمة الترقية — Web of Science", "field": "الآداب والعلوم الإنسانية والاجتماعية", "rows": 2449, "year": 2027}, {"label": "قائمة مكافأة التميز — Scopus", "field": "الآداب والعلوم الإنسانية والاجتماعية", "rows": 2604, "year": 2027}, {"label": "قائمة مكافأة التميز — Web of Science", "field": "الآداب والعلوم الإنسانية والاجتماعية", "rows": 889, "year": 2027}, {"label": "قائمة الترقية — Scopus", "field": "الصحة والعلوم والهندسة", "rows": 27518, "year": 2027}, {"label": "قائمة الترقية — Web of Science", "field": "الصحة والعلوم والهندسة", "rows": 11687, "year": 2027}, {"label": "قائمة مكافأة التميز — Scopus", "field": "الصحة والعلوم والهندسة", "rows": 8913, "year": 2027}, {"label": "قائمة مكافأة التميز — Web of Science", "field": "الصحة والعلوم والهندسة", "rows": 5188, "year": 2027}];
 const COUNCIL_DOMAIN='كل التخصصات';
 function titleCase(s){ const small=new Set(['of','and','the','in','for','on','to','a','an','at','by','with','from']); return s.toLowerCase().split(' ').map((w,i)=>i>0&&small.has(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(' '); }
 function finalize(j){ // يحسب الحقول المشتقة من بيانات القوائم
@@ -1886,7 +1886,7 @@ const EN = Object.assign({"نعم": "Yes", "مسح": "Clear", "حذف": "Delete"
  'من الملف المعتمد':'from the approved file','جلب البحوث للاستشهاد يعمل للمجلات التي لها رقم ISSN.':'Fetching papers to cite works for journals with an ISSN.',
  'مجلة محمّلة من ملفك.':'journals loaded from your file.','البحث':'Search','ISSN':'ISSN',
  'مجلة محمّلة':'journals loaded',
- 'قوائم المجلس 2026':'Council lists 2026','في قائمة مكافأة التميز البحثي':'On the research excellence reward list','فئة المكافأة':'Reward category',
+ 'قوائم المجلس 2027':'Council lists 2027','في قائمة مكافأة التميز البحثي':'On the research excellence reward list','فئة المكافأة':'Reward category',
  'الفئة كما وردت في قائمة المكافأة (A أعلاها)، وتحدد لائحة المكافآت قيمة كل فئة.':'The category as listed in the reward list (A is highest); the rewards regulation sets the amount for each category.',
  'وصول مفتوح':'Open access','بحسب Scopus. بعض المجلات المفتوحة تفرض رسوم نشر؛ تحقق من موقع المجلة.':'As reported by Scopus. Some open-access journals charge publication fees; check the journal\'s website.',
  'أفضل ربع للمجلة في Scopus أو Web of Science. قائمة Scopus للترقية تقتصر على Q1 وQ2. البحث البيني لا يُحتسب إلا في Q1.':'The journal\'s best quartile in Scopus or Web of Science. The Scopus promotion list covers Q1 and Q2 only. Interdisciplinary papers count only in Q1.',
@@ -1898,7 +1898,7 @@ const EN = Object.assign({"نعم": "Yes", "مسح": "Clear", "حذف": "Delete"
  'قائمة مكافأة التميز — Scopus':'Excellence reward list — Scopus','قائمة الترقية — Scopus':'Promotion list — Scopus','قائمة الترقية — Web of Science':'Promotion list — Web of Science','قائمة مكافأة التميز — Web of Science':'Excellence reward list — Web of Science',
  'الآداب والعلوم الإنسانية والاجتماعية':'Arts, humanities and social sciences',
  'لإضافة قوائم بقية التخصصات: اسحب ملفات المجلس كما نُشرت في موقع الجامعة (يمكن سحب عدة ملفات معًا)، فتُعرف القائمة ونوعها وتُدمج بالموجود دون تكرار.':'To add lists for other specialties: drop the Council\'s files as published on the university website (several at once is fine); each list and its type are recognized and merged without duplicates.',
- 'نموذج أولي مقترح للعرض على المجلس العلمي · ليس نظامًا رسميًّا · قوائم المجلات من ملفات المجلس العلمي 2026':'Proposed prototype for the Scientific Council · Not an official system · Journal lists from the Scientific Council\'s 2026 files',
+ 'نموذج أولي مقترح للعرض على المجلس العلمي · ليس نظامًا رسميًّا · قوائم المجلات من ملفات المجلس العلمي 2027':'Proposed prototype for the Scientific Council · Not an official system · Journal lists from the Scientific Council\'s 2027 files',
  'الصحة والعلوم والهندسة':'Health, science and engineering','إثراء المجلات بموضوعاتها الفعلية':'Enrich journals with their actual topics',
  'تجلب المنصة من OpenAlex أبرز موضوعات كل مجلة ورسوم النشر فيها، فيصير البحث بالمعنى مبنيًّا على ما تنشره المجلات فعلًا، لا على تصنيفاتها العامة فقط.':'The platform fetches each journal\'s main topics and publication fees from OpenAlex, so semantic search is based on what journals actually publish, not just their broad categories.',
  'ابدأ الإثراء':'Start enrichment','إيقاف':'Stop','تنزيل البيانات المثراة':'Download enriched data',
@@ -1917,7 +1917,7 @@ const EN = Object.assign({"نعم": "Yes", "مسح": "Clear", "حذف": "Delete"
  'تحديث الآن':'Refresh now','مؤشرات أعمال المجلس':'Council workflow indicators','الأرقام في هذا القسم توضيحية':'The figures in this section are illustrative',
  '، وتُستبدل ببيانات نظام المجلس الفعلية عند الربط.':', and will be replaced with real Council system data once connected.',
  'متوسط مدة صرف المكافأة':'Average reward processing time','من تقديم الطلب إلى الاعتماد.':'From application to approval.',
- 'نموذج أولي مقترح للعرض على المجلس العلمي · ليس نظامًا رسميًّا · قوائم المجلات من ملفات المجلس العلمي 2026 لكل التخصصات':'Proposed prototype for the Scientific Council · Not an official system · Journal lists from the Scientific Council\'s 2026 files, all specialties',
+ 'نموذج أولي مقترح للعرض على المجلس العلمي · ليس نظامًا رسميًّا · قوائم المجلات من ملفات المجلس العلمي 2027 لكل التخصصات':'Proposed prototype for the Scientific Council · Not an official system · Journal lists from the Scientific Council\'s 2027 files, all specialties',
  'في قوائم المجلس':'In the Council\'s lists','قائمة الترقية':'promotion list','من OpenAlex':'From OpenAlex','عدد البحوث المنشورة':'Papers published','معامل h':'h-index',
  'متوسط الاستشهاد (سنتان)':'2-year mean citedness','رسوم النشر (APC)':'Publication fee (APC)','مدرجة':'Listed','غير معروفة':'Unknown',
  'أبرز موضوعاتها الفعلية:':'Main actual topics:','رسوم النشر كما تسجلها OpenAlex، وقد تتغير؛ تحقق من موقع المجلة قبل الإرسال.':'Fees as recorded by OpenAlex; they may change. Check the journal\'s website before submitting.',
@@ -1942,7 +1942,7 @@ const EN = Object.assign({"نعم": "Yes", "مسح": "Clear", "حذف": "Delete"
  'رُتَب':'Rutab','منصة المجلس العلمي للترقية والنشر':'Scientific Council platform for promotion and publishing',
  'منصة المجلس العلمي للترقية والنشر · جامعة الإمام عبدالرحمن بن فيصل':'Scientific Council platform for promotion and publishing · Imam Abdulrahman Bin Faisal University',
  'رُتَب · المجلس العلمي — جامعة الإمام عبدالرحمن بن فيصل':'Rutab · Scientific Council — Imam Abdulrahman Bin Faisal University','شعار رتب':'Rutab logo',
- 'رُتَب · نموذج أولي مقترح للعرض على المجلس العلمي · ليس نظامًا رسميًّا · قوائم المجلات من ملفات المجلس العلمي 2026 لكل التخصصات':'Rutab · Proposed prototype for the Scientific Council · Not an official system · Journal lists from the Scientific Council\'s 2026 files, all specialties',
+ 'رُتَب · نموذج أولي مقترح للعرض على المجلس العلمي · ليس نظامًا رسميًّا · قوائم المجلات من ملفات المجلس العلمي 2027 لكل التخصصات':'Rutab · Proposed prototype for the Scientific Council · Not an official system · Journal lists from the Scientific Council\'s 2027 files, all specialties',
  'دُمجت قوائم المجلس:':'Council lists merged:','تعذرت قراءته':'could not be read','ملف مستورد':'Imported file','الناشر':'Publisher','مؤهلة':'Eligible',
 });
 // المفاهيم والكليات
@@ -2207,7 +2207,7 @@ function loadJournals(arr,sample){
  JOURNALS=arr.map((j,i)=>indexJournal({...j,id:j.id||('j'+i)})); IS_SAMPLE=sample; refreshData();
 }
 function refreshData(){
- $('#jcount').textContent=JOURNALS.length.toLocaleString('en-US'); $('#jhint').textContent=IS_SAMPLE?'بيانات توضيحية':'قوائم المجلس 2026';
+ $('#jcount').textContent=JOURNALS.length.toLocaleString('en-US'); $('#jhint').textContent=IS_SAMPLE?'بيانات توضيحية':'قوائم المجلس 2027';
  const sc=JOURNALS.filter(j=>/Scopus/.test(j.index)).length, ws=JOURNALS.filter(j=>/Web of Science/.test(j.index)).length, rw=JOURNALS.filter(j=>j.award).length;
  $('#dstat').innerHTML=`<p style="margin:0"><b>${JOURNALS.length.toLocaleString('en-US')}</b> مجلة فريدة بعد الدمج</p>
   <table class="t" style="margin-top:6px"><tr><td>في Scopus</td><td>${sc.toLocaleString('en-US')}</td></tr><tr><td>في Web of Science</td><td>${ws.toLocaleString('en-US')}</td></tr><tr><td>في قائمة مكافأة التميز</td><td>${rw.toLocaleString('en-US')}</td></tr></table>
