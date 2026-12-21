@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>رُتَب — منصة المجلس العلمي للترقية والنشر</title>
-<meta name="claude:search" content="نموذج أولي لمنصة «رُتَب» للمجلس العلمي بجامعة الإمام عبدالرحمن بن فيصل: فحص جاهزية الترقية، والبحث عن المجلات المعتمدة، وحاسبة المكافأة، وفحص التفرغ والاتصال العلمي، واللوائح ومرشدها، ولوحات الإدارة. A prototype faculty promotion and publishing portal in Arabic with English toggle.">
+<meta name="claude:search" content="نموذج أولي لمنصة «رُتَب» للمجلس العلمي بجامعة الإمام عبدالرحمن بن فيصل: فحص جاهزية الترقية، والبحث عن المجلات المعتمدة، وحاسبة المكافآت، وفحص التفرغ والاتصال العلمي، واللوائح ومرشدها، ولوحات المتابعة. A prototype faculty promotion and publishing portal in Arabic with English toggle.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2096%2096%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%2296%22%20height%3D%2296%22%20rx%3D%2222%22%20fill%3D%22%234A1F3D%22/%3E%3Cpath%20d%3D%22M80%2066%20H28%20C21%2066%2017%2062%2017%2054%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2266%22%20cy%3D%2249%22%20r%3D%226.5%22%20fill%3D%22%23FFFFFF%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2237%22%20r%3D%226.5%22%20fill%3D%22%23FFFFFF%22/%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2224%22%20r%3D%227%22%20fill%3D%22%23C69A45%22/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/readex-pro@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/readex-pro@5/600.css">
@@ -53,7 +53,25 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
 nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 nav a{color:var(--muted);text-decoration:none;padding:9px 14px;white-space:nowrap;font-size:.92rem;border-bottom:3px solid transparent;display:flex;align-items:center;gap:6px}
 nav a:hover{color:var(--plum)}
-nav a.on{color:var(--plum);font-weight:600;border-color:var(--gold)}
+nav a.on{color:var(--plum);font-weight:700;border-color:var(--plum);background:#F6F0F4;border-radius:8px 8px 0 0}
+.protobar{background:var(--gold,#C69A45);color:#fff;text-align:center;font-size:.78rem;font-weight:600;padding:3px 10px;letter-spacing:.2px}
+.subnav{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
+.subnav a{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);font-size:.88rem;background:#fff}
+.subnav a.on{background:var(--plum);border-color:var(--plum);color:#fff;font-weight:600}
+.bnav{display:none}
+@media(max-width:760px){
+ #nav a{display:none!important}
+ #nav .r-all{display:none!important}
+ #nav .r-pick{margin:4px 0}
+ .bnav a,.bnav button{border-bottom:0!important}
+ .bnav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:40;background:#fff;border-top:1px solid var(--line);box-shadow:0 -2px 10px rgba(0,0,0,.06);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+ .bnav a,.bnav button{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;font-size:.72rem;color:var(--muted);text-decoration:none;background:none;border:0;border-radius:10px;cursor:pointer;padding:2px}
+ .bnav .ico{width:22px;height:22px}
+ .bnav .on{color:var(--plum);font-weight:700;background:#F6F0F4}
+ body{padding-bottom:72px}
+ .mres.on{bottom:64px!important}
+ .cmpbar{bottom:76px!important}
+}
 @media(max-width:640px){.brand small{display:none}.proto{display:none}.langb{margin-inline-start:auto}h1{font-size:1.6rem}}
 /* layout */
 main{padding:26px 0 70px}
@@ -394,7 +412,7 @@ html[dir=ltr] .dcal{left:auto;right:6px}
 .gs-btn{display:none;border:1px solid var(--line);background:#fff;border-radius:999px;width:38px;height:38px;place-items:center;color:var(--plum);cursor:pointer;margin-inline-start:auto}
 .gs+.gs-btn+.langb,.gs~.langb{margin-inline-start:0}
 @media(max-width:760px){.gs{display:none;position:absolute;right:16px;left:16px;top:62px;max-width:none;z-index:45}.gs.open{display:block}.gs-btn{display:grid}}
-/* موقفي اليوم */
+/* ملخصي */
 .td-ph{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
 .td-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4)}
 .td-card{display:flex;flex-direction:column;gap:var(--s3)}
@@ -610,10 +628,11 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
 <symbol id="i-bookmark" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h10v17l-5-4-5 4z"/></g></symbol>
 <symbol id="i-bookmark-on" viewBox="0 0 24 24"><path d="M7 3.5h10v17l-5-4-5 4z" fill="currentColor" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
 <symbol id="i-refresh" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19 4.5V9h-4.5"/></g></symbol>
-<symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6"/></g></symbol><symbol id="i-caret" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-print" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6H7z"/></g></symbol><symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></g></symbol><symbol id="i-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></g></symbol><symbol id="i-scale" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-2.5 6a2.5 2.5 0 0 0 5 0z"/><path d="M19 7l-2.5 6a2.5 2.5 0 0 0 5 0z"/></g></symbol><symbol id="i-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></g></symbol><symbol id="i-calc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7.5h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></g></symbol><symbol id="i-target" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></g></symbol><symbol id="i-dots" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></g></symbol><symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6"/></g></symbol><symbol id="i-caret" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-print" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6H7z"/></g></symbol><symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></symbol>
 </svg>
 
 <div class="topband"></div>
+<div class="protobar">نسخة تجريبية للعرض على المجلس العلمي</div>
 <header>
  <div class="wrap">
   <div class="hbar">
@@ -622,28 +641,28 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
    <div class="gs" role="search"><svg class="ico gs-ic" aria-hidden="true"><use href="#i-search"/></svg><input id="gs-q" type="search" placeholder="ابحث: تفرغ علمي، اسم مجلة، مكافأة…" autocomplete="off" aria-label="ابحث في المنصة"><div id="gs-res" class="gs-res" hidden></div></div>
    <button class="gs-btn" id="gs-btn" type="button" aria-label="بحث"><svg class="ico"><use href="#i-search"/></svg></button>
    <button class="langb" id="langBtn" lang="en" onclick="setLang(LANG==='en'?'ar':'en')">English</button>
-   <span class="proto">نموذج أولي مقترح</span>
+   
   </div>
   <nav id="nav">
    <a href="#home" data-p="home"><svg class="ico"><use href="#i-home"/></svg>الرئيسية</a>
-   <a href="#today" data-p="today"><svg class="ico"><use href="#i-up"/></svg>موقفي</a>
-   <a href="#track" data-p="track"><svg class="ico"><use href="#i-hand"/></svg>معاملاتي وسجلي</a>
-   <a href="#me" data-p="me"><svg class="ico"><use href="#i-check"/></svg>ملفي</a>
-   <a href="#council" data-p="council"><svg class="ico"><use href="#i-hand"/></svg>المجلس العلمي</a>
+   <a href="#newreq" data-p="newreq"><svg class="ico"><use href="#i-plus"/></svg>قدّم طلبًا</a>
+   <a href="#track" data-p="track"><svg class="ico"><use href="#i-list"/></svg>طلباتي</a>
+   <a href="#ready" data-p="ready"><svg class="ico"><use href="#i-up"/></svg>الترقية</a>
+   <a href="#manafidh" data-p="manafidh"><svg class="ico"><use href="#i-journals"/></svg>النشر والمكافآت</a>
+   <a href="#regs" data-p="regs"><svg class="ico"><use href="#i-scale"/></svg>اللوائح</a>
+   <a href="#today" data-p="today"><svg class="ico"><use href="#i-target"/></svg>ملخصي</a>
+   <a href="#me" data-p="me"><svg class="ico"><use href="#i-user"/></svg>بياناتي</a>
+   <a href="#leave" data-p="leave"><svg class="ico"><use href="#i-check"/></svg>فحص الأهلية</a>
+   <a href="#guide" data-p="guide"><svg class="ico"><use href="#i-book"/></svg>دليل الترقية</a>
+   <a href="#reward" data-p="reward"><svg class="ico"><use href="#i-calc"/></svg>حاسبة المكافآت</a>
    <a href="#services" data-p="services"><svg class="ico"><use href="#i-grid"/></svg>الخدمات</a>
-   <a href="#guide" data-p="guide"><svg class="ico"><use href="#i-guide"/></svg>دليل الترقية</a>
-   <a href="#ready" data-p="ready"><svg class="ico"><use href="#i-check"/></svg>جاهزية الترقية</a>
-   <a href="#manafidh" data-p="manafidh"><svg class="ico"><use href="#i-journals"/></svg>اختيار المجلات</a>
-   <a href="#newreq" data-p="newreq"><svg class="ico"><use href="#i-inbox"/></svg>تقديم طلب جديد</a>
-   <a href="#leave" data-p="leave"><svg class="ico"><use href="#i-travel"/></svg>طلباتي</a>
-   <a href="#reward" data-p="reward"><svg class="ico"><use href="#i-award"/></svg>حاسبة المكافأة</a>
-   <a href="#regs" data-p="regs"><svg class="ico"><use href="#i-guide"/></svg>اللوائح</a>
-   <a href="#admin" data-p="admin"><svg class="ico"><use href="#i-chart"/></svg>لوحات الإدارة</a>
+   <a href="#council" data-p="council"><svg class="ico"><use href="#i-hand"/></svg>عن المجلس</a>
+   <a href="#pubs" data-p="pubs"><svg class="ico"><use href="#i-award"/></svg>الإنتاج العلمي</a>
+   <a href="#admin" data-p="admin"><svg class="ico"><use href="#i-grid"/></svg>لوحات المتابعة</a>
    <a href="#cplan" data-p="cplan"><svg class="ico"><use href="#i-map"/></svg>خطة المجلس</a>
-   <a href="#plan" data-p="plan"><svg class="ico"><use href="#i-map"/></svg>خطة التطوير</a>
-   <a href="#pubs" data-p="pubs"><svg class="ico"><use href="#i-award"/></svg>الإنجازات</a>
-   <a href="#numbers" data-p="numbers"><svg class="ico"><use href="#i-chart"/></svg>في أرقام</a>
-   <a href="#kpi" data-p="kpi"><svg class="ico"><use href="#i-chart"/></svg>المؤشرات</a>
+   <a href="#numbers" data-p="numbers"><svg class="ico"><use href="#i-chart"/></svg>الإحصاءات</a>
+   <a href="#kpi" data-p="kpi"><svg class="ico"><use href="#i-target"/></svg>مؤشرات النشر</a>
+   <a href="#plan" data-p="plan"><svg class="ico"><use href="#i-refresh"/></svg>مراحل المنصة</a>
   </nav>
  </div>
 </header>
@@ -661,7 +680,7 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
   </div>
   <div class="facts">
    <div class="fact"><b>32</b><span>خدمة في المنصة</span><span class="hint">18 للعضو، و9 للإدارة، و5 للعموم</span></div>
-   <div class="fact"><b id="jcount">—</b><span>مجلة في «اختيار المجلات»</span><span class="hint" id="jhint">بيانات توضيحية</span></div>
+   <div class="fact"><b id="jcount">—</b><span>مجلة في «المجلات المعتمدة»</span><span class="hint" id="jhint">بيانات توضيحية</span></div>
    <div class="fact"><b>15</b><span>شرطًا يُفحص آليًّا للترقية</span></div>
    <div class="fact"><b>6</b><span>مراحل اعتماد واضحة</span></div>
   </div>
@@ -677,9 +696,9 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
 <details class="more-doors"><summary>أدوات أخرى</summary><div class="doors">
   <div class="door" data-door="rw"><span class="di"><svg class="ico"><use href="#i-award"/></svg></span><h3>أريد صرف مكافأة</h3><p>اسم المجلة يكفي لتعرف فئتها، واستحقاقك، والمبلغ التقديري.</p><span class="dstat" id="ds-rw"></span><div class="go"><button type="button" onclick="go('reward')">احسب مكافأتي</button></div></div>
   <div class="door" data-door="regs"><span class="di"><svg class="ico"><use href="#i-guide"/></svg></span><h3>عندي سؤال عن اللوائح</h3><p>اكتب سؤالك كما تقوله، فتظهر المادة بنصها ورقمها.</p><span class="dstat" id="ds-regs"></span><div class="go"><button type="button" onclick="go('regs')">اسأل اللوائح</button><button type="button" onclick="goTab('regs','.tab8[data-t=faq]')">الأسئلة الشائعة</button></div></div>
-  <div class="door" data-door="me"><span class="di"><svg class="ico"><use href="#i-check"/></svg></span><h3>موقفي ومواعيدي</h3><p>ملخص وضعك في صفحة واحدة: الجاهزية، والمواعيد، وما يحق لك، وأبحاثك.</p><span class="dstat" id="ds-me"></span><div class="go"><button type="button" onclick="go('today')">موقفي اليوم</button><button type="button" onclick="go('track')">معاملاتي</button><button type="button" onclick="goTab('me','.tab9[data-t=prof]')">ملفي</button><button type="button" onclick="goTab('me','.tab9[data-t=cal]')">تقويمي</button></div></div>
+  <div class="door" data-door="me"><span class="di"><svg class="ico"><use href="#i-check"/></svg></span><h3>ملخصي ومواعيدي</h3><p>ملخص وضعك في صفحة واحدة: الجاهزية، والمواعيد، وما يحق لك، وأبحاثك.</p><span class="dstat" id="ds-me"></span><div class="go"><button type="button" onclick="go('today')">ملخصي</button><button type="button" onclick="go('track')">معاملاتي</button><button type="button" onclick="goTab('me','.tab9[data-t=prof]')">ملفي</button><button type="button" onclick="goTab('me','.tab9[data-t=cal]')">تقويمي</button></div></div>
 </div></details>
- <div class="doors-foot"><span>تبحث عن خدمة بعينها؟ <a href="#services">كل الخدمات ←</a></span><span>لرؤساء الأقسام والعمداء والأمانة: <a href="#admin">لوحات الإدارة ←</a></span></div>
+ <div class="doors-foot"><span>تبحث عن خدمة بعينها؟ <a href="#services">كل الخدمات ←</a></span><span>لرؤساء الأقسام والعمداء والأمانة: <a href="#admin">لوحات المتابعة ←</a></span></div>
 
  <div class="sec"><h2>طلبي الحالي</h2></div>
  <div id="home-req"></div>
@@ -691,7 +710,7 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
  <div id="tr-out"></div>
 </section>
 <section class="page" id="p-today">
- <div class="ph td-ph"><div><h2>موقفي اليوم</h2><p>ملخص وضعك في الترقية والمواعيد والطلبات والأبحاث، من بياناتك في المنصة.</p><span class="hint" id="td-meta"></span></div><button type="button" class="btn g sm" onclick="psToday()">اطبع الملخص</button></div>
+ <div class="ph td-ph"><div><h2>ملخصي</h2><p>ملخص وضعك في الترقية والمواعيد والطلبات والأبحاث، من بياناتك في المنصة.</p><span class="hint" id="td-meta"></span></div><button type="button" class="btn g sm" onclick="psToday()">اطبع الملخص</button></div>
  <div id="td-out"></div>
  <span class="hint" style="display:block;margin-top:16px">النتائج استرشادية ومحسوبة من بياناتك في هذا المتصفح، والقرار للمجالس.</span>
 </section>
@@ -845,10 +864,10 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
  </div>
 </section>
 
-<!-- ============ اختيار المجلات ============ -->
+<!-- ============ المجلات المعتمدة ============ -->
 <section class="page" id="p-manafidh">
- <div class="ph"><h2>اختيار المجلات</h2><p>اكتب اهتمامك البحثي بلغتك، فتفهم المنصة المعنى، وتربطه بالتخصصات القريبة، وتقترح المجلات المعتمدة التي تُحتسب في ترقيتك والبحوث التي يمكنك الاستشهاد بها منها.</p>
-  <span class="hint">كانت الخدمة تُسمّى «مسبار» ثم «منافذ النشر»، واعتُمد لها اسم «اختيار المجلات».</span></div>
+ <div class="ph"><h2>المجلات المعتمدة</h2><p>اكتب اهتمامك البحثي بلغتك، فتفهم المنصة المعنى، وتربطه بالتخصصات القريبة، وتقترح المجلات المعتمدة التي تُحتسب في ترقيتك والبحوث التي يمكنك الاستشهاد بها منها.</p>
+  <span class="hint">كانت الخدمة تُسمّى «مسبار» ثم «منافذ النشر»، واعتُمد لها اسم «المجلات المعتمدة».</span></div>
  <div class="tabs"><button class="tab on" data-t="search">البحث</button><button class="tab" data-t="data">بيانات المجلات</button><button class="tab" data-t="plan">خطة نشري</button><button class="tab" data-t="saved">قائمتي <span id="savedN"></span></button><button class="tab" data-t="review">أبحاثي تحت التحكيم <span id="rvN"></span></button><button class="tab" data-t="check">افحص مجلة</button><button class="tab" data-t="prop">اقترح مجلة</button></div>
 
  <div id="t-search">
@@ -931,9 +950,9 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
  <div id="t-check" style="display:none"></div>
 </section>
 
-<!-- ============ لوحات الإدارة ============ -->
+<!-- ============ لوحات المتابعة ============ -->
 <section class="page" id="p-admin">
- <div class="ph"><h2>لوحات الإدارة</h2><p>ما يحتاجه رئيس القسم والعميد والأمانة لمتابعة الترقيات والتفرغ والاتصال والطلبات قبل أن تتأخر.</p>
+ <div class="ph"><h2>لوحات المتابعة</h2><p>ما يحتاجه رئيس القسم والعميد والأمانة لمتابعة الترقيات والتفرغ والاتصال والطلبات قبل أن تتأخر.</p>
   <span class="hint">سيناريو افتراضي لعرض الفكرة: الأسماء لأعضاء من الكلية، والطلبات والأرقام متخيلة. في النسخة الفعلية تُقرأ من نظام المجلس والموارد البشرية.</span></div>
  <div class="card" style="margin:10px 0"><h3 style="margin:0 0 6px">مصطلحات سريعة</h3><ul class="small" style="margin:0;padding-inline-start:18px"><li><b>الأمانة:</b> مكتب المجلس الذي يحضّر الجلسات ويحفظ قراراتها.</li><li><b>المجلس العلمي:</b> الهيئة التي تقرر في الطلبات.</li><li><b>اللجنة:</b> جهة تدرس الملف قبل الجلسة وترفع توصيتها.</li><li><b>المحكّمون:</b> المختصون الذين يقيّمون البحث أو الملف.</li></ul></div>
  <div class="tabs"><button class="tab2 tab5" data-t="head">لوحة رئيس القسم</button><button class="tab2 tab5" data-t="dean">لوحة العميد</button><button class="tab2 tab5" data-t="sec">لوحة الأمانة</button><button class="tab2 tab5" data-t="obs">مرصد القرارات</button><button class="tab2 tab5" data-t="sess">جلسة المجلس</button><button class="tab2 tab5" data-t="rev">ترشيح المحكّمين</button><button class="tab2 tab5" data-t="arch">أرشيف القرارات</button></div>
@@ -942,7 +961,7 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
 
 <!-- ============ المجلس العلمي ============ -->
 <section class="page" id="p-me">
- <div class="ph"><h2>ملفي</h2><p>بياناتك مرة واحدة، تأخذها منها أدوات المنصة كلها، ومواعيدك النظامية في تقويم واحد، ومسودات الوثائق التي تطلبها اللوائح.</p>
+ <div class="ph"><h2>بياناتي</h2><p>بياناتك مرة واحدة، تأخذها منها أدوات المنصة كلها، ومواعيدك النظامية في تقويم واحد، ومسودات الوثائق التي تطلبها اللوائح.</p>
   <span class="hint">البيانات تبقى في متصفحك ولا تُرسل إلى أي جهة.</span></div>
  <div class="tabs"><button class="tab2 tab9" data-t="prof">الملف الأكاديمي</button><button class="tab2 tab9" data-t="cal">تقويمي النظامي</button><button class="tab2 tab9" data-t="frm">مولّد النماذج</button><button class="tab2 tab9" data-t="sup">الإشراف والمناقشات</button><button class="tab2 tab9" data-t="sys">بياناتي من الأنظمة</button><button class="tab2 tab9" data-t="rem">التذكير</button></div>
  <div id="me-out"></div>
@@ -955,10 +974,10 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
 </section>
 
 <!-- ============ التفرغ والاتصال ============ -->
-<section class="page" id="p-newreq"><div class="ph"><h2>لوحة التحكم</h2><p>طلبات المجلس العلمي الست عشرة كما في البوابة الرسمية. الحقول المعروفة تُعبّأ من ملفك، ويمكنك تعديلها.</p></div><div id="nr-wrap"></div></section>
+<section class="page" id="p-newreq"><div class="ph"><h2>تقديم طلب جديد</h2><p>طلبات المجلس العلمي الست عشرة كما في البوابة الرسمية. الحقول المعروفة تُعبّأ من ملفك، ويمكنك تعديلها.</p></div><div id="nr-wrap"></div></section>
 <section class="page" id="p-forms"><div id="fm-wrap"></div></section>
 <section class="page" id="p-leave">
- <div class="ph"><h2>طلباتي والأهلية</h2><p>افحص أهليتك لطلبات المجلس العلمي: التفرغ، والاتصال، وتقديم استقالة أو تقاعد، والتعيين، واعرف مواعيدها ومساراتها وفق القواعد التنفيذية والإجرائية.</p>
+ <div class="ph"><h2>فحص الأهلية</h2><p>افحص أهليتك لطلبات المجلس العلمي: التفرغ، والاتصال، وتقديم استقالة أو تقاعد، والتعيين، واعرف مواعيدها ومساراتها وفق القواعد التنفيذية والإجرائية.</p>
  <span class="hint">الاتصال العلمي: تفرغ لمدة محددة لبحث أو مهمة علمية خارج الكلية، ويُقدَّم طلبه قبل بدئه بأربعة أشهر على الأقل.</span>
   <span class="hint">الفحص استرشادي، والقرار لمجلس القسم والكلية والمجلس العلمي ثم مجلس الجامعة. المواعيد تقديرية لأنها تتبع التقويم الجامعي.</span></div>
  <div class="callout" id="lv-procnote" style="display:none;margin-bottom:10px">هذا إجراء من اللوائح، وليس من طلبات بوابة المجلس العلمي. <a href="#regs">عد إلى اللوائح</a></div>
@@ -1183,9 +1202,9 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
  </div>
 </section>
 
-<!-- ============ حاسبة المكافأة ============ -->
+<!-- ============ حاسبة المكافآت ============ -->
 <section class="page" id="p-reward">
- <div class="ph"><h2>حاسبة المكافأة</h2><p>تقدير استرشادي لمكافأة التميز والمكافأة التشجيعية عن بحث، ولمكافأة نشر الكتب والرسائل باسم الجامعة، وفق القواعد التنفيذية والإجرائية المنشورة لأمانة المجلس العلمي.</p>
+ <div class="ph"><h2>حاسبة المكافآت</h2><p>تقدير استرشادي لمكافأة التميز والمكافأة التشجيعية عن بحث، ولمكافأة نشر الكتب والرسائل باسم الجامعة، وفق القواعد التنفيذية والإجرائية المنشورة لأمانة المجلس العلمي.</p>
   <span class="hint">التقدير استرشادي، والاستحقاق يقرره مجلس القسم ومجلس الكلية ثم المجلس العلمي. البيانات تبقى في متصفحك.</span></div>
  <div class="tabs"><button class="tab2 tab6" data-t="paper">مكافأة بحث</button><button class="tab2 tab6" data-t="book">نشر كتاب أو رسالة</button></div>
  <div class="rlay" id="rw-paper">
@@ -1256,7 +1275,7 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
 </section>
 
 <section class="page" id="p-plan">
- <div class="ph"><h2>خطة التطوير المقترحة</h2><p>أربع مراحل متدرجة، كل مرحلة تسلّم شيئًا يستفيد منه الأعضاء مباشرة.</p></div>
+ <div class="ph"><h2>مراحل المنصة</h2><p>أربع مراحل متدرجة، كل مرحلة تسلّم شيئًا يستفيد منه الأعضاء مباشرة.</p></div>
  <div class="grid g2" id="phases"></div>
  <div class="sec"><h2>أفكار الخدمات المقترحة</h2></div>
  <div class="grid g3" id="ideas"></div>
@@ -1268,7 +1287,7 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
    <tr><td>المواعيد واللوائح</td><td>موزعة على صفحات متعددة</td><td>مواعيد استقبال الطلبات واللوائح في صفحة المجلس (الجامعة السعودية الإلكترونية)</td><td>صفحة لوائح ومواعيد موحدة</td></tr>
    <tr><td>البيانات</td><td>إدخال يدوي في كل طلب</td><td>ربط ببوابة الخدمة الذاتية والموارد البشرية (جامعة الملك خالد)</td><td>ملف أكاديمي موحد مربوط بـ ORCID وScopus</td></tr>
    <tr><td>فحص الشروط</td><td>يدوي لدى القسم والكلية والمجلس</td><td>أدلة لفاحص الطلب</td><td>«جاهزية الترقية»: فحص آلي قبل الرفع</td></tr>
-   <tr><td>اختيار المجلة</td><td>قائمة كبيرة بلا أداة بحث</td><td>—</td><td>«اختيار المجلات»: بحث بالمعنى وفرز واقتراح للاستشهاد</td></tr>
+   <tr><td>اختيار المجلة</td><td>قائمة كبيرة بلا أداة بحث</td><td>—</td><td>«المجلات المعتمدة»: بحث بالمعنى وفرز واقتراح للاستشهاد</td></tr>
   </table>
   <span class="hint">مصادر المقارنة: الصفحات والأدلة المنشورة على مواقع تلك الجامعات.</span>
  </div>
@@ -1295,7 +1314,7 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
   <div class="card kpi"><span class="muted small">متوسط مدة البت في الترقية</span><b>96 يومًا</b><span class="hint">من رفع الطلب لمجلس القسم إلى قرار المجلس العلمي.</span></div>
   <div class="card kpi"><span class="muted small">طلبات أعيدت للاستكمال</span><b>18%</b><span class="hint">يُتوقع انخفاضها مع الفحص الآلي قبل الرفع.</span></div>
   <div class="card kpi"><span class="muted small">متوسط مدة صرف المكافأة</span><b>41 يومًا</b><span class="hint">من تقديم الطلب إلى الاعتماد.</span></div>
-  <div class="card kpi"><span class="muted small">استخدام «اختيار المجلات»</span><b>—</b><span class="hint">يُقاس بعد الإطلاق.</span></div>
+  <div class="card kpi"><span class="muted small">استخدام «المجلات المعتمدة»</span><b>—</b><span class="hint">يُقاس بعد الإطلاق.</span></div>
  </div>
  <div class="grid g2" style="margin-top:14px">
   <div class="card"><h3>أين يقضي طلب الترقية وقته؟</h3>
@@ -1831,9 +1850,9 @@ const EN = Object.assign({"نعم": "Yes", "مسح": "Clear", "حذف": "Delete"
  'مجلة جامعة سعودية: تكمل نصيبها في ضابط النشر بالعربية':'Saudi university journal: completes its share of the Arabic-publishing rule',
  'اذهب إلى جاهزية الترقية ←':'Go to Promotion Readiness →',
  'ملفك مستوفٍ من جهة الإنتاج المفحوص، فلا يلزمك نشر إضافي للترقية. تبقى صلة المنافذ بتخصصك وتقويم المحكّمين.':'Your file meets the checked output requirements, so no further publishing is needed for promotion. Outlet relevance and referee evaluation remain.',
- 'مبنية على نتيجة الفحص، وعلى موضوعات أعمالك المدخلة واهتمامك المكتوب في اختيار المجلات.':'Based on the check result, the topics of the works you entered, and the interest you typed in Publication Outlets.',
+ 'مبنية على نتيجة الفحص، وعلى موضوعات أعمالك المدخلة واهتمامك المكتوب في المجلات المعتمدة.':'Based on the check result, the topics of the works you entered, and the interest you typed in Publication Outlets.',
  'لم توجد مجلات مناسبة في البيانات الحالية تحقق هذه القيود.':'No suitable journals in the current data meet these constraints.',
- // اختيار المجلات: بطاقات وبيانات حية
+ // المجلات المعتمدة: بطاقات وبيانات حية
  'غير معتمدة للترقية':'Not approved for promotion','غير معتمدة':'Not approved','بلغتَ حد 50% في هذه المجلة':'You have reached the 50% cap in this journal',
  'ما تنشره فعلًا، وزملاؤك فيها':'What it actually publishes, and your colleagues there',
  'ما تنشره المجلة فعلًا':'What the journal actually publishes','زملاؤك في الجامعة':'Your IAU colleagues',
@@ -2139,7 +2158,7 @@ addEventListener('hashchange',route);
 /* ---------- المقترحات ---------- */
 const IDEAS=[
  ['جاهزية الترقية','فحص آلي لشروط القواعد التنفيذية قبل رفع الطلب: الحد الأدنى، والمنفرد، وسقوف الأنواع، وتنوع المنافذ.',1],
- ['اختيار المجلات','بحث بالمعنى في المجلات المعتمدة، يربط البحث بالتخصصات القريبة، ويبيّن ما يُحتسب للترقية، ويقترح بحوثًا للاستشهاد.',1],
+ ['المجلات المعتمدة','بحث بالمعنى في المجلات المعتمدة، يربط البحث بالتخصصات القريبة، ويبيّن ما يُحتسب للترقية، ويقترح بحوثًا للاستشهاد.',1],
  ['الملف الأكاديمي الموحد','يُدخل العضو إنتاجه مرة واحدة فيُستعمل في الترقية والمكافأة والتفرغ، ويُحدَّث من ORCID وScopus.'],
  ['شفافية المسار','خط زمني لكل طلب يبين مكانه والمدة في كل مرحلة، مع إشعارات بالبريد والجوال.'],
  ['بوابة المحكّمين','إرسال البحوث واستلام التقارير إلكترونيًّا مع تذكير آلي، واستعمال قاعدة المحكّمين المعتمدة لدى المجلس.'],
@@ -2161,16 +2180,16 @@ $('#svcs').innerHTML=SVCS.map(g=>`<div class="grp"><svg class="ico"><use href="#
 
 /* ---------- الخطة ---------- */
 const PHASES=[
- ['المرحلة الأولى','0–3 أشهر · جاهزة في النموذج',['واجهة موحدة، وصفحة المجلس وهيكله وروزنامته وقنوات التواصل','دليل الترقية، واللوائح، والأسئلة الشائعة','جاهزية الترقية ومخططها، واختيار المجلات، وحاسبة المكافأة','فحص الأهلية للطلبات التسعة، ومولّد النماذج، وملفي وتقويمي']],
+ ['المرحلة الأولى','0–3 أشهر · جاهزة في النموذج',['واجهة موحدة، وصفحة المجلس وهيكله وروزنامته وقنوات التواصل','دليل الترقية، واللوائح، والأسئلة الشائعة','جاهزية الترقية ومخططها، والمجلات المعتمدة، وحاسبة المكافآت','فحص الأهلية للطلبات التسعة، ومولّد النماذج، وملفي وتقويمي']],
  ['المرحلة الثانية','3–6 أشهر',['الاستضافة مع تسجيل الدخول الموحد وقاعدة بيانات','الاستيراد من ORCID وScopus، وصفحة الإنجازات العامة','ترشيح المحكّمين وفحص المجلات وأبحاثي تحت التحكيم بالبيانات الحية','لوحتا رئيس القسم والعميد ببيانات الموارد البشرية الفعلية']],
  ['المرحلة الثالثة','6–12 شهرًا',['ربط الجاهزية بنموذج الطلب نفسه، وتقرير لجنة القسم','لوحة الأمانة وجلسة المجلس من الطلبات الفعلية','بوابة المحكّمين، وفحص التشابه قبل التقديم','إشعارات حالة الطلب بالبريد']],
  ['المرحلة الرابعة','بعد 12 شهرًا',['أرشيف القرارات و«المجلس في أرقام» من بيانات الأمانة','إرشاد المتقدمين للترقية وبنك النماذج الناجحة','تطبيق للجوال']]
 ];
 Object.assign(EN,{'اقترح مجلة':'Propose a journal','لم تجد مجلة تراها مناسبة في القوائم؟ اقترحها على المجلس':'Journal not in the lists? Propose it to the council','خيارات فرز أكثر':'More filters','بلا رسوم نشر':'No publication fee','حين تُعرف رسوم المجلة من OpenAlex أو من ملف القائمة.':'When the fee is known from OpenAlex or the list file.','اكتب فكرتك أو ارفع مسودتك':'Type your idea or upload your draft','ابحث':'Search','انظر أين نشر زملاؤك':'See where colleagues published','وصول مفتوح':'Open access'});
-Object.assign(EN,{'خدمة في المنصة':'services in the platform','18 للعضو، و9 للإدارة، و5 للعموم':'18 for faculty, 9 for administration, 5 public','0–3 أشهر · جاهزة في النموذج':'0–3 months · ready in the prototype','واجهة موحدة، وصفحة المجلس وهيكله وروزنامته وقنوات التواصل':'Unified interface; Council page, structure, calendar and contact channels','دليل الترقية، واللوائح، والأسئلة الشائعة':'Promotion guide, regulations library and FAQ','جاهزية الترقية ومخططها، واختيار المجلات، وحاسبة المكافأة':'Promotion readiness and planner, publication outlets, reward calculator','فحص الأهلية للطلبات التسعة، ومولّد النماذج، وملفي وتقويمي':'Eligibility checks for nine requests, form builder, my file and deadlines','الاستضافة مع تسجيل الدخول الموحد وقاعدة بيانات':'Hosting with single sign-on and a database','الاستيراد من ORCID وScopus، وصفحة الإنجازات العامة':'ORCID and Scopus import; public achievements page','ترشيح المحكّمين وفحص المجلات وأبحاثي تحت التحكيم بالبيانات الحية':'Referee nomination, journal checks and papers under review with live data','لوحتا رئيس القسم والعميد ببيانات الموارد البشرية الفعلية':'Head and dean dashboards with real HR data','ربط الجاهزية بنموذج الطلب نفسه، وتقرير لجنة القسم':'Readiness linked to the request form itself; department committee report','لوحة الأمانة وجلسة المجلس من الطلبات الفعلية':'Secretariat dashboard and Council session from real requests','بوابة المحكّمين، وفحص التشابه قبل التقديم':'Referee portal; similarity check before submission','إشعارات حالة الطلب بالبريد':'Email notifications of request status','أرشيف القرارات و«المجلس في أرقام» من بيانات الأمانة':'Decisions archive and “Council in numbers” from Secretariat data','إرشاد المتقدمين للترقية وبنك النماذج الناجحة':'Promotion mentoring and a bank of successful cases','تطبيق للجوال':'Mobile app'});
+Object.assign(EN,{'خدمة في المنصة':'services in the platform','18 للعضو، و9 للإدارة، و5 للعموم':'18 for faculty, 9 for administration, 5 public','0–3 أشهر · جاهزة في النموذج':'0–3 months · ready in the prototype','واجهة موحدة، وصفحة المجلس وهيكله وروزنامته وقنوات التواصل':'Unified interface; Council page, structure, calendar and contact channels','دليل الترقية، واللوائح، والأسئلة الشائعة':'Promotion guide, regulations library and FAQ','جاهزية الترقية ومخططها، والمجلات المعتمدة، وحاسبة المكافآت':'Promotion readiness and planner, publication outlets, reward calculator','فحص الأهلية للطلبات التسعة، ومولّد النماذج، وملفي وتقويمي':'Eligibility checks for nine requests, form builder, my file and deadlines','الاستضافة مع تسجيل الدخول الموحد وقاعدة بيانات':'Hosting with single sign-on and a database','الاستيراد من ORCID وScopus، وصفحة الإنجازات العامة':'ORCID and Scopus import; public achievements page','ترشيح المحكّمين وفحص المجلات وأبحاثي تحت التحكيم بالبيانات الحية':'Referee nomination, journal checks and papers under review with live data','لوحتا رئيس القسم والعميد ببيانات الموارد البشرية الفعلية':'Head and dean dashboards with real HR data','ربط الجاهزية بنموذج الطلب نفسه، وتقرير لجنة القسم':'Readiness linked to the request form itself; department committee report','لوحة الأمانة وجلسة المجلس من الطلبات الفعلية':'Secretariat dashboard and Council session from real requests','بوابة المحكّمين، وفحص التشابه قبل التقديم':'Referee portal; similarity check before submission','إشعارات حالة الطلب بالبريد':'Email notifications of request status','أرشيف القرارات و«المجلس في أرقام» من بيانات الأمانة':'Decisions archive and “Council in numbers” from Secretariat data','إرشاد المتقدمين للترقية وبنك النماذج الناجحة':'Promotion mentoring and a bank of successful cases','تطبيق للجوال':'Mobile app'});
 $('#phases').innerHTML=PHASES.map(p=>`<div class="card phase"><div class="when">${p[1]}</div><h3>${p[0]}</h3><ul>${p[2].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
 
-/* ================== اختيار المجلات ================== */
+/* ================== المجلات المعتمدة ================== */
 let JOURNALS=[],IS_SAMPLE=true,shown=30,lastQ=null; const cmp=new Set(); let saved=new Set(store.get('mnf_saved',[]));
 const EXQ=['الفقه في المصرفية الإسلامية','أحكام زراعة الأعضاء','معالجة اللغة العربية بالذكاء الاصطناعي','الوقف والتنمية','التعليم الإلكتروني','الحوكمة الشرعية'];
 $('#exq').innerHTML=EXQ.map(q=>`<span class="chip ex">${q}</span>`).join('');
@@ -2448,7 +2467,7 @@ function planHtml(full){
  if(need.outlets) gaps.push(`تحتاج <b>${need.outlets}</b> منفذًا جديدًا على الأقل ليصير عندك ثلاثة منافذ مختلفة.`);
  if(!c.publishedOnly){ const room=Math.max(0,c.min*0.25-acc); gaps.push(room>0?`يمكن أن يكون ما لا يزيد على <b>${fmtN(room)}</b> وحدة مقبولًا للنشر لم يُنشر بعد.`:'بلغتَ حد المقبول للنشر (25%)، فما تضيفه يلزم أن يكون منشورًا نشرًا نهائيًّا.'); }
  if(!need.units&&!need.solo&&!need.orig&&!need.outlets) return head+`<span class="hint">ملفك مستوفٍ من جهة الإنتاج المفحوص، فلا يلزمك نشر إضافي للترقية. تبقى صلة المنافذ بتخصصك وتقويم المحكّمين.</span>`;
- // الاهتمامات: من عناوين أعمالك + ما كتبته في اختيار المجلات
+ // الاهتمامات: من عناوين أعمالك + ما كتبته في المجلات المعتمدة
  const Q=buildQuery((($('#qi').value||'')+' '+($('#qa').value||'')).trim(), ITEMS.map(x=>x.title).join('\n'));
  const idxU=r.rows.filter(x=>isIndexed(x.it.outlet)).reduce((a,x)=>a+x.units,0), saU=r.rows.filter(x=>x.it.outlet==='uniSA').reduce((a,x)=>a+x.units,0);
  const cand=JOURNALS.filter(j=>j.approved!==false && (!c.q1Only||j.q==='Q1') && (P.track!=='alt'||j.altOK)).map(j=>{
@@ -2463,10 +2482,10 @@ function planHtml(full){
    if(j.award){ s+=0.02; } if(j.oa||j.apc===0){ s+=0.01; }
    return {j,s,why};
  }).filter(o=>o && o.s>0.12).sort((a,b)=>b.s-a.s).slice(0,full?8:4);
- return head+`<span class="hint">مبنية على نتيجة الفحص، وعلى موضوعات أعمالك المدخلة${$('#qi').value?' واهتمامك المكتوب في اختيار المجلات':''}.</span>
+ return head+`<span class="hint">مبنية على نتيجة الفحص، وعلى موضوعات أعمالك المدخلة${$('#qi').value?' واهتمامك المكتوب في المجلات المعتمدة':''}.</span>
   <ul style="margin:8px 0;padding-inline-start:18px;font-size:.88rem">${gaps.map(g=>`<li>${g}</li>`).join('')}</ul>
   ${cand.length?`<b class="small">مجلات مقترحة لإكمال الملف</b>${cand.map(o=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b class="small">${esc(o.j.name)}</b> ${qtag(o.j.q)}${o.j.award?` <span class="tag aw">مكافأة${o.j.code?' '+esc(o.j.code):''}</span>`:''}${o.j.oa?' <span class="tag free">وصول مفتوح</span>':''}<span class="hint">${o.why.join(' · ')}</span></div>`).join('')}`:'<span class="hint">لم توجد مجلات مناسبة في البيانات الحالية تحقق هذه القيود.</span>'}
-  ${full?'':'<a class="small" href="#manafidh" onclick="setTimeout(()=>document.querySelector(\'.tab[data-t=plan]\').click(),50)">الخطة كاملة في اختيار المجلات ←</a>'}`;
+  ${full?'':'<a class="small" href="#manafidh" onclick="setTimeout(()=>document.querySelector(\'.tab[data-t=plan]\').click(),50)">الخطة كاملة في المجلات المعتمدة ←</a>'}`;
 }
 
 /* ================= (أ) ملف المجلة ================= */
@@ -2783,11 +2802,11 @@ function bindPlanner(){
  $$('#p-ready .tab2').forEach(b=>b.onclick=()=>{ $$('#p-ready .tab2').forEach(x=>x.classList.toggle('on',x===b)); $('#r-check').style.display=b.dataset.r==='check'?'':'none'; $('#r-plan').style.display=b.dataset.r==='plan'?'':'none'; if(b.dataset.r==='plan') renderPlan(); $('#mres').classList.toggle('on',b.dataset.r==='check'); });
 }
 
-/* ===================== حاسبة المكافأة =====================
+/* ===================== حاسبة المكافآت =====================
    المصدر: القواعد التنفيذية والإجرائية لصرف مكافآت التميز، والقواعد التنفيذية لصرف المكافآت التشجيعية للنشر
    (أمانة المجلس العلمي، جامعة الإمام عبدالرحمن بن فيصل). */
 Object.assign(EN,{
- 'حاسبة المكافأة':'Reward calculator','تقدير استرشادي لمكافأة التميز والمكافأة التشجيعية عن بحث، ولمكافأة نشر الكتب والرسائل باسم الجامعة، وفق القواعد التنفيذية والإجرائية المنشورة لأمانة المجلس العلمي.':'Indicative estimates of the excellence and incentive rewards for a paper, and of the reward for publishing books and theses under the University\'s name, per the Scientific Council\'s published rules.',
+ 'حاسبة المكافآت':'Reward calculator','تقدير استرشادي لمكافأة التميز والمكافأة التشجيعية عن بحث، ولمكافأة نشر الكتب والرسائل باسم الجامعة، وفق القواعد التنفيذية والإجرائية المنشورة لأمانة المجلس العلمي.':'Indicative estimates of the excellence and incentive rewards for a paper, and of the reward for publishing books and theses under the University\'s name, per the Scientific Council\'s published rules.',
  'تقدير استرشادي لمكافأة التميز والمكافأة التشجيعية عن بحث واحد، وفق القواعد التنفيذية والإجرائية المنشورة لأمانة المجلس العلمي.':'An indicative estimate of the excellence reward and the incentive reward for one paper, following the Scientific Council\'s published implementing rules.',
  'التقدير استرشادي، والاستحقاق يقرره مجلس القسم ومجلس الكلية ثم المجلس العلمي. البيانات تبقى في متصفحك.':'The estimate is indicative; eligibility is decided by the department council, the college council and then the Scientific Council. Your data stays in your browser.',
  'الإنجاز':'Achievement','نوع الإنجاز':'Achievement type','نشر بحث في مجلة':'Paper in a journal','جائزة علمية محلية':'Local scientific award','جائزة علمية إقليمية':'Regional scientific award','جائزة علمية عالمية':'International scientific award','براءة اختراع':'Patent',
@@ -3227,7 +3246,7 @@ function regLink(id,p){ const d=REG_DOCS.find(x=>x.id===id); return (d.f?REG_BAS
 function regCard(r,q){ const d=REG_DOCS.find(x=>x.id===r[0]); const hl=s=>{ if(!q) return esc(s); const ws=toks(q).filter(w=>w.length>=3&&!STOP.has(w)); let h=esc(s); return h; };
  return `<div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(r[3])}</b><span class="ref">${esc(r[1])}${r[2]?` · ${L('ص','p.')} ${r[2]}`:''}</span></div>
   <p style="margin:6px 0 6px;font-size:.92rem;line-height:1.9" lang="ar" dir="rtl">${hl(r[4])}</p>
-  <span class="hint">${L('المصدر:','Source:')} ${LANG==='en'?esc(d.en):esc(d.t)} — <a href="${r[2]?regLink(r[0],r[2]):(d.web||regLink(r[0]))}" target="_blank" rel="noopener">${r[2]?L('افتح الملف عند الصفحة','Open the file at this page'):L('افتح المصدر','Open the source')} ↗</a>${d.g?` · <a href="#${d.g}">${L({guide:'دليل الترقية',leave:'فحص الأهلية',reward:'حاسبة المكافأة'}[d.g],{guide:'Promotion guide',leave:'Eligibility check',reward:'Reward calculator'}[d.g])} ←</a>`:''}</span></div>`; }
+  <span class="hint">${L('المصدر:','Source:')} ${LANG==='en'?esc(d.en):esc(d.t)} — <a href="${r[2]?regLink(r[0],r[2]):(d.web||regLink(r[0]))}" target="_blank" rel="noopener">${r[2]?L('افتح الملف عند الصفحة','Open the file at this page'):L('افتح المصدر','Open the source')} ↗</a>${d.g?` · <a href="#${d.g}">${L({guide:'دليل الترقية',leave:'فحص الأهلية',reward:'حاسبة المكافآت'}[d.g],{guide:'Promotion guide',leave:'Eligibility check',reward:'Reward calculator'}[d.g])} ←</a>`:''}</span></div>`; }
 let REG_FILTER='';
 function renderRegs(){ const q=$('#rg-q').value.trim(); store.set('rg_q',q); const box=$('#rg-out');
  if(q){ const res=regSearch(q).map(o=>REG_ITEMS[o.i]);
@@ -3380,9 +3399,9 @@ function renderAbout(){ const box=$('#sc-out'); if(!box) return; store.set('sc_t
 }
 function bindAbout(){ $$('.tab4').forEach(b=>b.onclick=()=>{ SC_TAB=b.dataset.t; renderAbout(); }); renderAbout(); }
 
-/* ===================== لوحات الإدارة: رئيس القسم، والأمانة، ومرصد القرارات =====================
+/* ===================== لوحات المتابعة: رئيس القسم، والأمانة، ومرصد القرارات =====================
    نماذج ببيانات توضيحية؛ وفي النسخة الفعلية تُقرأ من نظام المجلس وقاعدة بيانات الموارد البشرية. */
-Object.assign(EN,{'لوحات الإدارة':'Management dashboards','لوحة رئيس القسم':'Head of department','لوحة الأمانة':'Secretariat','مرصد القرارات':'Decisions observatory',
+Object.assign(EN,{'لوحات المتابعة':'Management dashboards','لوحة رئيس القسم':'Head of department','لوحة الأمانة':'Secretariat','مرصد القرارات':'Decisions observatory',
  'ما يحتاجه رئيس القسم والعميد والأمانة لمتابعة الترقيات والتفرغ والاتصال والطلبات قبل أن تتأخر.':'What heads of department, deans and the Secretariat need to follow promotions, sabbaticals, contact and requests before they fall behind.',
  'سيناريو افتراضي لعرض الفكرة: الأسماء لأعضاء من الكلية، والطلبات والأرقام متخيلة. في النسخة الفعلية تُقرأ من نظام المجلس والموارد البشرية.':'An illustrative scenario: names are college members, requests and numbers are invented. In the live version they come from the Council system and HR.'});
 const ADM_TODAY=today0();
@@ -3704,8 +3723,8 @@ const FAQ=[
  {c:'promo',q:'هل يجوز استخدام الذكاء الاصطناعي في كتابة البحوث المقدمة للترقية؟',a:'لا يُسمح باستخدامه في كتابة المنشورات الأكاديمية، ويُسمح بالمساعدة في التخطيط والتحليل بشرط الإفصاح والتوثيق (القواعد التنظيمية ثانيًا).',src:'القواعد التنفيذية للترقيات، القواعد التنظيمية ثانيًا؛ سياسات الذكاء الاصطناعي 7.2.6'},
  {c:'promo',q:'من أي تاريخ تُحتسب الترقية؟',a:'تُحتسب علميًّا من تاريخ قرار المجلس العلمي، ووظيفيًّا من تاريخ القرار التنفيذي عند توفر الوظيفة (م37).',src:'القواعد التنفيذية للترقيات، م37'},
  {c:'pub',q:'هل يُحتسب البحث المنشور في مجلة الجامعة للعلوم الإنسانية والتربوية في الترقية؟',a:'نعم، بقيد: يُقبل ما لا يزيد على وحدة بحثية واحدة منشورة فيها للتخصصات العربية والإسلامية، وما لا يزيد على نصف وحدة لباقي تخصصات العلوم الإنسانية والتربوية، لمدة عام من 1448/6/8هـ.',src:'تعميم رئيس المجلس العلمي رقم 38029 في 1448/6/22هـ',go:['#ready','افحص جاهزيتك']},
- {c:'pub',q:'كيف أعرف أن المجلة معتمدة للترقية؟',a:'اعتمد المجلس قوائم لـScopus وWeb of Science للترقية، وقوائم أخرى للمكافأة. ابحث عن المجلة في «اختيار المجلات» وتظهر حالتها فيها. وقائمة Scopus للترقية مقصورة على Q1 وQ2.',go:['#manafidh','ابحث في «اختيار المجلات»']},
- {c:'pub',q:'هل المجلة المعتمدة للترقية تستحق مكافأة التميز تلقائيًّا؟',a:'لا. قائمة الترقية غير قائمة المكافأة، فتحقق منهما معًا في بطاقة المجلة.',go:['#reward','حاسبة المكافأة']},
+ {c:'pub',q:'كيف أعرف أن المجلة معتمدة للترقية؟',a:'اعتمد المجلس قوائم لـScopus وWeb of Science للترقية، وقوائم أخرى للمكافأة. ابحث عن المجلة في «المجلات المعتمدة» وتظهر حالتها فيها. وقائمة Scopus للترقية مقصورة على Q1 وQ2.',go:['#manafidh','ابحث في «المجلات المعتمدة»']},
+ {c:'pub',q:'هل المجلة المعتمدة للترقية تستحق مكافأة التميز تلقائيًّا؟',a:'لا. قائمة الترقية غير قائمة المكافأة، فتحقق منهما معًا في بطاقة المجلة.',go:['#reward','حاسبة المكافآت']},
  {c:'pub',q:'كيف تُصنَّف مجلات العلوم الشرعية واللغة العربية في المكافأة؟',a:'في ثلاث فئات: (أ) المدرجة في ISI وفي قوائم الهيئة الوطنية للتقويم والاعتماد الأكاديمي، و(ب) المستوفية لشروط الفهرسة في قواعد تومسون رويترز ضمن قوائم الهيئة، و(ج) المستوفية لشروط تصدرها الهيئة. والمحلية إن دخلت ISI تستحق كامل النسبة.',r:['تصنيف مجلات العلوم الشرعية واللغة العربية']},
  {c:'reward',q:'كم مكافأة التميز عن بحث منشور؟',a:'نسبة من الراتب الأساسي للدرجة الأولى من سلم رتبتك: 30% للفئة (أ)، و20% للفئة (ب)، و10% للفئة (ج). وجوائز البحث والابتكار تُعرض في منصة وزارة التعليم.',r:['مكافأة التميز للنشر العلمي وفئات المجلات'],go:['#reward','احسب مكافأتك']},
  {c:'reward',q:'ما شروط صرف مكافأة التميز للنشر؟',a:'أن يكون الإنجاز بعد 1/3/1430هـ، ومقالًا بحثيًّا أو استرجاعيًّا، ومنسوبًا للجامعة. ويحدد الباحث الرئيس نسبة كل باحث كتابيًّا، ويُقدَّم الطلب بعد اعتماد مجلسي القسم والكلية.',r:['ضوابط الجامعة لصرف مكافأة التميز وآلية التقديم','إجراءات صرف مكافأة التميز']},
@@ -3780,7 +3799,7 @@ function rvAlerts(x){ const j=rvJ(x), d=rvDays(x.sub), out=[];
  if(x.st==='mod'){ const left=x.due?-rvDays(x.due):null; if(left==null) out.push(['wr',L('أدخل موعد إرسال التعديلات لتصلك متابعته.','Enter the revision deadline to track it.')]); else if(left<0) out.push(['no',L(`تجاوز موعد التعديلات بـ${arN(-left,['يوم واحد','يومين','أيام','يومًا'])}.`,`Revision deadline passed ${-left} days ago.`)]); else out.push([left<=14?'wr':'ok',L(`${left===0?'اليوم موعد':'بقي '+arN(left,['يوم واحد','يومان','أيام','يومًا'])+' على موعد'} إرسال التعديلات.`,`${left} days left to submit revisions.`)]); }
  if(x.st==='acc'){ if(!x.pt||(x.pt==='sys'&&!x.pl)) out.push(['wr',L('وثّق إثبات القبول: خطاب رسمي من المجلة، أو رابط صفحة حالة البحث في نظام المجلة يمكن التحقق منه.','Document acceptance: an official letter, or a verifiable link from the journal system.')]); else out.push(['ok',L(`إثبات القبول: ${x.pt==='letter'?'خطاب رسمي من المجلة':'صفحة الحالة في نظام المجلة'}${x.pd?' بتاريخ '+x.pd:''}.`,'Acceptance documented.')]); }
  if(['acc','pub'].includes(x.st)){ if(rvCounts(x)) out.push(['ok',L(`يُحتسب في الترقية ${fmtN(rvUnits(x))} وحدة${x.st==='acc'?'، على ألا تزيد الوحدات المقبولة كلها على 25% من الحد الأدنى (ق.ت. م30/2)':''}، ويحقق شرط «بحث منشور أو مقبول للنشر» في التفرغ والاتصال العلمي والمؤتمرات.`,`Counts ${fmtN(rvUnits(x))} unit(s) toward promotion, and meets the published-or-accepted condition for sabbatical, contact and conferences.`)]);
-  if(x.st==='pub'&&j&&j.award) out.push(['ok',L(`قد يستحق مكافأة التميز${j.code?` (الفئة ${catAr(j.code)})`:''}؛ احسبها في حاسبة المكافأة.`,`May qualify for the excellence reward${j.code?` (category ${j.code})`:''}.`)]); }
+  if(x.st==='pub'&&j&&j.award) out.push(['ok',L(`قد يستحق مكافأة التميز${j.code?` (الفئة ${catAr(j.code)})`:''}؛ احسبها في حاسبة المكافآت.`,`May qualify for the excellence reward${j.code?` (category ${j.code})`:''}.`)]); }
  return out; }
 function rvAddReady(i){ const x=RV[i], j=rvJ(x); if(typeof ITEMS==='undefined') return;
  const outlet=j?(QRANK[j.q]?j.q:(j.uniSA?'uniSA':(j.altOK?'uniOut':(j.approved===false?'none':'uniSA')))):'none';
@@ -3892,7 +3911,7 @@ function renderMeProf(){ const f=(k,lab,type,hint,opts)=>`<div><label class="f">
  ${f('lastSab',L('تاريخ نهاية آخر تفرغ علمي','End of last sabbatical'),'date',L('اتركه فارغًا إن لم تتفرغ.','Leave empty if none.'))}${f('lastCt',L('تاريخ العودة من آخر اتصال علمي','Return from last contact'),'date',L('أو آخر إعارة أو دورة.','Or last secondment or course.'))}${f('birth',L('تاريخ الميلاد (اختياري)','Birth date (optional)'),'date',L('لحساب سن التقاعد فقط.','For retirement age only.'))}
  ${f('saudi',L('الجنسية','Nationality'),'','',[['true',L('سعودي','Saudi')],['false',L('متعاقد','Contracted')]])}${f('orcid',L('معرّف ORCID (اختياري)','ORCID (optional)'),'',L('لاستيراد بحوثك في «جاهزية الترقية».','To import your papers.'))}${f('email',L('البريد الجامعي (اختياري)','University email'))}</div>
  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn sm" id="me-save">${L('حفظ وتعبئة الأدوات','Save and fill the tools')}</button><button class="btn g sm" id="me-clear">${L('مسح الملف','Clear')}</button></div></div>
- ${meFilled()?`<div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px">${L('ما عُبّئ تلقائيًّا','Filled automatically')}</h3>${[L('جاهزية الترقية: الرتبة المطلوبة وسنوات الخدمة في الرتبة','Readiness: target rank and years in rank'),L('مخطط الترقية: تاريخ قرار الرتبة','Planner: rank decision date'),L('الطلبات والأهلية: التفرغ والاتصال والاستشارات والنقل والتقاعد والمؤتمرات','Requests: sabbatical, contact, consultancy, transfer, retirement, conferences'),L('حاسبة المكافأة: الرتبة والراتب الأساسي','Reward: rank and salary'),L('النماذج: بيانات المتقدم','Forms: applicant data')].map(x=>rwRow('ok',x)).join('')}</div>`:''}`; }
+ ${meFilled()?`<div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px">${L('ما عُبّئ تلقائيًّا','Filled automatically')}</h3>${[L('جاهزية الترقية: الرتبة المطلوبة وسنوات الخدمة في الرتبة','Readiness: target rank and years in rank'),L('مخطط الترقية: تاريخ قرار الرتبة','Planner: rank decision date'),L('الطلبات والأهلية: التفرغ والاتصال والاستشارات والنقل والتقاعد والمؤتمرات','Requests: sabbatical, contact, consultancy, transfer, retirement, conferences'),L('حاسبة المكافآت: الرتبة والراتب الأساسي','Reward: rank and salary'),L('النماذج: بيانات المتقدم','Forms: applicant data')].map(x=>rwRow('ok',x)).join('')}</div>`:''}`; }
 
 /* ---------- مولّد النماذج ---------- */
 const FRM_KINDS={sab:['برنامج التفرغ العلمي','Sabbatical programme'],ct:['برنامج الاتصال العلمي','Scientific contact programme'],share:['إقرار نسب المشاركة في بحث مشترك','Co-author share declaration']};
@@ -4136,7 +4155,7 @@ function renderJC(){ const box=$('#t-check'); if(!box) return; store.set('jc',JC
  <label class="f">${L('اسم المجلة','Journal name')}</label><input type="text" id="jc-name" list="jclist" value="${esc(JC.name)}" autocomplete="off" placeholder="${L('اكتب اسم المجلة','Journal name')}"><datalist id="jclist"></datalist>
  <div style="margin-top:8px">${JC.name?(j?rwRow(j.approved===false?'no':'ok',j.approved===false?L('المجلة في قوائم المجلس، لكنها غير معتمدة للترقية.','Listed but not approved for promotion.'):L(`المجلة في قوائم المجلس ومعتمدة للترقية${j.q?' · '+j.q:''}${j.award?` · مكافأة التميز${j.code?' فئة '+catAr(j.code):''}`:''}.`,'Listed and approved for promotion.')):rwRow('wr',L('المجلة ليست في قوائم المجلس؛ لن تُحتسب في الترقية إلا إن كانت مجلة جامعية مستوفية لشروط القواعد. أجب عن الأسئلة لتقدير موثوقيتها.','Not in the Council lists; answer the questions to assess it.'))):''}</div>
  ${JC_Q.map(([k,q])=>`<div class="jc-q"><span class="small">${T(q)}</span><div class="seg">${[['y',L('نعم','Yes')],['n',L('لا','No')],['u',L('لا أعرف','Not sure')]].map(([v,t])=>`<button class="${JC.a[k]===v?'on':''}" data-jc="${k}" data-v="${v}">${t}</button>`).join('')}</div></div>`).join('')}
- <span class="hint">${L('الأسئلة مستلهمة من مبادرة Think. Check. Submit. الدولية لاختيار المجلات الموثوقة، بصياغة المنصة.','Questions inspired by the international Think. Check. Submit. initiative.')}</span></div>
+ <span class="hint">${L('الأسئلة مستلهمة من مبادرة Think. Check. Submit. الدولية لالمجلات المعتمدة الموثوقة، بصياغة المنصة.','Questions inspired by the international Think. Check. Submit. initiative.')}</span></div>
  <div><div class="card"><h3 style="margin:0 0 6px">${L('النتيجة','Result')}</h3>${rwRow(lvl,verdict,L(`أجبت عن ${done} من ${JC_Q.length}${bad?`، وفيها ${arN(bad,['علامة تحذير واحدة','علامتا تحذير','علامات تحذير','علامة تحذير'])}`:'، ولا علامة تحذير فيها'}.`,`${done} of ${JC_Q.length} answered; ${bad} warning signs.`))}
  ${JC_Q.filter(([k,,neg])=>JC.a[k]&&JC.a[k]!=='u'&&(JC.a[k]==='y')===neg).map(([k,q])=>rwRow('no',T(q))).join('')}
  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn g sm" id="jc-reset">${L('فحص مجلة أخرى','Check another')}</button>${j&&j.approved!==false?'':`<button class="btn sm" id="jc-alt">${L('ابحث عن مجلات معتمدة بديلة','Find approved alternatives')}</button>`}</div></div>
@@ -4270,10 +4289,10 @@ function bindPubs(){ addEventListener('hashchange',()=>{ if(location.hash==='#pu
 
 Object.assign(EN,{'جارٍ التحميل…':'Loading…','أعد المحاولة':'Try again','محفوظة':'Saved','احفظ':'Save','جارٍ جمع بيانات نشر منسوبي الجامعة من OpenAlex…':'Collecting university publication data from OpenAlex…','تعذّر جمع البيانات الآن':'Couldn’t collect the data right now','تحقق من الاتصال بالإنترنت ثم أعد المحاولة. تظهر المؤشرات الحية بعد استضافة المنصة.':'Check your connection and try again. Live indicators appear once the platform is hosted.'});
 Object.assign(EN,{'اعتماد المجلات':'Journal approval','مجال التخصص':'Field of specialization','اختر مجال تخصصك':'Choose your field','تخصص إنساني أو تربوي آخر':'Other humanities or education field','تخصص علمي أو صحي أو هندسي':'Science, health or engineering','آخر التعاميم':'Latest circulars'});
-Object.assign(EN,{'كانت الخدمة تُسمّى «مسبار» ثم «منافذ النشر»، واعتُمد لها اسم «اختيار المجلات».':'This service was earlier called “Misbar”, then “Publication Outlets”; its approved name is “Journal Selection”.','اختيار المجلات':'Journal selection'});
-Object.assign(EN,{"ماذا تريد اليوم؟": "What do you need today?", "اختر حاجتك، ونوصلك إلى الأداة المناسبة.": "Pick what you need, and we take you to the right tool.", "أريد أن أترقّى": "I want to be promoted", "اعرف ما يُحتسب لك من إنتاجك، وما ينقصك، ومتى تتقدم.": "See what counts from your work, what is missing, and when to apply.", "افحص جاهزيتي": "Check my readiness", "مخطط الترقية": "Promotion planner", "أريد أن أنشر بحثًا": "I want to publish a paper", "اكتب فكرة بحثك، فتظهر المجلات المعتمدة القريبة منها وفئتها.": "Describe your paper idea to see close approved journals and their category.", "اختر مجلة": "Choose a journal", "افحص مجلة": "Check a journal", "أريد أن أقدّم طلبًا": "I want to submit a request", "تفرغ علمي، اتصال، مؤتمر، أستاذ زائر، وغيرها: شروطه ومواعيده.": "Sabbatical, scientific contact, conference, visiting professor and more: conditions and dates.", "افحص أهليتي": "Check my eligibility", "جهّز النموذج": "Prepare the form", "أريد صرف مكافأة": "I want a publication reward", "اسم المجلة يكفي لتعرف فئتها، واستحقاقك، والمبلغ التقديري.": "The journal name is enough to see its category, your eligibility and the estimated amount.", "احسب مكافأتي": "Calculate my reward", "عندي سؤال عن اللوائح": "I have a question about the regulations", "اكتب سؤالك كما تقوله، فتظهر المادة بنصها ورقمها.": "Type your question naturally to see the article text and number.", "اسأل اللوائح": "Ask the regulations", "مواعيدي وملفي": "My dates and profile", "أدخل بياناتك مرة واحدة، وتابع مواعيدك النظامية في تقويم واحد.": "Enter your data once and follow your official dates in one calendar.", "تقويمي": "My calendar", "تبحث عن خدمة بعينها؟": "Looking for a specific service?", "كل الخدمات (27) ←": "All services (27) →", "لرؤساء الأقسام والعمداء والأمانة:": "For department heads, deans and the secretariat:", "لوحات الإدارة ←": "Admin dashboards →", "أفكار الخدمات المقترحة": "Proposed service ideas"});
+Object.assign(EN,{'كانت الخدمة تُسمّى «مسبار» ثم «منافذ النشر»، واعتُمد لها اسم «المجلات المعتمدة».':'This service was earlier called “Misbar”, then “Publication Outlets”; its approved name is “Journal Selection”.','المجلات المعتمدة':'Journal selection'});
+Object.assign(EN,{"ماذا تريد اليوم؟": "What do you need today?", "اختر حاجتك، ونوصلك إلى الأداة المناسبة.": "Pick what you need, and we take you to the right tool.", "أريد أن أترقّى": "I want to be promoted", "اعرف ما يُحتسب لك من إنتاجك، وما ينقصك، ومتى تتقدم.": "See what counts from your work, what is missing, and when to apply.", "افحص جاهزيتي": "Check my readiness", "مخطط الترقية": "Promotion planner", "أريد أن أنشر بحثًا": "I want to publish a paper", "اكتب فكرة بحثك، فتظهر المجلات المعتمدة القريبة منها وفئتها.": "Describe your paper idea to see close approved journals and their category.", "اختر مجلة": "Choose a journal", "افحص مجلة": "Check a journal", "أريد أن أقدّم طلبًا": "I want to submit a request", "تفرغ علمي، اتصال، مؤتمر، أستاذ زائر، وغيرها: شروطه ومواعيده.": "Sabbatical, scientific contact, conference, visiting professor and more: conditions and dates.", "افحص أهليتي": "Check my eligibility", "جهّز النموذج": "Prepare the form", "أريد صرف مكافأة": "I want a publication reward", "اسم المجلة يكفي لتعرف فئتها، واستحقاقك، والمبلغ التقديري.": "The journal name is enough to see its category, your eligibility and the estimated amount.", "احسب مكافأتي": "Calculate my reward", "عندي سؤال عن اللوائح": "I have a question about the regulations", "اكتب سؤالك كما تقوله، فتظهر المادة بنصها ورقمها.": "Type your question naturally to see the article text and number.", "اسأل اللوائح": "Ask the regulations", "مواعيدي وملفي": "My dates and profile", "أدخل بياناتك مرة واحدة، وتابع مواعيدك النظامية في تقويم واحد.": "Enter your data once and follow your official dates in one calendar.", "تقويمي": "My calendar", "تبحث عن خدمة بعينها؟": "Looking for a specific service?", "كل الخدمات (27) ←": "All services (27) →", "لرؤساء الأقسام والعمداء والأمانة:": "For department heads, deans and the secretariat:", "لوحات المتابعة ←": "Admin dashboards →", "أفكار الخدمات المقترحة": "Proposed service ideas"});
 
-/* ================== موقفي اليوم ================== */
+/* ================== ملخصي ================== */
 function tdDays(d){ const T=new Date(new Date().toDateString()); return Math.round((d-T)/864e5); }
 function tdIn(n){ return n===0?L('اليوم','today'):n>0?L(`بعد ${arN(n,['يوم واحد','يومين','أيام','يومًا'])}`,`in ${n} days`):L(`منذ ${arN(-n,['يوم واحد','يومين','أيام','يومًا'])}`,`${-n} days ago`); }
 function tdCard(icon,title,body,foot){ return `<div class="card td-card"><div class="td-h"><span class="di"><svg class="ico"><use href="#${icon}"/></svg></span><h3>${title}</h3></div>${body}${foot?`<div class="td-f">${foot}</div>`:''}</div>`; }
@@ -4336,7 +4355,7 @@ function renderToday(){ const box=$('#td-out'); if(!box) return;
   box.innerHTML=`${typeof tdNext==='function'?tdNext():''}<div class="td-grid">${tdReady()}${tdDates()}${tdNow()}${tdReview()}</div>`;
 }
 window.addEventListener('hashchange',()=>{ if(location.hash==='#today') renderToday(); });
-Object.assign(EN,{'موقفي اليوم':'My status today','ملخص وضعك في الترقية والمواعيد والطلبات والأبحاث، من بياناتك في المنصة.':'A summary of your promotion, dates, requests and papers, from your data on the platform.','اطبع الملخص':'Print summary','موقفي':'My status','تبحث عن خدمة بعينها؟':'Looking for a specific service?'});
+Object.assign(EN,{'ملخصي':'My status today','ملخص وضعك في الترقية والمواعيد والطلبات والأبحاث، من بياناتك في المنصة.':'A summary of your promotion, dates, requests and papers, from your data on the platform.','اطبع الملخص':'Print summary','ملخصي':'My status','تبحث عن خدمة بعينها؟':'Looking for a specific service?'});
 
 /* ================== البحث الواحد ================== */
 const GS_SERV=[
@@ -4344,21 +4363,21 @@ const GS_SERV=[
  ['جاهزية الترقية','افحص ما يُحتسب من إنتاجك','ترقية جاهزية وحدات فحص ملف',"go('ready')"],
  ['مخطط الترقية','الطريق إلى موعد تقديمك','ترقية مخطط موعد خطة',"goTab('ready','.tab2[data-r=plan]')"],
  ['ملف الترقية','ملف جاهز للطباعة','ترقية ملف word طباعة orcid استيراد',"go('ready')"],
- ['اختيار المجلات','المجلات المعتمدة القريبة من بحثك','مجلة مجلات نشر منافذ بحث اختيار',"go('manafidh')"],
+ ['المجلات المعتمدة','المجلات المعتمدة القريبة من بحثك','مجلة مجلات نشر منافذ بحث اختيار',"go('manafidh')"],
  ['افحص المجلة','هل المجلة موثوقة؟','مجلة موثوقة مفترسة افحص وهمية',"goTab('manafidh','.tab[data-t=check]')"],
  ['أبحاثي تحت التحكيم','متابعة البحث حتى القبول','تحكيم مقبول تعديلات متابعة إرسال',"goTab('manafidh','.tab[data-t=review]')"],
- ['حاسبة المكافأة','مكافأة التميز والتشجيعية','مكافأة تميز تشجيعية صرف مبلغ كتاب رسالة',"go('reward')"],
+ ['حاسبة المكافآت','مكافأة التميز والتشجيعية','مكافأة تميز تشجيعية صرف مبلغ كتاب رسالة',"go('reward')"],
  ['الطلبات والأهلية','تسعة طلبات بشروطها ومواعيدها','طلب أهلية تفرغ اتصال مؤتمر زائر استشارات نقل تقاعد تمديد تعيين',"go('leave')"],
  ['التفرغ العلمي','شروط التفرغ ومواعيده','تفرغ سبتية',"goTab('leave','.tab3[data-t=taf]')"],
  ['الاتصال العلمي','شروط الاتصال العلمي','اتصال رحلة',"goTab('leave','.tab3[data-t=itt]')"],
  ['حضور المؤتمرات','أهلية حضور مؤتمر','مؤتمر ندوة حضور',"goTab('leave','.tab3[data-t=conf]')"],
  ['مكتبة اللوائح','اسأل اللوائح بالمادة','لائحة لوائح مادة نظام قواعد',"go('regs')"],
  ['الأسئلة الشائعة','أجوبة مختصرة بمراجعها','سؤال أسئلة شائعة',"goTab('regs','.tab8[data-t=faq]')"],
- ['موقفي اليوم','ملخص وضعك','موقفي ملخص وضعي',"go('today')"],
+ ['ملخصي','ملخص وضعك','ملخصي ملخص وضعي',"go('today')"],
  ['ملفي','بياناتك الأساسية','ملف بيانات رتبة',"goTab('me','.tab9[data-t=prof]')"],
  ['تقويمي النظامي','مواعيدك النظامية','تقويم مواعيد موعد',"goTab('me','.tab9[data-t=cal]')"],
  ['مولّد النماذج','برنامج التفرغ والاتصال والإقرارات','نموذج نماذج برنامج إقرار',"goTab('me','.tab9[data-t=frm]')"],
- ['لوحات الإدارة','رئيس القسم والعميد والأمانة','لوحة رئيس قسم عميد أمانة إدارة',"go('admin')"],
+ ['لوحات المتابعة','رئيس القسم والعميد والأمانة','لوحة رئيس قسم عميد أمانة إدارة',"go('admin')"],
  ['جلسة المجلس','جدول الأعمال والمحضر','جلسة محضر جدول أعمال',"goTab('admin','.tab5[data-t=sess]')"],
  ['أرشيف القرارات','قرارات سابقة','قرار قرارات أرشيف',"goTab('admin','.tab5[data-t=arch]')"],
  ['المحكّمون','مرشحون بشروط مفحوصة','محكم محكمين ترشيح',"goTab('admin','.tab5[data-t=rev]')"],
@@ -4404,7 +4423,7 @@ function bindGS(){ const i=$('#gs-q'); if(!i) return; let t;
   document.addEventListener('keydown',e=>{ if(e.key==='/'&&!/input|textarea|select/i.test(document.activeElement.tagName)){ e.preventDefault(); document.querySelector('.gs').classList.add('open'); i.focus(); } });
 }
 Object.assign(EN,{'ابحث: تفرغ علمي، اسم مجلة، مكافأة…':'Search: sabbatical, a journal, reward…','الخدمات':'Services','المجلات':'Journals'});
-Object.assign(EN,{'موقفي ومواعيدي':'My status and dates','ملخص وضعك في صفحة واحدة: الجاهزية، والمواعيد، وما يحق لك، وأبحاثك.':'Your status on one page: readiness, dates, eligibility and papers.','النتائج استرشادية ومحسوبة من بياناتك في هذا المتصفح، والقرار للمجالس.':'Results are indicative, computed from your data in this browser; councils decide.'});
+Object.assign(EN,{'ملخصي ومواعيدي':'My status and dates','ملخص وضعك في صفحة واحدة: الجاهزية، والمواعيد، وما يحق لك، وأبحاثك.':'Your status on one page: readiness, dates, eligibility and papers.','النتائج استرشادية ومحسوبة من بياناتك في هذا المتصفح، والقرار للمجالس.':'Results are indicative, computed from your data in this browser; councils decide.'});
 
 /* ================== القائمة بحسب الدور ================== */
 const ROLE_SC={
@@ -4417,31 +4436,33 @@ const ROLE_SC={
 };
 const ROLES={
   fac:{n:['عضو هيئة تدريس','Faculty member'],d:['ترقيتك ونشرك وطلباتك ومكافآتك','Your promotion, publishing, requests and rewards'],
-       nav:['today','track','me','ready','manafidh'],act:[]},
+       nav:['newreq','track','ready','manafidh','regs'],act:[]},
   head:{n:['رئيس قسم','Department head'],d:['متابعة أعضاء قسمك وطلباتهم ومواعيدهم','Track your members, their requests and dates'],
-       nav:['@head','leave','regs','today'],
+       nav:['@head','leave','regs','me'],
        act:[['افتح لوحة القسم','Open department board',"goAdm('head')",1],['افحص أهلية طلب','Check a request',"go('leave')"],['اسأل اللوائح','Ask the regulations',"go('regs')"]]},
-  dean:{n:['عميد أو وكيل','Dean or vice-dean'],d:['صورة الكلية: الترقيات والطلبات والإنتاج','College view: promotions, requests and output'],
-       nav:['@dean','numbers','kpi','cplan'],
+  dean:{n:['قيادة الكلية','College leadership'],d:['صورة الكلية: الترقيات والطلبات والإنتاج','College view: promotions, requests and output'],
+       nav:['@dean','numbers','kpi','cplan','regs'],
        act:[['افتح لوحة الكلية','Open college board',"goAdm('dean')",1],['الكلية في أرقام','College in numbers',"go('numbers')"],['المؤشرات','Indicators',"go('kpi')"]]},
   sec:{n:['أمانة المجلس','Council secretariat'],d:['إعداد الجلسات والمعاملات والقرارات','Sessions, cases and decisions'],
        nav:['@sec','@sess','@rev','@arch','cplan'],
        act:[['افتح لوحة الأمانة','Open secretariat board',"goAdm('sec')",1],['جهّز جلسة المجلس','Prepare a session',"goAdm('sess')"],['أرشيف القرارات','Decisions archive',"goAdm('arch')"]]},
   pub:{n:['زائر','Visitor'],d:['تعرّف المجلس والمنصة ونتائجها','Learn about the council and its results'],
-       nav:['council','pubs','numbers','regs'],
+       nav:['council','guide','regs','pubs','numbers'],
        act:[['عن المجلس العلمي','About the council',"go('council')",1],['الإنجازات','Achievements',"go('pubs')"],['في أرقام','In numbers',"go('numbers')"]]}
 };
 const ROLE_ORDER=['fac','head','dean','sec','pub'];
 let ROLE=store.get('rutab_role','');
 let NAV_ORIG=null;
-const NAV_BASE=['home','today','track','me','services','guide','regs'];
+const NAV_BASE=['home','newreq','track','ready','manafidh','regs'];
 /* كل الصفحات مجمّعة بحسب الحاجة */
 const NAV_GROUPS=[
- [['لك أنت','For you'],[['today','موقفي اليوم','My status today','ملخص وضعك في صفحة واحدة','Your situation on one page'],['track','معاملاتي وسجلي','My requests and record','أين طلبك، وما صُرف لك','Where your request is, and what was paid'],['me','ملفي','My profile','بياناتك ومواعيدك والتذكير','Your data, dates and reminders']]],
- [['الترقية','Promotion'],[['guide','دليل الترقية','Promotion guide','الشروط والخطوات بلغة سهلة','Conditions and steps, plainly'],['ready','جاهزية الترقية','Promotion readiness','هل ملفك جاهز للتقديم؟','Is your file ready?']]],
- [['النشر والمكافآت','Publishing and rewards'],[['manafidh','اختيار المجلات','Choosing journals','المجلة المعتمدة المناسبة لبحثك','The right approved journal'],['reward','حاسبة المكافأة','Reward calculator','كم تستحق عن بحثك أو كتابك','What your paper or book earns'],['pubs','الإنجازات','Achievements','بحوث منسوبي الجامعة وكتبهم','Staff papers and books']]],
- [['الطلبات واللوائح','Requests and regulations'],[['services','الخدمات','Services','كل خدمات المجلس في مكان واحد','All council services'],['leave','الطلبات والأهلية','Requests and eligibility','افحص أهليتك قبل أن تقدّم','Check eligibility first'],['regs','اللوائح','Regulations','اسأل، فتأتيك المادة نفسها','Ask, get the article itself'],['council','المجلس العلمي','The Scientific Council','تشكيله ومواعيد جلساته','Members and session dates']]],
- [['الإدارة والأرقام','Management and figures'],[['cplan','خطة المجلس','Council plan','الأهداف ومؤشراتها والممارسات','Goals, indicators and practices'],['admin','لوحات الإدارة','Management boards','القسم والكلية والأمانة والجلسة','Department, college, secretariat, session'],['numbers','في أرقام','In numbers','المجلس بالأرقام','The council in figures'],['kpi','المؤشرات','Indicators','قياس الأثر','Measuring impact'],['plan','خطة التطوير','Development plan','مراحل بناء المنصة','Build phases']]]
+ [['حسابي','My account'],[['today','ملخصي','My summary','وضعك ومواعيدك في صفحة واحدة','Your situation and dates on one page'],['me','بياناتي','My details','بياناتك الوظيفية والعلمية والتذكير','Your job and academic details, reminders'],['track','طلباتي','My requests','أين طلبك الآن، وما صُرف لك','Where your request is, and what was paid']]],
+ [['الطلبات','Requests'],[['newreq','تقديم طلب جديد','Submit a new request','طلبات المجلس العلمي الست عشرة','The sixteen council requests'],['leave','فحص الأهلية','Eligibility check','هل تستوفي شروط الطلب قبل تقديمه؟','Do you meet the conditions before applying?'],['services','الخدمات','Services','خدمات المجلس العلمي في مكان واحد','All council services']]],
+ [['الترقية','Promotion'],[['ready','جاهزية الترقية','Promotion readiness','هل ملفك جاهز للتقديم؟','Is your file ready?'],['guide','دليل الترقية','Promotion guide','الشروط والخطوات بلغة سهلة','Conditions and steps, plainly']]],
+ [['النشر والمكافآت','Publishing and rewards'],[['manafidh','المجلات المعتمدة','Approved journals','المجلة المعتمدة المناسبة لبحثك','The right approved journal'],['reward','حاسبة المكافآت','Rewards calculator','كم تستحق عن بحثك أو كتابك','What your paper or book earns'],['pubs','الإنتاج العلمي','Research output','بحوث منسوبي الجامعة وكتبهم','Staff papers and books']]],
+ [['اللوائح والمجلس','Regulations and council'],[['regs','الأنظمة واللوائح','Regulations','اسأل، فتأتيك المادة النظامية','Ask, get the article itself'],['council','عن المجلس','About the council','تشكيله ومواعيد جلساته','Members and session dates']]],
+ [['المتابعة والإحصاءات','Oversight and statistics'],[['admin','لوحات المتابعة','Oversight boards','القسم والكلية والأمانة والجلسة','Department, college, secretariat, session'],['cplan','خطة المجلس','Council plan','الأهداف ومؤشراتها والممارسات','Goals, indicators and practices'],['numbers','الإحصاءات','Statistics','المجلس العلمي بالأرقام','The council in figures'],['kpi','مؤشرات النشر','Publishing indicators','قياس أثر النشر','Measuring publishing impact']]],
+ [['عن المنصة','About the platform'],[['plan','مراحل المنصة','Platform phases','مراحل بناء المنصة وتطويرها','Build and development phases']]]
 ];
 function allBtn(){ const b=document.createElement('button'); b.type='button'; b.className='r-all'; b.id='r-all';
   b.setAttribute('aria-haspopup','dialog'); b.setAttribute('aria-expanded','false');
@@ -4488,11 +4509,25 @@ function applyRole(){
     NAV_ORIG.forEach(a=>{ if(!used.has(a.dataset.p)){ a.classList.add('x'); nav.appendChild(a); } });
   }
   nav.appendChild(allBtn());
-  document.body.dataset.role=ROLE||'all'; renderRoleStrip(); roleMark();
+  document.body.dataset.role=ROLE||'all'; bnavRender(); renderRoleStrip(); roleMark();
 }
 
+const NAV_PARENT={guide:'ready',reward:'manafidh',pubs:'manafidh',leave:'newreq',services:'newreq',forms:'newreq'};
+const SUBNAV=[[['newreq','تقديم طلب جديد','i-plus'],['track','طلباتي','i-list'],['leave','فحص الأهلية','i-check']],[['ready','جاهزية الترقية','i-up'],['guide','دليل الترقية','i-book']],[['manafidh','المجلات المعتمدة','i-journals'],['reward','حاسبة المكافآت','i-calc'],['pubs','الإنتاج العلمي','i-award']]];
+function subnavMark(p){ document.querySelectorAll('.subnav').forEach(e=>e.remove()); const g=SUBNAV.find(g=>g.some(x=>x[0]===p)); if(!g) return; const sec=$('#p-'+p); if(!sec) return;
+  const d=document.createElement('div'); d.className='subnav'; d.setAttribute('role','navigation');
+  d.innerHTML=g.map(x=>`<a href="#${x[0]}" class="${x[0]===p?'on':''}"${x[0]===p?' aria-current="page"':''}><svg class="ico s"><use href="#${x[2]}"/></svg>${esc(L(x[1],(typeof EN!=='undefined'&&EN[x[1]])||x[1]))}</a>`).join('');
+  sec.insertBefore(d,sec.firstChild); }
+function bnavFor(){ const R=ROLES[ROLE]; const keys=['home'].concat((R?R.nav:NAV_BASE.slice(1)).slice(0,3));
+  const lab={home:['الرئيسية','i-home']}; (NAV_ORIG||[]).forEach(a=>{ lab[a.dataset.p]=[a.textContent.trim(),(a.querySelector('use')||{getAttribute:()=>'#i-grid'}).getAttribute('href').slice(1)]; });
+  return keys.map(k=>{ if(k[0]==='@'){ const t=k.slice(1),s=ROLE_SC[t]; return `<a href="#admin" data-tab="${t}" onclick="event.preventDefault();goAdm('${t}')"><svg class="ico"><use href="#${s[2]}"/></svg><span>${esc(L(s[0],s[1]))}</span></a>`; }
+    const l=lab[k]||[k,'i-grid']; return `<a href="#${k}" data-p="${k}"><svg class="ico"><use href="#${l[1]}"/></svg><span>${esc(l[0])}</span></a>`; }).join('')+`<button type="button" class="bn-more" onclick="event.stopPropagation();allOpen()"><svg class="ico"><use href="#i-dots"/></svg><span>${esc(L('المزيد','More'))}</span></button>`; }
+function bnavRender(){ let b=$('#bnav'); if(!b){ b=document.createElement('nav'); b.id='bnav'; b.className='bnav'; b.setAttribute('aria-label',L('التنقل السريع','Quick navigation')); document.body.appendChild(b); } b.innerHTML=bnavFor(); }
 function roleMark(){
   const p=(location.hash||'#home').slice(1)||'home';
+  const par=NAV_PARENT[p]; if(par){ const pa=$('#nav a[data-p='+par+']'); const own=$('#nav a[data-p='+p+']'); if(pa&&!(own&&!own.classList.contains('x'))) pa.classList.add('on'); }
+  subnavMark(p);
+  const bn=$('#bnav'); if(bn){ let hit=false; bn.querySelectorAll('a').forEach(a=>{ const on=(a.dataset.p&&(a.dataset.p===p||a.dataset.p===par))||(a.dataset.tab&&p==='admin'&&typeof ADM_TAB!=='undefined'&&a.dataset.tab===ADM_TAB); a.classList.toggle('on',!!on); if(on) hit=true; }); const m=bn.querySelector('.bn-more'); if(m) m.classList.toggle('on',!hit); }
   const rs=$$('#nav a.rs'); let hit=false;
   rs.forEach(a=>{ const on=p==='admin'&&typeof ADM_TAB!=='undefined'&&a.dataset.tab===ADM_TAB; a.classList.toggle('on',on); if(on) hit=true; });
   const adm=$('#nav a[data-p=admin]'); if(adm&&hit) adm.classList.remove('on');
@@ -4506,6 +4541,7 @@ function rolePop(){
   pop.innerHTML=`<div class="r-ph">${esc(L('اختر صفتك، فتُرتَّب القائمة على ما تحتاجه','Choose your role to tailor the menu'))}</div>`+
     ROLE_ORDER.map(k=>`<button type="button" role="menuitemradio" aria-checked="${ROLE===k}" class="r-op${ROLE===k?' on':''}" data-r="${k}"><b>${esc(L(ROLES[k].n[0],ROLES[k].n[1]))}${ROLE===k?'<svg class="ico r-ck" aria-hidden="true"><use href="#i-ok"/></svg>':''}</b><span>${esc(L(ROLES[k].d[0],ROLES[k].d[1]))}</span></button>`).join('')+
     `<button type="button" role="menuitemradio" aria-checked="${!ROLE}" class="r-op${!ROLE?' on':''}" data-r=""><b>${esc(L('بلا صفة','No role'))}${!ROLE?'<svg class="ico r-ck" aria-hidden="true"><use href="#i-ok"/></svg>':''}</b><span>${esc(L('القائمة الأساسية، وكل الصفحات من زرها','The basic menu; every page from its button'))}</span></button>`+
+    `<div class="r-ph" style="margin-top:8px">${esc(L('حسابي','My account'))}</div><a class="r-op" href="#today" style="text-decoration:none"><b>${esc(L('ملخصي','My summary'))}</b><span>${esc(L('وضعك ومواعيدك في صفحة واحدة','Your situation and dates on one page'))}</span></a><a class="r-op" href="#me" style="text-decoration:none"><b>${esc(L('بياناتي','My details'))}</b><span>${esc(L('بياناتك الوظيفية والعلمية والتذكير','Your job and academic details, reminders'))}</span></a>`+
     `<div class="r-pf">${esc(L('هذا اختيار للعرض فقط. في النسخة الفعلية تُحدَّد الصفة وصلاحياتها من الحساب الجامعي.','Display choice only. In production, the role and its permissions come from the university account.'))}</div>`;
   document.body.appendChild(pop);
   const w=Math.min(320,innerWidth-16); pop.style.width=w+'px';
@@ -4513,7 +4549,7 @@ function rolePop(){
   let x=rtl?r.right-w:r.left; x=Math.max(8,Math.min(x,innerWidth-w-8));
   pop.style.left=x+'px'; pop.style.top=(r.bottom+6)+'px';
   btn.setAttribute('aria-expanded','true');
-  pop.querySelectorAll('.r-op').forEach(b=>b.onclick=()=>setRole(b.dataset.r));
+  pop.querySelectorAll('button.r-op').forEach(b=>b.onclick=()=>setRole(b.dataset.r)); pop.querySelectorAll('a.r-op').forEach(a=>a.onclick=()=>roleClose());
   const f=pop.querySelector('.r-op.on')||pop.querySelector('.r-op'); if(f) f.focus();
   setTimeout(()=>{ document.addEventListener('click',roleOut); document.addEventListener('keydown',roleKey); addEventListener('scroll',roleClose,{once:true}); },0);
 }
@@ -4552,7 +4588,7 @@ function rolePopFrom(e){ e.stopPropagation(); const n=$('#nav'); if(n) n.scrollT
 })();
 
 Object.assign(EN,{'رئيس قسم':'Department head','أمانة المجلس':'Council secretariat','عميد أو وكيل':'Dean or vice-dean','زائر':'Visitor','عضو هيئة تدريس':'Faculty member'});
-Object.assign(EN,{'بوابة واحدة لعضو هيئة التدريس: يقدّم طلبه، ويتابعه مرحلةً مرحلة، ويختار المجلة المعتمدة المناسبة لبحثه، ويعرف قبل الإرسال هل يستوفي شروط الترقية.':'One gateway for faculty: submit a request, follow it stage by stage, choose the right approved journal for your paper, and know before submitting whether you meet the promotion conditions.','مجلة في «اختيار المجلات»':'journals in Journal Finder'});
+Object.assign(EN,{'بوابة واحدة لعضو هيئة التدريس: يقدّم طلبه، ويتابعه مرحلةً مرحلة، ويختار المجلة المعتمدة المناسبة لبحثه، ويعرف قبل الإرسال هل يستوفي شروط الترقية.':'One gateway for faculty: submit a request, follow it stage by stage, choose the right approved journal for your paper, and know before submitting whether you meet the promotion conditions.','مجلة في «المجلات المعتمدة»':'journals in Journal Finder'});
 Object.assign(EN,{'مثال: 25/03/2024':'e.g. 25/03/2024','افتح التقويم':'Open calendar'});
 
 /* ===== روابط النماذج الرسمية من صفحة «خدمات المجلس العلمي» ===== */
@@ -4669,16 +4705,18 @@ function psReady(){ const r=lastEval, P=prof(); if(!r) return; const v=readyVerd
     facts:[[L('الرتبة المطلوبة','Target rank'),P.rank==='prof'?L('أستاذ','Professor'):L('أستاذ مشارك','Associate professor')],[L('المسار','Track'),TRACKS[P.track].ar],[L('المدة في الرتبة','Years in rank'),`${fmtN(+P.years||0)} ${L('سنوات','years')}`],[L('المحتسب','Counted'),`${fmtN(r.total)} ${L('من','of')} ${r.cfg.min}`],[L('الشروط المستوفاة','Conditions met'),`${v.okN} ${L('من','of')} ${v.totN}`]],
     table:{title:L('الأعمال المحتسبة','Counted works'),head:[L('العمل','Work'),L('النوع','Type'),L('المجلة','Journal'),L('السنة','Year'),L('الوحدات','Units')],rows:rows.slice(0,8),more:rows.length>8?L(`و${rows.length-8} أعمال أخرى في التقرير الكامل.`,`${rows.length-8} more in the full report.`):''},
     foot:L('القواعد التنفيذية والإجرائية للترقيات الأكاديمية، الإصدار الثالث 1447هـ.','Promotion rules, 3rd edition 1447 AH.')}); }
-/* موقفي اليوم */
+/* ملخصي */
 function psToday(){ const src=$('#td-out'); if(!src) return; const pr=$('#print-report');
   const cards=[...src.querySelectorAll('.td-card, .card')].map(c=>{ const h=c.querySelector('h3'); const body=c.cloneNode(true); body.querySelectorAll('button,.btn').forEach(b=>b.remove()); const hh=body.querySelector('h3'); if(hh) hh.remove(); return `<div class="ps-c"><p class="ps-s">${esc(h?h.textContent.trim():'')}</p><div class="ps-cb">${body.innerHTML}</div></div>`; }).join('');
-  pr.innerHTML=`<div class="ps"><div class="ps-h"><div><p class="ps-t">${L('موقفي اليوم','My status today')}</p>${psWho()?`<p class="ps-w">${esc(psWho())}</p>`:''}</div><div class="ps-b">${psLogo()}<div><p class="ps-bn">${L('رُتَب','Rutab')}</p><p class="ps-d">${psDate()}</p></div></div></div><div class="ps-g">${cards}</div><p class="ps-foot">${L('ملخص استرشادي من منصة رُتَب بحسب البيانات المدخلة.','Indicative summary from Rutab.')}</p></div>`;
-  doPrint(L('موقفي اليوم','My status today')); }
+  pr.innerHTML=`<div class="ps"><div class="ps-h"><div><p class="ps-t">${L('ملخصي','My status today')}</p>${psWho()?`<p class="ps-w">${esc(psWho())}</p>`:''}</div><div class="ps-b">${psLogo()}<div><p class="ps-bn">${L('رُتَب','Rutab')}</p><p class="ps-d">${psDate()}</p></div></div></div><div class="ps-g">${cards}</div><p class="ps-foot">${L('ملخص استرشادي من منصة رُتَب بحسب البيانات المدخلة.','Indicative summary from Rutab.')}</p></div>`;
+  doPrint(L('ملخصي','My status today')); }
 Object.assign(EN,{'اطبع الملخص':'Print summary','التقرير الكامل':'Full report'});
+
+Object.assign(EN,{'قدّم طلبًا':'Submit a request','طلباتي':'My requests','الترقية':'Promotion','النشر والمكافآت':'Publishing & rewards','اللوائح':'Regulations','ملخصي':'My summary','بياناتي':'My details','فحص الأهلية':'Eligibility check','حاسبة المكافآت':'Rewards calculator','عن المجلس':'About the council','الإنتاج العلمي':'Research output','لوحات المتابعة':'Oversight boards','الإحصاءات':'Statistics','مؤشرات النشر':'Publishing indicators','مراحل المنصة':'Platform phases','تقديم طلب جديد':'Submit a new request','جاهزية الترقية':'Promotion readiness','دليل الترقية':'Promotion guide','المجلات المعتمدة':'Approved journals','نسخة تجريبية للعرض على المجلس العلمي':'Trial version for the Scientific Council','قيادة الكلية':'College leadership','الخدمات':'Services','خطة المجلس':'Council plan'});
 
 /* ================== معاملاتي: أين طلبي؟ وكم يأخذ عادة؟ ================== */
 /* المراحل والمدد المعتادة لكل نوع. المدد تقديرية الآن، وتُحسب عند الربط من أرشيف المجلس الفعلي
-   (الوسيط لكل مرحلة في آخر سنتين). المفتاح نفسه المستعمل في لوحات الإدارة REQ_TYPES. */
+   (الوسيط لكل مرحلة في آخر سنتين). المفتاح نفسه المستعمل في لوحات المتابعة REQ_TYPES. */
 /* يرى العضو أربع مراحل عامة فقط. المراحل الداخلية (فحص الأمانة، اللجان، التحكيم) لا تظهر له،
    ولا مدة كل مرحلة، ولا حكم بالتأخر: الوضوح لا الانكشاف. */
 const TR_PUB=['مجلس القسم','مجلس الكلية','المجلس العلمي','القرار'];
@@ -4809,7 +4847,7 @@ const TR_REJ={
   min:{t:'لم يبلغ الإنتاج الحد الأدنى من الوحدات',ref:'ق.ت. م32',do:'افحص ما يُحتسب من إنتاجك وما ينقصه.',btn:'افحص جاهزيتك',go:"go('ready')"},
   div:{t:'لم يتنوع النشر في منافذ كافية',ref:'ق.ت. م31',do:'اختر لبحثك القادم مجلة معتمدة لم تنشر فيها من قبل.',btn:'اختر مجلة',go:"go('manafidh')"},
   jr:{t:'نُشر بعض الإنتاج في مجلة غير معتمدة للترقية',ref:'ق.ت. م29',do:'افحص المجلة قبل أن ترسل إليها بحثك القادم.',btn:'افحص مجلة',go:"goTab('manafidh','.tab[data-t=check]')"},
-  dur:{t:'لم تكتمل المدة النظامية',ref:'م21',do:'اعرف متى تكتمل مدتك، وأضفه إلى تقويمك.',btn:'موقفي اليوم',go:"go('today')"},
+  dur:{t:'لم تكتمل المدة النظامية',ref:'م21',do:'اعرف متى تكتمل مدتك، وأضفه إلى تقويمك.',btn:'ملخصي',go:"go('today')"},
   docs:{t:'نقص في الوثائق المطلوبة',ref:'',do:'راجع قائمة المرفقات، وأكمل الناقص ثم أعد رفع الطلب.',btn:'قائمة المرفقات',go:"trGoPF()"},
   eval:{t:'لم يحصل الإنتاج على التقويم العلمي اللازم',ref:'ق.ت. م34',do:'ناقش مع رئيس قسمك خطة نشر جديدة، ثم ابنِ عليها مخطط ترقيتك.',btn:'مخطط الترقية',go:"goTab('manafidh','.tab[data-t=plan]')"},
   oth:{t:'سبب آخر',ref:'',do:'اطلب من قسمك نص القرار والمادة التي بُني عليها.',btn:'',go:''}
@@ -4860,7 +4898,7 @@ function recDel(i){ if(!confirm(L('تحذف هذا البند من سجلك؟','
 function recSample(){ const t=trToday(), ago=n=>trIso(new Date(t.getTime()-n*864e5));
   REC=[{k:'in',t:'بحث في مجلة مصنفة Q2',d:ago(400),amt:10000,st:'done'},{k:'ex',t:'مكافأة التميز للنشر',d:ago(380),amt:15324,st:'done'},{k:'in',t:'بحث في مجلة مصنفة Q1',d:ago(45),amt:15000,st:'wait'},{k:'sb',t:'تفرغ علمي لفصل دراسي',d:ago(900),st:'done'},{k:'cf',t:'مؤتمر دولي محكّم',d:ago(200),st:'done'}];
   recSave(); renderTrack(); }
-Object.assign(EN,{'سجلي':'My record','معاملاتي وسجلي':'Requests & record'});
+Object.assign(EN,{'سجلي':'My record','طلباتي':'My requests'});
 GS_SERV.push(['سجلي','مكافآتك وتفرغاتك واتصالاتك في مكان واحد','سجل مكافآت صرف تفرغ اتصال مكافأة مبلغ',"go('track');TR_TAB='rec';renderTrack()"]);
 
 /* ================== بياناتي من أنظمة الجامعة، والتذكير ================== */
@@ -4977,7 +5015,7 @@ const CP_AX=[['أثر مستدام','Lasting impact'],['كفاءة ممكّنة'
 /* الأهداف المقترحة: [عنوان، وصف، محور، أهداف المجلس التي يخدمها، مبادرات، مؤشرات، ممارسة مستلهمة] */
 const CP_G=[
  {vis:[['خمس جامعات ضمن أفضل 200 جامعة دولية','Five universities in the global top 200',40],['ثقافة الجزاء مقابل العمل','Reward for work',36]],t:['نشر نوعي في أوعية معتمدة','Quality publishing in approved outlets'],d:['أن يجد العضو المجلة المناسبة لبحثه من القائمة المعتمدة، ويعرف مكافأته قبل أن ينشر.','Faculty find the right approved journal and know the reward before publishing.'],ax:0,serves:[1,4],
-  ini:[['اختيار المجلات بموضوع البحث','Journal finder by topic','manafidh'],['حاسبة المكافأة','Reward calculator','reward'],['متابعة الأبحاث تحت التحكيم','Papers under review','manafidh'],['صفحة إنجازات منسوبي الجامعة','Achievements page','pubs']],
+  ini:[['المجلات المعتمدة بموضوع البحث','Journal finder by topic','manafidh'],['حاسبة المكافآت','Reward calculator','reward'],['متابعة الأبحاث تحت التحكيم','Papers under review','manafidh'],['صفحة إنجازات منسوبي الجامعة','Achievements page','pubs']],
   kpi:[['نسبة بحوث المنسوبين المنشورة في أوعية القائمة المعتمدة','Share of staff papers in approved outlets','عام'],['عدد البحوث والكتب المكافأة سنويًّا','Rewarded papers and books per year','عام']]},
  {vis:[['الجدارة مبدأ أساسي، ويُكافأ المتميزون','Merit; the distinguished are rewarded',65]],t:['استبقاء الكفاءات وتطويرها','Retaining and developing talent'],d:['ألا يفوت عضوًا موعد ترقية أو تفرغ أو اتصال علمي يستحقه.','No member misses a promotion, sabbatical or academic visit they are entitled to.'],ax:0,serves:[3],
   ini:[['دليل الترقية وجاهزيتها','Promotion guide and readiness','ready'],['تقويمي النظامي والتذكير','My dates and reminders','me'],['أهلية التفرغ والاتصال العلمي','Sabbatical and visit eligibility','leave']],
@@ -5090,7 +5128,7 @@ const CP_VIS=[
  ['توسيع نطاق الخدمات الإلكترونية… بما سيحد من التأخير في تنفيذ الأعمال','More e-services, less delay',60,'الطلبات في المنصة، ومؤشر متوسط مدة الطلب','Requests and average duration','track'],
  ['سنستمع إلى آراء الجميع، وندعم قنوات التواصل','Listening to everyone',61,'«اقترح مجلة» و«اقترح تحسينًا»','Journal and improvement suggestions','manafidh'],
  ['الفصل الواضح بين اتخاذ القرار وتنفيذه ومراقبة التنفيذ','Separating decision, execution and oversight',61,'متابعة تنفيذ قرارات المجلس في «أرشيف القرارات»','Decision execution tracking','admin'],
- ['الجدارة مبدأ أساسي… بيئة محفزة يكافأ فيها المتميزون','Merit and rewarding excellence',65,'جاهزية الترقية وحاسبة المكافأة','Readiness and reward','ready'],
+ ['الجدارة مبدأ أساسي… بيئة محفزة يكافأ فيها المتميزون','Merit and rewarding excellence',65,'جاهزية الترقية وحاسبة المكافآت','Readiness and reward','ready'],
  ['الخدمات المشتركة وتوحيد الجهود بين الأجهزة','Shared services',65,'النموذج الموحد لاقتراح المجلات لكل الكليات، والتكامل مع «إسناد»','Unified form across colleges','manafidh'],
  ['لوحات لمؤشرات قياس الأداء بما يعزز المساءلة والشفافية','Performance dashboards',77,'لوحات رئيس القسم والعميد والأمانة','Management dashboards','admin'],
  ['دعم اتخاذ القرار… بما يضمن اعتمادها على البراهين والأدلة','Evidence-based decisions',79,'أرشيف القرارات وملف الجلسة','Decisions archive and session file','admin'],
@@ -5309,7 +5347,7 @@ function jpExport(){ const rows=[['المجلة','ISSN','الفهرسة','الل
 function jpGo(){ const t=document.querySelector('#p-manafidh .tab[data-t=prop]'); if(t) t.click(); }
 
 /* ================== خطوتك التالية في النشر + افحص بحثي ==================
-   بطاقة واحدة في «موقفي اليوم» تظهر فقط إذا وُجد ما يستحق، بجملة واحدة وزر واحد.
+   بطاقة واحدة في «ملخصي» تظهر فقط إذا وُجد ما يستحق، بجملة واحدة وزر واحد.
    تعمل من بيانات موجودة: أبحاثي تحت التحكيم، والجاهزية، ومخطط الترقية. لا يُطلب من العضو إدخال جديد. */
 const NX_OPEN=['sub','rev','resub','mod'];
 const NX_PRI=[
@@ -5394,7 +5432,7 @@ function nxOpen(i){ const x=i!=null&&typeof RV!=='undefined'?RV[i]:null;
  $('#modal').classList.add('on'); setTimeout(()=>$('#nx-a').focus(),50); nxDeptList(); }
 function nxDeptList(){ const o=$('#nx-dl'); if(!o) return; const dept=(typeof ME!=='undefined'&&ME.dept)||''; const sel=$('#nx-lang'); const col=($('#nx-col')&&$('#nx-col').value)||'';
  if(sel && !sel.dataset.set){ sel.value=/طب|صيدل|هندس|حاسب|علوم|فيزي|كيمي|أحياء|رياض|بيئ|زراع|ذكاء|بيانات|تمريض/.test(dept)?'en':'ar'; sel.dataset.set='1'; }
- const mode=sel?sel.value:'ar'; if((!dept&&!col)||typeof buildQuery!=='function'||!JOURNALS.length){ o.innerHTML=`<span class="hint">${L('اختر الكلية أو أضف قسمك في «ملفي» لتظهر الاقتراحات.','Choose a college or add your department in your profile to see suggestions.')}</span>`; return; }
+ const mode=sel?sel.value:'ar'; if((!dept&&!col)||typeof buildQuery!=='function'||!JOURNALS.length){ o.innerHTML=`<span class="hint">${L('اختر الكلية أو أضف قسمك في «بياناتي» لتظهر الاقتراحات.','Choose a college or add your department in your profile to see suggestions.')}</span>`; return; }
  const cq=col?buildQuery(col,''):null; const q=cq||buildQuery(dept,''); const want=mode==='en'?'إنجليزية':mode==='ar'?'عربية':null;
  const top=JOURNALS.filter(j=>j.approved!==false&&(!want||j.lang===want||j.lang==='ثنائية')&&(!cq||score(cq,j).s>0.1)).map(j=>({j,s:score(q,j).s})).filter(r=>r.s>0.1).sort((p,r)=>r.s-p.s).slice(0,5);
  o.innerHTML=top.length?`<ol class="td-l" style="margin:0;padding-inline-start:20px">${top.map(r=>`<li><a href="javascript:void 0" onclick="openJournal('${r.j.id}')">${esc(r.j.name)}</a> <span class="hint">${esc(r.j.lang||'')}</span></li>`).join('')}</ol>`:`<span class="hint">${L('لم تظهر مجلات معتمدة مطابقة لتخصص القسم بهذه اللغة. جرّب «بالعربية والإنجليزية».','No matching approved journals in this language. Try both.')}</span>`; }
@@ -5424,7 +5462,7 @@ function nxRun(){ const t=$('#nx-t').value.trim(), a=$('#nx-a').value.trim(), o=
  chk.push(NX_RES.test(a)?['ok',L('النتائج مذكورة.','Results stated.')]:['wr',L('لم تُذكر النتائج في الملخص؛ المحرر يقرأ الملخص ليعرف ما انتهى إليه البحث.','Results not stated.')]);
  const enOnly=tiers.filter(r=>r.j.lang==='إنجليزية');
  chk.push(['wr',L(`اكتب اسم الجامعة في البحث بالصيغة الموحدة: <b dir="ltr">${NX_AFF}</b> <button class="btn g sm" onclick="navigator.clipboard&&navigator.clipboard.writeText('${NX_AFF}');toast('نُسخ.')">انسخ</button><br><small class="muted">اختلاف صيغة الاسم يجعل قواعد البيانات لا تنسب البحث إلى الجامعة، فيضيع أثره في التصنيف العالمي. وإذا كان البحث ممولًا من الجامعة فهي انتماؤك الوحيد، وإذا كان الممول جهة خارجية فأضف الجامعة ما لم تمنع جهة التمويل (لائحة البحث والابتكار، م41 وق.ت. م42).</small>`,`Write the affiliation exactly: ${NX_AFF}. Variants are not credited to the university in rankings.`)]);
- const orc=(typeof ME!=='undefined'&&ME.orcid)||''; chk.push(orc?['ok',L(`أضف معرّفك في ORCID إلى البحث: <span dir="ltr">${esc(orc)}</span>`,`Add your ORCID: ${esc(orc)}`)]:['wr',L('أضف معرّف ORCID إلى البحث؛ ليس عندك معرّف في «ملفي». يُنسب به البحث إليك وإلى الجامعة دون لبس.','Add an ORCID iD; none in your profile.')]);
+ const orc=(typeof ME!=='undefined'&&ME.orcid)||''; chk.push(orc?['ok',L(`أضف معرّفك في ORCID إلى البحث: <span dir="ltr">${esc(orc)}</span>`,`Add your ORCID: ${esc(orc)}`)]:['wr',L('أضف معرّف ORCID إلى البحث؛ ليس عندك معرّف في «بياناتي». يُنسب به البحث إليك وإلى الجامعة دون لبس.','Add an ORCID iD; none in your profile.')]);
  chk.push(['wr',L('افتح «تعليمات المؤلفين» في موقع المجلة وطابق بحثك عليها: الطول، وطريقة التوثيق، وشكل الملخص، وطريقة الإرسال. مخالفتها من أكثر أسباب الرفض قبل التحكيم.','Open the journal’s author guidelines and match length, citation style and abstract format.')]);
  if(ar&&enOnly.length) chk.push(['wr',L(`ملخصك بالعربية، و${enOnly.map(r=>'«'+esc(r.j.name)+'»').join(' و')} تنشر بالإنجليزية. ستحتاج ترجمة البحث أو اختيار غيرها.`,'Abstract is Arabic but some journals publish in English.')]);
  const tierHTML=tiers.length?`<div class="nx-tiers">${tiers.map(r=>`<div class="nx-tier"><span class="tag ${r.lab===L('طموحة','Ambitious')?'q1':r.lab===L('مناسبة','Best fit')?'q2':'q3'}">${r.lab}</span><b><a href="javascript:void 0" onclick="openJournal('${r.j.id}')">${esc(r.j.name)}</a></b><span class="hint" style="margin-top:0">${[r.j.q&&r.j.q!=='غير مصنفة'?r.j.q:'',r.j.award?L('في قائمة المكافأة','Reward list')+(r.j.code?' '+L('فئة '+catAr(r.j.code),r.j.code):''):'',r.hint].filter(Boolean).map(esc).join(' · ')}</span><span class="nx-tb"><a class="btn g sm" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent('"'+r.j.name+'" author guidelines')}">${L('تعليمات المؤلفين','Author guidelines')}</a><button class="btn g sm" onclick="nxLetter('${r.j.id}')">${L('رسالة للمحرر','Cover letter')}</button></span></div>`).join('')}</div>`
@@ -5580,7 +5618,7 @@ function pcVacHTML(){ const S=pcVacSorted(), f=(i,k,w)=>`<input type="number" st
   ${S.map((v,k)=>`<tr><td><b>${k+1}</b></td><td>${esc(v.n)}</td><td><input type="checkbox" aria-label="${esc(L('قرب التقاعد','Near retirement'))}" ${v.ret?'checked':''} onchange="pcVacSet(${v.i},'ret',this.checked)"></td><td>${f(v.i,'y',60)}</td><td>${f(v.i,'avg')}</td><td>${f(v.i,'u',60)}</td><td>${f(v.i,'t',60)}</td><td>${f(v.i,'s',60)}</td></tr>`).join('')}</table></div>
   <span class="hint">${L('والأصل قبل ذلك أقدمية قرار المجلس العلمي باعتماد الترقية العلمية (ق.ت. م37/1). الأسماء مثال توضيحي.','Before that: seniority of the council decision (37/1). Names are illustrative.')}</span></div>`; }
 
-/* تُلحق الأدوات بلوحات الإدارة: قائمة التحقق لرئيس القسم والعميد، والاحتساب والترتيب للأمانة */
+/* تُلحق الأدوات بلوحات المتابعة: قائمة التحقق لرئيس القسم والعميد، والاحتساب والترتيب للأمانة */
 (function(){ if(typeof renderAdmin!=='function') return; const base=renderAdmin;
  renderAdmin=function(){ base.apply(this,arguments); const box=$('#adm-out'); if(!box) return;
   if(ADM_TAB==='head'||ADM_TAB==='dean'){ box.insertAdjacentHTML('beforeend',pcCheckHTML()); }
