@@ -6442,6 +6442,30 @@ function fmtN0(n){ return typeof fmtN==='function'?fmtN(n):String(n); }
  addEventListener('DOMContentLoaded',()=>setTimeout(()=>{ try{ vDash(); }catch(e){} },350)); })();
 Object.assign(EN,{});
 
+/* ================== جلسة المجلس: ربطها بالطلبات الإلكترونية ================== */
+(function(){ if(typeof SK==='undefined'||typeof SESS_ITEMS==='undefined') return;
+ const G='الطلبات الواردة إلكترونيًّا';
+ SK.live={g:G,en:'Electronic requests',ref:'بحسب المواد النظامية المذكورة في الطلب',
+  subj:i=>`${i.title} المقدَّم من ${i.name}`,
+  ok:i=>`الموافقة على ${i.title} المقدَّم من ${i.name}${i.rec?'، بناءً على توصية اللجنة العلمية المختصة: '+i.rec:''}.`};
+ if(!SESS_GROUPS.includes(G)) SESS_GROUPS.unshift(G);
+ window.sessLive=function(){ const out=[];
+  if(window.RT_BOOT){ (RT_BOOT.inbox||[]).filter(r=>r.status==='council'&&FORMS[r.form_key]).forEach(r=>out.push({id:r.number||('R'+r.id),rid:r.id,form:r.form_key,title:FORMS[r.form_key].t,name:r.name||'عضو هيئة التدريس',dept:r.department||'',col:'',rec:r.rec||''})); }
+  else { let A={}; try{ A=fAll(); }catch(e){} Object.keys(A).filter(k=>FORMS[k]&&A[k].status==='council').forEach(k=>{ const S=A[k], v=S.v||{}; out.push({id:S.id||k,form:k,title:FORMS[k].t,name:v.name||'عضو هيئة التدريس',dept:v.dept||'',col:v.college||'',rec:(S.dec&&S.dec.rec)||''}); }); }
+  return out.map(x=>Object.assign({k:'live',d1:['—','—'],d2:['—','—'],st:[0,0,0,0],live:1},x)); };
+ window.sessSync=function(){ for(let i=SESS_ITEMS.length-1;i>=0;i--) if(SESS_ITEMS[i].live) SESS_ITEMS.splice(i,1); sessLive().forEach(x=>SESS_ITEMS.unshift(x)); };
+ window.sessApply=function(){ const L=SESS_ITEMS.filter(i=>i.live&&['ok','no'].includes(sDec(i))); if(!L.length){ alert('لا توجد طلبات إلكترونية عليها قرار بالموافقة أو عدم الموافقة.'); return; }
+  if(!confirm(`سيصدر قرار المجلس في ${L.length} طلبًا، ويصل إلى أصحابها في المنصة. متابعة؟`)) return;
+  const d=new Date().toISOString().slice(0,10); let n=0;
+  L.forEach((i,ix)=>{ const res=sDec(i)==='ok'?'موافقة':'عدم الموافقة', no=`${SESS.no}/${ix+1}`;
+   if(window.RT_BOOT&&RT_BOOT.act){ if(RT_BOOT.act(i.rid,{to:'done',res:res,no:no})) n++; }
+   else { const A=fAll(), S=A[i.form]; if(!S) return; S.dec=Object.assign(S.dec||{},{res:res,no:no,date:d}); S.status='done'; (S.log=S.log||[]).push([d,`صدر قرار المجلس العلمي في الجلسة (${sNo()}): ${res} (رقم ${no})`]); A[i.form]=S; fSaveAll(A); n++; } });
+  alert(`صدر القرار في ${n} طلبًا.`); if(window.RT_BOOT) location.reload(); else renderAdmin(); };
+ const _rs=renderSess; renderSess=function(){ sessSync(); const live=SESS_ITEMS.filter(i=>i.live).length;
+  return `<div class="callout" style="margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:220px">${live?`في جدول الأعمال <b>${live}</b> ${live===1?'طلب وارد':'طلبات واردة'} إلكترونيًّا من النماذج، بعد توصية اللجنة العلمية المختصة. اختر قرار كل طلب في «نص المحضر»، ثم اعتمد القرارات فتصل إلى أصحابها.`:'لا توجد الآن طلبات إلكترونية معروضة على المجلس. ما يُرفع من اللجان يظهر هنا تلقائيًّا في أول جدول الأعمال.'}</span>${live?'<button class="btn sm" id="sess-apply">اعتماد القرارات على الطلبات</button>':''}</div>`+_rs.apply(this,arguments); };
+ const _bs=bindSess; bindSess=function(){ _bs.apply(this,arguments); const b=$('#sess-apply'); if(b) b.onclick=sessApply; };
+})();
+
 /* ===================== ملف الترقية الجاهز، والاستيراد من ORCID ===================== */
 Object.assign(EN,{'استيراد من ORCID':'Import from ORCID','رقم ORCID':'ORCID iD','جلب البحوث':'Fetch works','جهّز ملف الترقية':'Prepare promotion file',
  'تُجلب بحوثك المنشورة من سجلك العام في ORCID، ثم تراجع نوع كل عمل وتأليفه قبل الاعتماد عليه.':'Your published works are fetched from your public ORCID record; then review each work\'s type and authorship before relying on it.',
