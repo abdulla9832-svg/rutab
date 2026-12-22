@@ -2205,13 +2205,13 @@ function refreshData(){
 const QRANK={'Q1':1,'Q2':2,'Q3':3,'Q4':4};
 function dbTags(j){ if(!j.qS&&!j.qW) return qtag(j.q);
  return (j.qS?`<span class="tag ${j.qS.toLowerCase()}">Scopus ${j.qS}</span>`:'')+(j.qW?`<span class="tag ${j.qW.toLowerCase()}">WoS ${j.qW}</span>`:''); }
-function metrics(j){ const p=[]; if(j.cs) p.push(`CiteScore 2024: ${j.cs}`); if(j.jif) p.push(`JIF 2024: ${j.jif}`); if(j.pub) p.push(esc(j.pub)); if(j.issn) p.push('ISSN '+esc(j.issn));
+function metrics(j){ const p=[]; if(j.cs) p.push(`CiteScore: ${j.cs}`); if(j.jif) p.push(`JIF: ${j.jif}`); if(j.pub) p.push(esc(j.pub)); if(j.issn) p.push('ISSN '+esc(j.issn));
  if(!p.length) return ''; return `<span class="hint" dir="ltr" style="text-align:start">${p.join(' · ')}${j.sid?` · <a href="https://www.scopus.com/sourceid/${esc(j.sid)}" target="_blank" rel="noopener">Scopus</a>`:''}</span>`; }
 const qtag=q=>`<span class="tag ${QRANK[q]?q.toLowerCase():''}">${esc(q||'غير مصنفة')}</span>`;
 const byId=id=>JOURNALS.find(j=>j.id===id);
 function renderCmp(){ $('#cmpbar').classList.toggle('on',cmp.size>0); $('#cmpn').textContent=L(`${cmp.size} للمقارنة`,`${cmp.size} to compare`); }
 /* ---- بيانات حية من OpenAlex: ما تنشره المجلة فعلًا، وزملاؤك فيها ---- */
-const OA='https://api.openalex.org', INS=new Map(), OAC=new Map();
+const OA='https://api.openalex.org', INS=new Map(), OAC=new Map(), OA_AT=new Map(); // OA_AT: تاريخ تحديث كل بيان
 const OA_NOTE=()=>L('تظهر هنا بيانات حية من OpenAlex بعد استضافة المنصة في الجامعة؛ صفحة العرض الحالية لا تتصل بمواقع خارجية.','Live OpenAlex data appears here once the platform is hosted at the university; this preview page cannot reach outside sites.');
 const oaNoteBox=()=>`<div class="oa-note"><svg class="ico s"><use href="#i-info"/></svg><span>${OA_NOTE()}</span></div>`;
 const YEARS_BACK=3, FROM=(new Date().getFullYear()-YEARS_BACK)+'-01-01';
@@ -2226,7 +2226,7 @@ async function oaFetch(path){
  const api=window.RT_API&&window.RT_API.scholar;
  if(api){ /* الموقع الفعلي: كل طلب يمر بخادم المنصة، بمفتاح أو دونه، ولا اتصال مباشر من المتصفح. التخزين والتنظيم وحدود الاستخدام والتسجيل كلها هناك */
   let x; try{ x=await api({path}); }catch(e){ throw oaErr('upstream'); }
-  if(x&&x.ok){ if(x.cached) OA_STATS.cached++; else { OA_STATS.calls++; OA_STATS.cost+=x.cost||0; }
+  if(x&&x.ok){ OA_AT.set(path,(x.cached&&Date.parse(x.at))||Date.now()); if(x.cached) OA_STATS.cached++; else { OA_STATS.calls++; OA_STATS.cost+=x.cost||0; }
    if(x.stale){ if(!OA_STATS.staleAt||x.at<OA_STATS.staleAt) OA_STATS.staleAt=x.at; OA_STATS.why=x.why||''; } return x.data; }
   throw oaErr((x&&x.kind)||'upstream',x&&x.retry,x&&x.reset);
  }
@@ -2247,7 +2247,7 @@ async function oa(path){ if(OAC.has(path)) return OAC.get(path);
  try{ const d=await p; return d; }catch(e){ OAC.delete(path); throw e; } }
 let IAU_ID=store.get('oa_iau',null);
 async function iauId(){ if(IAU_ID) return IAU_ID;
- const d=await oa('/institutions?search='+encodeURIComponent('Imam Abdulrahman Bin Faisal University')+'&filter=country_code:SA&per-page=3');
+ const d=await (typeof oaKept==='function'?oaKept:oa)('/institutions?search='+encodeURIComponent('Imam Abdulrahman Bin Faisal University')+'&filter=country_code:SA&per-page=3');
  const it=(d.results||[])[0]; if(!it) throw new Error('inst'); IAU_ID=it.id.split('/').pop(); store.set('oa_iau',IAU_ID); return IAU_ID; }
 function addManual(){ const name=$('#m-name').value.trim(), issn=$('#m-issn').value.trim();
  if(!name||!/^\d{4}-?\d{3}[\dXx]$/.test(issn)){ $('#m-msg').textContent='أدخل الاسم ورقم ISSN صحيحًا (مثل 1234-5678).'; return; }
@@ -2337,7 +2337,7 @@ async function openJournal(id){
    <div class="ib"><h4>في قوائم المجلس</h4>
     <table class="t"><tr><td>Scopus</td><td>${j.qS?j.qS+(j.pS?' · قائمة الترقية':'')+(j.rS?' · مكافأة '+esc(j.rS):''):'—'}</td></tr>
     <tr><td>Web of Science</td><td>${j.qW?j.qW+(j.pW?' · قائمة الترقية':'')+(j.rW?' · مكافأة '+esc(j.rW):''):'—'}</td></tr>
-    <tr><td>CiteScore 2024</td><td>${j.cs||'—'}</td></tr><tr><td>JIF 2024</td><td>${j.jif||'—'}</td></tr></table>
+    <tr><td>CiteScore</td><td>${j.cs||'—'}</td></tr><tr><td>JIF</td><td>${j.jif||'—'}</td></tr></table>
     <span class="hint" style="margin-top:6px">التصنيفات: ${esc(j.subjects||'—')}</span>${j.areas?`<span class="hint">المجالات: ${esc(j.areas)}</span>`:''}</div>
    <div class="ib" id="jp-oa"><h4>من OpenAlex</h4><div class="sk"></div><div class="sk" style="width:70%"></div></div>
   </div>
@@ -2346,6 +2346,7 @@ async function openJournal(id){
   <div class="grid g2" style="margin-top:10px"><div class="ib" id="jp-yr"><h4>حجمها وانتظامها</h4><div class="sk"></div></div><div class="ib" id="jp-who"><h4>من ينشر فيها</h4><div class="sk"></div></div></div>
   <div class="ib" id="jp-x" style="margin-top:10px"><h4>علامات تهمّك</h4><div class="sk"></div></div>
   <div class="ib" id="jp-top" style="margin-top:10px"><h4>أكثر بحوثها استشهادًا</h4><div class="sk"></div></div>
+  <span class="hint" id="jp-at" data-issn="${esc(j.issn||'')}"></span>
   ${sims.length?`<div class="ib" style="margin-top:10px"><h4>مجلات مشابهة</h4>${sims.map(o=>`<div style="padding:4px 0"><a href="javascript:void 0" onclick="openJournal('${o.x.id}')">${esc(o.x.name)}</a> ${dbTags(o.x)}${o.x.code?` <span class="tag aw">${esc(o.x.code)}</span>`:''} <span class="muted small">${Math.round(o.c*100)}%</span></div>`).join('')}</div>`:''}
   <div class="acts" style="margin-top:12px">${j.sid?`<a class="btn g sm" href="https://www.scopus.com/sourceid/${esc(j.sid)}" target="_blank" rel="noopener">صفحتها في Scopus</a>`:''}<span id="jp-home"></span>
    <button class="btn g sm" onclick="toggleSave('${j.id}',this)">${saved.has(j.id)?'<svg class="ico s"><use href="#i-bookmark-on"/></svg>محفوظة':'<svg class="ico s"><use href="#i-bookmark"/></svg>احفظ'}</button>
@@ -2353,7 +2354,7 @@ async function openJournal(id){
  $('#modal').classList.add('on');
  if(!j.issn){ $('#jp-oa').innerHTML='<h4>من OpenAlex</h4><span class="hint">لا يوجد رقم ISSN.</span>'; $('#jp-col').innerHTML=''; return; }
  // بيانات المجلة من OpenAlex
- try{ const s=await oa(`/sources/issn:${encodeURIComponent(j.issn)}?select=id,display_name,works_count,cited_by_count,summary_stats,topics,apc_usd,is_oa,is_in_doaj,homepage_url,country_code,counts_by_year`);
+ try{ const s=await oaKept(`/sources/issn:${encodeURIComponent(j.issn)}?select=id,display_name,works_count,cited_by_count,summary_stats,topics,apc_usd,is_oa,is_in_doaj,homepage_url,country_code,counts_by_year`);
   applyEnrich(j,s); if(typeof jfDocOA==='function') jfDocOA(s); jpYears(s); const tp=(s.topics||[]).slice(0,8);
   $('#jp-oa').innerHTML=`<h4>من OpenAlex</h4><table class="t">
    <tr><td>عدد البحوث المنشورة</td><td>${(s.works_count||0).toLocaleString('en-US')}</td></tr>
@@ -2368,17 +2369,27 @@ async function openJournal(id){
  /* البيانات الموسعة لا تُجلب إلا حين يطلبها الباحث، توفيرًا لميزانية المصدر */
  const col=$('#jp-col'), rest=['jp-who','jp-x','jp-top'].map(i=>$('#'+i)).filter(Boolean); rest.forEach(e=>e.style.display='none');
  col.innerHTML=`<h4>${L('بيانات نشر إضافية','More publication data')}</h4><span class="hint">${L('بحوث منسوبي الجامعة فيها، ومن ينشر فيها، ولغة منشوراتها، والبحوث المسحوبة، وأكثرها استشهادًا.','University colleagues’ papers, author countries, publication languages, retractions and most-cited papers.')}</span><div style="margin-top:6px"><button class="btn g sm" type="button" id="jp-load">${L('اعرضها','Show')}</button></div>`;
- $('#jp-load').onclick=()=>{ rest.forEach(e=>e.style.display=''); col.innerHTML=`<h4>${L('بحوث منسوبي الجامعة فيها','University colleagues’ papers here')}</h4><div class="sk"></div>`; jpWho(j); jpX(j); jpTop(j); jpUni(j); };
+ $('#jp-load').onclick=()=>{ rest.forEach(e=>e.style.display=''); col.innerHTML=`<h4>${L('بحوث منسوبي الجامعة فيها','University colleagues’ papers here')}</h4><div class="sk"></div>`; Promise.all([jpWho(j),jpX(j),jpTop(j),jpUni(j)]).then(()=>jpStamp(j)); };
 }
 async function jpUni(j){
  try{ const inst=await iauId();
-  const d=await oa(`/works?filter=primary_location.source.issn:${encodeURIComponent(j.issn)},authorships.institutions.lineage:${inst}&per-page=10&sort=publication_date:desc&select=title,publication_year,doi,authorships`);
+  const d=await oaKept(`/works?filter=primary_location.source.issn:${encodeURIComponent(j.issn)},authorships.institutions.lineage:${inst}&per-page=10&sort=publication_date:desc&select=title,publication_year,doi,authorships`);
   const n=d.meta?.count||0;
   $('#jp-col').innerHTML=`<h4>بحوث منسوبي الجامعة فيها <span class="muted small">(${n})</span></h4>`+(n?`<ol>${d.results.map(w=>{ const ns=(w.authorships||[]).filter(a=>(a.institutions||[]).some(i=>i.id.endsWith(inst))).map(a=>a.author?.display_name).filter(Boolean);
     return `<li>${esc(w.title)} (${w.publication_year})${w.doi?` · <a href="${esc(w.doi)}" target="_blank" rel="noopener">DOI</a>`:''}<span class="hint">${esc(ns.join('، '))}</span></li>`; }).join('')}</ol>`:'<span class="hint">لم يُعثر على بحوث لمنسوبي الجامعة في هذه المجلة.</span>');
  }catch(e){ $('#jp-col').innerHTML=`<h4>بحوث منسوبي الجامعة فيها</h4><span class="hint">${oaWhy(e)}</span>`; }
 }
 const JP_FROM=(new Date().getFullYear()-3);
+/* بيانات المجلة تُحفظ في جهاز الباحث بتاريخ تحديثها أسبوعين، فإعادة عرضها خلالهما لا ترسل أي طلب */
+const JP_KEEP=14*864e5;
+async function oaKept(path){ const k='oa1:'+path, c=await IDB.get(k);
+ if(c&&c.d&&Date.now()-c.at<JP_KEEP){ OA_AT.set(path,c.at); return c.d; }
+ const d=await oa(path); await IDB.set(k,{d,at:OA_AT.get(path)||Date.now()}); return d; }
+/* أقدم تاريخ بين بيانات المجلة المعروضة */
+function jpStamp(j){ const box=$('#jp-at'); if(!box||box.dataset.issn!==j.issn) return;
+ const key='source.issn:'+encodeURIComponent(j.issn), ts=[...OA_AT].filter(([p])=>p.includes(key)).map(([,t])=>t); if(!ts.length) return;
+ const day=new Date(Math.min(...ts)).toLocaleDateString(LANG==='en'?'en-GB':'ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'long',year:'numeric'});
+ box.textContent=L('آخر تحديث لهذه البيانات: ','These data were last updated: ')+day+L('. تُحفظ في جهازك أسبوعين ولا يُعاد طلبها خلالهما.','. Kept on your device for two weeks and not requested again.'); }
 function jpOff(){ ['jp-col','jp-x','jp-top'].forEach(id=>{ const e=$('#'+id); if(e) e.remove(); }); const yr=$('#jp-yr'); if(yr) yr.parentElement.remove();
  const o=$('#jp-oa'); if(o) o.innerHTML=`<h4>${L('بيانات حية عن المجلة','Live journal data')}</h4>${oaNoteBox()}<span class="hint" style="margin-top:8px">${L('وتشمل: ما تنشره فعلًا وموضوعاتها، وحجمها في كل سنة، ومن ينشر فيها ونسبة السعودية، وأكثر بحوثها استشهادًا، والبحوث المسحوبة، ولغة ما تنشره، ونسبة البحوث المنفردة، وبحوث الزملاء فيها، ورسوم النشر.','Including topics, yearly volume, author countries, top-cited papers, retractions, language, single-author share, colleagues and fees.')}</span>`; }
 /* سبب تعذر الجلب كما هو: رصيد اليوم، أو حد الباحث، أو ازدحام، أو تعطل المصدر */
@@ -2398,8 +2409,8 @@ function jpYears(s){ const box=$('#jp-yr'); if(!box) return; const H=L('حجمه
 const RGN=(()=>{ try{ return new Intl.DisplayNames(['ar'],{type:'region'}); }catch(e){ return null; } })();
 const RGN_EN=(()=>{ try{ return new Intl.DisplayNames(['en'],{type:'region'}); }catch(e){ return null; } })();
 async function jpWho(j){ const H=L('من ينشر فيها','Who publishes here'); const box=$('#jp-who'); if(!box||!j.issn) return;
- try{ const d=await oa(`/works?filter=primary_location.source.issn:${encodeURIComponent(j.issn)},from_publication_date:${JP_FROM}-01-01&group_by=authorships.countries`);
-  const tot=await oa(`/works?filter=primary_location.source.issn:${encodeURIComponent(j.issn)},from_publication_date:${JP_FROM}-01-01&per-page=1&select=id`);
+ try{ const d=await oaKept(`/works?filter=primary_location.source.issn:${encodeURIComponent(j.issn)},from_publication_date:${JP_FROM}-01-01&group_by=authorships.countries`);
+  const tot=await oaKept(`/works?filter=primary_location.source.issn:${encodeURIComponent(j.issn)},from_publication_date:${JP_FROM}-01-01&per-page=1&select=id`);
   const n=tot.meta?.count||0; const g=(d.group_by||[]).filter(r=>r.key&&r.key!=='unknown');
   if(!n||!g.length){ box.innerHTML=`<h4>${H}</h4><span class="hint">${L('لا تتوفر بيانات كافية عن الباحثين فيها.','Not enough author data.')}</span>`; return; }
   const code=k=>String(k).split('/').pop().toUpperCase(); const nm=c=>{ if(c==='SA') return L('السعودية','Saudi Arabia'); if(c==='AE') return L('الإمارات','UAE'); try{ return (LANG==='en'?RGN_EN:RGN)?.of(c)||c; }catch(e){ return c; } };
@@ -2411,13 +2422,13 @@ const LANGN={ar:['العربية','Arabic'],en:['الإنجليزية','English'
 async function jpX(j){ const H=L('علامات تهمّك','Signals worth knowing'); const box=$('#jp-x'); if(!box||!j.issn) return;
  const is=encodeURIComponent(j.issn), base=`/works?filter=primary_location.source.issn:${is}`, since=`,from_publication_date:${JP_FROM}-01-01`;
  const rows=[]; let tot=0;
- try{ tot=(await oa(`${base}${since}&per-page=1&select=id`)).meta?.count||0; }catch(e){}
+ try{ tot=(await oaKept(`${base}${since}&per-page=1&select=id`)).meta?.count||0; }catch(e){}
  // 1) البحوث المسحوبة
- try{ const n=(await oa(`${base},is_retracted:true&per-page=1&select=id`)).meta?.count||0;
+ try{ const n=(await oaKept(`${base},is_retracted:true&per-page=1&select=id`)).meta?.count||0;
   rows.push([L('البحوث المسحوبة','Retracted papers'), n?`<b class="jp-warn">${n}</b>`:'0', n>=5?L('عدد كبير من البحوث سُحب بعد نشره: تحقق من المجلة قبل الإرسال.','Many retractions: check the journal before submitting.'):n?L('سُحب منها عدد قليل، وهذا يحدث في المجلات الكبيرة أيضًا.','A few retractions; this happens in large journals too.'):L('لم يُسحب منها بحث مسجل.','No recorded retractions.')]);
  }catch(e){ rows.push([L('البحوث المسحوبة','Retracted papers'),'—',L('تعذر الجلب الآن.','Unavailable now.')]); }
  // 2) لغة النشر الفعلية
- try{ const g=((await oa(`${base}${since}&group_by=language`)).group_by||[]).filter(r=>r.key&&r.key!=='unknown');
+ try{ const g=((await oaKept(`${base}${since}&group_by=language`)).group_by||[]).filter(r=>r.key&&r.key!=='unknown');
   const sum=g.reduce((a,r)=>a+r.count,0);
   if(sum){ const top=g.slice(0,3).map(r=>{ const k=String(r.key).split('/').pop(); const nm=LANGN[k]?L(...LANGN[k]):k; return `${nm} ${Math.round(r.count/sum*100)}%`; });
    const ar=g.find(r=>String(r.key).endsWith('ar')); const arP=ar?Math.round(ar.count/sum*100):0;
@@ -2425,13 +2436,13 @@ async function jpX(j){ const H=L('علامات تهمّك','Signals worth knowin
   else rows.push([L('لغة ما تنشره فعلًا','Language of what it publishes'),'—',L('لا تتوفر بيانات اللغة.','No language data.')]);
  }catch(e){ rows.push([L('لغة ما تنشره فعلًا','Language of what it publishes'),'—',L('تعذر الجلب الآن.','Unavailable now.')]); }
  // 3) منفرد أم مشترك
- try{ if(!tot) throw 0; const n1=(await oa(`${base}${since},authors_count:1&per-page=1&select=id`)).meta?.count||0; const p=Math.round(n1/tot*100);
+ try{ if(!tot) throw 0; const n1=(await oaKept(`${base}${since},authors_count:1&per-page=1&select=id`)).meta?.count||0; const p=Math.round(n1/tot*100);
   rows.push([L('بحوث الباحث المنفرد','Single-author papers'), p+'%', p>=50?L('تقبل البحث المنفرد كثيرًا، وهو يُحتسب لك كاملًا في الترقية.','Single-author work is common here; it counts fully for promotion.'):p>=20?L('تنشر المنفرد والمشترك.','Publishes both single and joint work.'):L('أكثر ما تنشره بحوث مشتركة.','Mostly joint work.')]);
  }catch(e){ rows.push([L('بحوث الباحث المنفرد','Single-author papers'),'—',tot?L('تعذر الجلب الآن.','Unavailable now.'):L('لا تتوفر بيانات كافية.','Not enough data.')]); }
  box.innerHTML=`<h4>${H} <span class="muted small">${L('منذ ','since ')}${JP_FROM}${L('، والمسحوبة منذ صدورها',', retractions all-time')}</span></h4><div class="jp-x">${rows.map(r=>`<div><span class="muted small">${r[0]}</span><b>${r[1]}</b><span class="hint" style="margin:0">${r[2]}</span></div>`).join('')}</div>`;
 }
 async function jpTop(j){ const H=L('أكثر بحوثها استشهادًا','Most-cited papers'); const box=$('#jp-top'); if(!box||!j.issn) return;
- try{ const d=await oa(`/works?filter=primary_location.source.issn:${encodeURIComponent(j.issn)},from_publication_date:${JP_FROM}-01-01&sort=cited_by_count:desc&per-page=5&select=title,publication_year,doi,cited_by_count`);
+ try{ const d=await oaKept(`/works?filter=primary_location.source.issn:${encodeURIComponent(j.issn)},from_publication_date:${JP_FROM}-01-01&sort=cited_by_count:desc&per-page=5&select=title,publication_year,doi,cited_by_count`);
   const r=d.results||[]; if(!r.length){ box.innerHTML=`<h4>${H}</h4><span class="hint">${L('لا توجد بحوث حديثة مسجلة.','No recent papers.')}</span>`; return; }
   box.innerHTML=`<h4>${H} <span class="muted small">${L('منذ ','since ')}${JP_FROM}</span></h4><ol>${r.map(w=>`<li>${esc(w.title||'')} (${w.publication_year||''}) · <span class="muted">${(w.cited_by_count||0).toLocaleString('en-US')} ${L('استشهادًا','citations')}</span>${w.doi?` · <a href="${esc(w.doi)}" target="_blank" rel="noopener">DOI</a>`:''}</li>`).join('')}</ol><span class="hint">${L('تعرّف منها ما تقبله المجلة، واستشهد بما يتصل ببحثك بعد قراءته.','See what the journal accepts; cite what fits after reading.')}</span>`;
  }catch(e){ jpFail('jp-top',H,e); } }
@@ -7612,7 +7623,7 @@ function openCmp(){
   ${row('لغة النشر',jfLangText)}${row('نوع العمل',jfTypeText)}${row('رسوم النشر',jfFeeText)}${row('الوصول المفتوح',x=>jfOaText(x.j))}
   ${row('قائمة الترقية',x=>jfPromo(x.j))}${row('قائمة المكافأة',x=>jfReward(x.j))}
   ${row('Scopus',x=>x.j.qS?qtag(x.j.qS):'—')}${row('Web of Science',x=>x.j.qW?qtag(x.j.qW):'—')}
-  ${row('CiteScore 2024',x=>x.j.cs||'غير متوفر')}${row('JIF 2024',x=>x.j.jif||'غير متوفر')}
+  ${row('CiteScore',x=>x.j.cs||'غير متوفر')}${row('JIF',x=>x.j.jif||'غير متوفر')}
  </table></div>`;
  $('#modal').classList.add('on');
 }
