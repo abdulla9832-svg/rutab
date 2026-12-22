@@ -2212,7 +2212,7 @@ const oaNoteBox=()=>`<div class="oa-note"><svg class="ico s"><use href="#i-info"
 const YEARS_BACK=3, FROM=(new Date().getFullYear()-YEARS_BACK)+'-01-01';
 async function oa(path){ if(OAC.has(path)) return OAC.get(path);
  if(window.OA_OFF) throw new Error('off');
- const p=fetch(OA+path).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); },e=>{ window.OA_OFF=true; throw e; }); OAC.set(path,p);
+ const p=fetch(OA+path).then(r=>{ if(!r.ok){ const er=new Error(r.status); er.status=r.status; er.retry=+(r.headers.get('retry-after')||0); throw er; } return r.json(); },e=>{ window.OA_OFF=true; throw e; }); OAC.set(path,p);
  try{ return await p; }catch(e){ OAC.delete(path); throw e; } }
 let IAU_ID=store.get('oa_iau',null);
 async function iauId(){ if(IAU_ID) return IAU_ID;
@@ -7063,6 +7063,15 @@ const langBlocks=(P,l)=> !P.translate && (l.k==='no'||l.k==='none');
 
 /* ---------- خط التنفيذ الكامل (تستعمله الواجهة والاختبار) ---------- */
 const bare=u=>String(u||'').split('/').pop();
+const nap=ms=>new Promise(r=>setTimeout(r,ms));
+/* عند ازدحام المصدر (429) ننتظر المدة المطلوبة ونعيد، ولا ننتظر إن كان الحد يوميًّا */
+function patient(get, opt={}){
+ return async u=>{ for(let i=0;;i++){ try{ return await get(u); }catch(e){
+   const st=e.status||+e.message; if(st!==429||i>=3||e.retry>30) throw e;
+   if(opt.onWait) opt.onWait(); await (opt.sleep||nap)(((e.retry||4)+1+i*2)*1000); } } };
+}
+async function pool(list, n, fn){ const out=new Array(list.length); let k=0;
+ await Promise.all(Array.from({length:Math.min(n,list.length)},async()=>{ while(k<list.length){ const i=k++; out[i]=await fn(list[i]); } })); return out; }
 async function enrich(P, items, get, facts){
  const need=items.filter(x=>!x.enriched); if(!need.length) return;
  const iss=[...new Set(need.flatMap(x=>issnsOf(x.j).slice(0,1)))].slice(0,50);
@@ -7085,11 +7094,12 @@ function split(P, ranked){
 }
 async function search(P, journals, get, opt={}){
  let works=[], failed=0, sent=0, err=null;
+ get=patient(get,opt);
  if(!opt.local){
   const c=localCandidates(P,journals,opt.field);
   const iss=[...new Set([...c.named,...c.cat].map(j=>issnsOf(j)[0]))].slice(0,100);
   const urls=[...queries(P),...issnQueries(P,iss)];
-  const res=await Promise.all(urls.map(u=>get(u).then(worksOf,e=>{ failed++; err=e; return []; })));
+  const res=await pool(urls,2,u=>get(u).then(worksOf,e=>{ failed++; err=e; return []; }));
   works=res.flat(); sent=urls.length;
  }
  const offline=!!opt.local||(sent>0&&failed===sent);
@@ -7100,7 +7110,7 @@ async function search(P, journals, get, opt={}){
  return { ...split(P,ranked), ev, outside, offline, partial:failed>0&&!offline, err, scanned:new Set(works.map(w=>w.id)).size };
 }
 
-return {setAlt,search,enrich,split,LEX,LEXID,FIELD_CATS,FIELD_AR,TYPES,typesFor,TK,TKL,views,gHas,hasPhrase,analyze,buildGroups,queries,issnQueries,matchWork,absText,indexByIssn,issnsOf,jnHit,localCandidates,collect,rank,tierOf,TIERS,langStatus,feeStatus,feeOk,langBlocks,SINCE,orq};
+return {setAlt,patient,pool,search,enrich,split,LEX,LEXID,FIELD_CATS,FIELD_AR,TYPES,typesFor,TK,TKL,views,gHas,hasPhrase,analyze,buildGroups,queries,issnQueries,matchWork,absText,indexByIssn,issnsOf,jnHit,localCandidates,collect,rank,tierOf,TIERS,langStatus,feeStatus,feeOk,langBlocks,SINCE,orq};
 })();
 
 /* ===================== اختر مجلة لبحثك: الواجهة ===================== */
@@ -7275,7 +7285,8 @@ async function jfSearch(){
  const seq=++JF_SEQ, btn=$('#jf-run'); if(btn) btn.disabled=true;
  $('#res').innerHTML=stLoad(JF.local||window.OA_OFF?'جارٍ المطابقة…':'جارٍ فحص البحوث المنشورة في المجلات…');
  let R;
- try{ R=await JFC.search(P,JOURNALS,oa,{field:P.field,expand:JF.expand,local:JF.local||window.OA_OFF,facts:jfFacts}); }
+ const onWait=()=>{ if(seq===JF_SEQ) $('#res').innerHTML=stLoad('مصدر البحوث مزدحم، ننتظر لحظات ثم نكمل. قد يستغرق ذلك دقيقة…'); };
+ try{ R=await JFC.search(P,JOURNALS,oa,{field:P.field,expand:JF.expand,local:JF.local||window.OA_OFF,facts:jfFacts,onWait}); }
  catch(e){ if(seq!==JF_SEQ) return; $('#res').innerHTML=stErr('تعذّر إتمام البحث','أعد المحاولة بعد قليل.'); if(btn) btn.disabled=false; return; }
  if(seq!==JF_SEQ) return;
  const past=JF.past.trim()?buildQuery('',JF.past):null;
@@ -7299,6 +7310,7 @@ function jfFiltered(list){
    || B.rel-A.rel || (B.past||0)-(A.past||0) || a[1]-b[1]; }).map(p=>p[0]);
  return out;
 }
+const jfAgain='<button class="btn g sm" type="button" onclick="jfSearch()">أعد البحث</button>';
 function jfTopic(){ return JF.spec.trim()||(JF_P&&JF_P.groups[0]?JF_P.groups[0].label:''); }
 const jfN=(n)=>n===1?'بحثًا واحدًا':n===2?'بحثين':n<=10?n+' بحوث':n+' بحثًا';
 function jfWhy(x){
@@ -7389,9 +7401,9 @@ function jfResults(){
  const notes=[];
  if(R.offline) notes.push(JF.local?'المطابقة هنا بأسماء المجلات وتصنيفها فقط، لأنك طلبت ألا يُرسل شيء خارج المتصفح. لا توجد نتيجة تُعد «صلة مباشرة».'
    : window.OA_OFF?'هذه الصفحة لا تتصل بمواقع خارجية، فالمطابقة بأسماء المجلات وتصنيفها فقط دون التحقق من البحوث المنشورة.'
-   : (R.err&&/429/.test(R.err.message))?'بلغ مصدر البحوث المنشورة حدّ الاستخدام اليومي، فالمطابقة الآن بأسماء المجلات فقط. أعد البحث غدًا.'
+   : (R.err&&/429/.test(R.err.message))?(R.err.retry>30?'بلغ مصدر البحوث المنشورة حدّ الاستخدام اليومي، فالمطابقة الآن بأسماء المجلات فقط. أعد البحث غدًا.':'مصدر البحوث المنشورة مزدحم الآن، فالمطابقة بأسماء المجلات فقط. '+jfAgain)
    : 'تعذّر الوصول إلى مصدر البحوث المنشورة، فالمطابقة الآن بأسماء المجلات فقط.');
- else if(R.partial) notes.push('تعذّر جزء من فحص البحوث المنشورة، فقد تكون النتائج ناقصة. أعد البحث لاحقًا.');
+ else if(R.partial) notes.push('تعذّر جزء من فحص البحوث المنشورة، فقد تكون النتائج ناقصة. '+jfAgain);
  const direct=list.filter(x=>x.tier===3).length;
  if(!R.offline&&list.length&&!direct) notes.push('لم نعثر على مجلة بصلة مباشرة بموضوعك ضمن البيانات المتاحة؛ ما يلي أقرب ما وجدناه.');
  $('#und').innerHTML=notes.map(n=>`<div class="oa-note"><svg class="ico s"><use href="#i-info"/></svg><span>${n}</span></div>`).join('');
