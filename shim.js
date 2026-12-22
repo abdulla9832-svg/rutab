@@ -47,10 +47,24 @@
   window.setRole=function(){ if(typeof toast==='function') toast('دورك مرتبط بحسابك: '+B.user.roleName); };
   const css=document.createElement('style'); css.textContent='#role-btn,.role-pick,[onclick^="roleOpen"]{display:none!important}'; document.head.appendChild(css);
   const e=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const bar=document.createElement('div');
-  bar.style.cssText='position:sticky;top:0;z-index:999;display:flex;gap:12px;align-items:center;justify-content:flex-end;flex-wrap:wrap;padding:6px 14px;font-size:13px;background:var(--plum-soft,#f3ecf0);border-bottom:1px solid var(--line,#e6dcd6)';
-  bar.innerHTML=`<span>${e(B.user.name)} · ${e(B.user.roleName)}${B.user.department?' · '+e(B.user.department):''}</span>${B.viewOnly?'<a href="index.html">رجوع إلى المنصة</a>':''}${B.user.isCouncil?'<a href="admin.html">لوحة الإدارة</a>':''}<a href="#" id="rt-out" style="background:#7a2140;color:#fff;padding:6px 16px;border-radius:999px;font-weight:700;text-decoration:none">⎋ تسجيل الخروج</a>`;
-  document.body.insertBefore(bar,document.body.firstChild);
-  document.getElementById('rt-out').onclick=ev=>{ ev.preventDefault(); RT.logout(); };
+  const st=document.createElement('style'); st.textContent=`
+#rt-acc{display:flex;align-items:center;gap:8px;flex-shrink:0}
+#rt-acc .who{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 12px;border:1px solid var(--line,#e6dcd6);border-radius:999px;background:#fff;max-width:260px}
+#rt-acc .av{width:34px;height:34px;border-radius:50%;background:#4A1F3D;color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex-shrink:0}
+#rt-acc .nm{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+#rt-acc .nm b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rt-acc .nm small{font-size:11.5px;color:#6b5a63;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rt-acc .lnk{font-size:13px;color:#4A1F3D;font-weight:600;text-decoration:none;padding:8px 10px;border-radius:10px}
+#rt-acc .lnk:hover{background:#f3ecf0}
+#rt-out{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid #9b2c4a;color:#9b2c4a;background:#fff;font-weight:700;font-size:14px;text-decoration:none;cursor:pointer}
+#rt-out:hover,#rt-out:focus-visible{background:#9b2c4a;color:#fff;outline:none}
+#rt-out svg{width:18px;height:18px}
+@media(max-width:760px){#rt-acc .nm,#rt-acc .lnk{display:none}#rt-acc .who{padding:3px;border:none;background:none}#rt-out{padding:0 10px;font-size:13px;min-height:36px}header .hbar{gap:8px}#rt-acc .av{width:30px;height:30px}}@media(max-width:440px){#rt-acc .who{display:none}}`;
+  document.head.appendChild(st);
+  const ini=(B.user.name||'').replace(/^(أ\.د\.|د\.|أ\.)\s*/,'').trim().charAt(0)||'؟';
+  const acc=document.createElement('div'); acc.id='rt-acc';
+  acc.innerHTML=`${B.viewOnly?'<a class="lnk" href="index.html">رجوع إلى المنصة</a>':''}${B.user.isCouncil?'<a class="lnk" href="admin.html">لوحة الإدارة</a>':''}<div class="who" title="${e(B.user.name)} · ${e(B.user.roleName)}"><span class="av">${e(ini)}</span><span class="nm"><b>${e(B.user.name)}</b><small>${e(B.user.roleName)}${B.user.department?' · '+e(B.user.department):''}</small></span></div><a href="#" id="rt-out" role="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg>خروج</a>`;
+  const hb=document.querySelector('header .hbar'); if(hb) hb.appendChild(acc); else document.body.insertBefore(acc,document.body.firstChild);
+  document.getElementById('rt-out').onclick=ev=>{ ev.preventDefault(); if(confirm('هل تريد تسجيل الخروج من رتب؟')) RT.logout(); };
  });
 })();
