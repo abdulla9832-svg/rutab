@@ -6901,6 +6901,7 @@ function detectType(title,all){
  if(hasAny(t,['case study','case report','دراسة حالة','تقرير حالة'])) return 'case';
  return 'original';
 }
+var BROAD=new Set(['fiqh','pubh','teach','psy','nursing','concrete','civlaw','pcare']); // مجالات واسعة: ذكرها في الملخص وحده لا يكفي
 function analyze(title,kw,abs){
  const tT=TK(title), tK=TK(kw||''), tA=TK(abs||'');
  const hits=[];
@@ -6915,8 +6916,7 @@ function analyze(title,kw,abs){
   if(w) hits.push({x,w:x.need?w+1:w,spec});
  }
  // «الفقه الإسلامي» العام يتأخر أمام التخصص الأدق
- const broad=new Set(['fiqh','pubh','teach','psy','nursing','concrete','civlaw','pcare']);
- hits.sort((a,b)=>(broad.has(a.x.id)?1:0)-(broad.has(b.x.id)?1:0) || b.w-a.w || b.spec-a.spec);
+ hits.sort((a,b)=>(BROAD.has(a.x.id)?1:0)-(BROAD.has(b.x.id)?1:0) || b.w-a.w || b.spec-a.spec);
  const words=[], seen=new Set();
  String((title+' '+(kw||''))).split(/[\s،,;؛.:()\[\]«»"']+/).forEach(w=>{ const k=TK(w).join(' '); if(!k||k.length<3||GENERIC.has(k)||(k[0]==='و'&&GENERIC.has(k.slice(1)))||seen.has(k)||/^\d+$/.test(k)) return; seen.add(k); words.push(w); });
  const all=[title,kw,abs].join(' ');
@@ -6977,8 +6977,9 @@ function matchWork(P, w){
  if(req){ const both=inT&&gHas(t,req); if(tm) lv=meth&&inT?2:1; else lv=both||(inT&&others.length)?2:1; }
  else if(!g0.word){ // موضوع معروف
   const narrowed=others.length>0;
-  if(tm) lv=(meth&&(inT||narrowed))?2:(inT||meth)?1:0;
-  else lv=(inT&&(narrowed||!rest.length))||(narrowed&&othersT.length>0)?2:(inT||narrowed)?1:0;
+  const weak=!BROAD.has(g0.lex); // موضوع دقيق ورد في الملخص: صلة جزئية
+  if(tm) lv=(meth&&(inT||narrowed))?2:(inT||meth||weak)?1:0;
+  else lv=(inT&&(narrowed||!rest.length))||(narrowed&&othersT.length>0)?2:(inT||narrowed||weak)?1:0;
  } else { // كلمات حرة: لا تكفي كلمة واحدة
   const n=1+others.length, nt=(inT?1:0)+othersT.length;
   if(!rest.length) lv=inT?(tm&&!meth?1:2):1;
@@ -7315,8 +7316,8 @@ function jfTopic(){ return JF.spec.trim()||(JF_P&&JF_P.groups[0]?JF_P.groups[0].
 const jfN=(n)=>n===1?'بحثًا واحدًا':n===2?'بحثين':n<=10?n+' بحوث':n+' بحثًا';
 function jfWhy(x){
  const c=x.e.close.length, r=x.e.rel.length, t=esc(jfTopic()), out=[]; const tq=JF_P.type==='tahqiq';
- if(c) out.push(`عثرنا فيها على ${jfN(c)} على الأقل منذ 2020 تطابق «${t}»${tq?' وتتضمن تحقيقًا أو دراسة مخطوط':''}${r?`، و${jfN(r)} أخرى بصلة جزئية`:''}.`);
- else if(r) out.push(`فيها ${jfN(r)} بصلة جزئية بـ«${t}»${tq&&!x.e.rel.some(w=>w.meth)?'، دون ما يدل على تحقيق مخطوط':''}.`);
+ if(c) out.push(`البحوث المطابقة لـ«${t}»${tq?' مع تحقيق أو دراسة مخطوط':''} المنشورة فيها منذ 2020: ${c} على الأقل${r?`، وبصلة جزئية: ${r}`:''}.`);
+ else if(r) out.push(`البحوث المنشورة فيها منذ 2020 بصلة جزئية بـ«${t}»: ${r} على الأقل${tq&&!x.e.rel.some(w=>w.meth)?'، ولم نجد فيها ما يدل على تحقيق مخطوط':''}.`);
  if(x.hit==='exact') out.push('واسمها متخصص في موضوعك.');
  else if(x.hit) out.push(c||r?'واسمها في التخصص نفسه.':'اسمها يدل على التخصص نفسه.');
  if(!x.tier) out.push(`تشترك معك في المجال العام${JFC.FIELD_AR[JF_P.field]?' ('+JFC.FIELD_AR[JF_P.field]+')':''} فقط، وليس هذا دليلًا على قبولها موضوعك.`);
