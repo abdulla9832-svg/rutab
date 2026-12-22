@@ -32,12 +32,12 @@ const opts=(o,v,all)=>(all?`<option value="">${all}</option>`:'')+Object.entries
 const pager=(p,total,per,fn)=>{ const n=Math.max(1,Math.ceil(total/per)); return n>1?`<div class="pager"><span>صفحة ${p} من ${n}</span>${p>1?`<a href="#" onclick="${fn}(${p-1});return false">السابقة</a>`:''}${p<n?`<a href="#" onclick="${fn}(${p+1});return false">التالية</a>`:''}</div>`:''; };
 const reqRows=rows=>rows.length?`<div style="overflow-x:auto"><table><tr><th>رقم الطلب</th><th>الطلب</th><th>مقدم الطلب</th><th>الكلية والقسم</th><th>تاريخ الإرسال</th><th>المرحلة</th><th>آخر تحديث</th><th></th></tr>${rows.map(x=>`<tr><td>${e(x.number||'—')}</td><td>${e(FM[x.form_key]||x.form_key)}</td><td>${e(x.name)}</td><td class="small">${e(x.college)}<br><span class="muted">${e(x.department)}</span></td><td class="small">${e(x.sent_at)}</td><td><span class="tag">${e(ST[x.status])}</span>${x.status==='done'?`<div class="small">${e(x.res)}</div>`:''}</td><td class="small">${e(x.upd)}</td><td><a href="index.html?view=${x.id}" target="_blank">عرض الطلب</a></td></tr>`).join('')}</table></div>`:'<p class="muted small">لا توجد طلبات.</p>';
 
-function nav(){ const t=[['dash','لوحة الإدارة'],['req','الطلبات'],['jr','إدارة المجلات']].concat(ME.isAdmin?[['regs','اللوائح'],['users','المستخدمون'],['codes','رموز الدخول']]:[]);
+function nav(){ const t=[['dash','لوحة الإدارة'],['req','الطلبات'],['jr','إدارة المجلات']].concat(ME.isAdmin?[['regs','اللوائح'],['users','المستخدمون'],['codes','رموز الدخول'],['mail','التنبيهات']]:[]);
  $('#nav').innerHTML='<a href="index.html">المنصة</a>'+t.map(([k,l])=>`<a href="#${k}" class="${TAB===k?'on':''}">${l}</a>`).join(''); }
 addEventListener('hashchange',()=>{ TAB=location.hash.slice(1)||'dash'; $('#msg').innerHTML=''; show(); });
 $('#out').onclick=ev=>{ ev.preventDefault(); RT.logout(); };
 
-function show(){ nav(); ({dash,req,jr,regs,users,codes}[TAB]||dash)(); }
+function show(){ nav(); ({dash,req,jr,regs,users,codes,mail}[TAB]||dash)(); }
 
 /* ---------- لوحة الإدارة ---------- */
 function dash(){ call('rt_admin_stats').then(S=>{ ME=S.user; nav(); const b=S.byStatus, open=(b.sent||0)+(b.fwd||0)+(b.cmt||0)+(b.council||0), max=Math.max(1,open+(b.done||0)+(b.ret||0));
@@ -134,6 +134,64 @@ function users(p){ if(p) US.p=p; if(!$('#usf')) V.innerHTML=`<h1>المستخد�
  const f=$('#usf'); f.onsubmit=ev=>{ ev.preventDefault(); US.p=1; users(); };
  call('rt_users_list',{p_q:f.q.value,p_role:f.role.value,p_page:US.p}).then(d=>{ $('#uso').innerHTML=d.rows.map(u=>`<form class="card row" onsubmit="uSave(event,${u.id})"><div style="flex:0;min-width:150px"><span class="tag">${e(u.roleName)}</span><div class="small muted">رقم ${e(u.employee_no)}<br>آخر دخول ${e(u.last||'—')}</div></div><div><label>الاسم</label><input name="name" value="${e(u.name)}"></div><div><label>الكلية</label><input name="col" value="${e(u.college)}"></div><div><label>القسم</label><input name="dept" value="${e(u.department)}"></div><div style="flex:0"><label style="display:flex;gap:6px;color:var(--ink);white-space:nowrap"><input type="checkbox" name="active" style="width:auto" ${u.active?'checked':''}> فعّال</label></div><div style="flex:0"><button class="btn">حفظ</button></div></form>`).join('')+pager(US.p,d.total,40,'users'); }).catch(x=>bad(x.message)); }
 function uSave(ev,id){ ev.preventDefault(); const f=ev.target; call('rt_user_save',{p_id:id,p_name:f.name.value,p_col:f.col.value,p_dept:f.dept.value,p_active:f.active.checked}).then(()=>ok('حُفظ المستخدم.')).catch(x=>bad(x.message)); }
+
+/* ---------- التنبيهات البريدية ---------- */
+let MSCRIPT='';
+function mailScript(key){ return `// إرسال تنبيهات رُتَب من بريدك — لا تشارك هذا النص، ففيه رمز الربط
+const RT_URL = '${window.RT_CFG.url}';
+const RT_API = '${window.RT_CFG.key}';
+const RT_KEY = '${key}';
+
+function rpc_(fn, args) {
+  const r = UrlFetchApp.fetch(RT_URL + '/rest/v1/rpc/' + fn, { method: 'post', contentType: 'application/json',
+    headers: { apikey: RT_API }, payload: JSON.stringify(args), muteHttpExceptions: true });
+  if (r.getResponseCode() >= 300) throw new Error(r.getContentText());
+  const t = r.getContentText();
+  return t ? JSON.parse(t) : null;
+}
+
+function sendRutabMail() {
+  const left = MailApp.getRemainingDailyQuota();
+  if (left < 1) return;
+  const list = rpc_('rt_mail_pull', { p_key: RT_KEY, p_max: Math.min(left, 20) }) || [];
+  list.forEach(function (m) {
+    MailApp.sendEmail({ to: m.to, subject: m.subject, body: m.body, name: 'رُتَب' });
+    rpc_('rt_mail_ack', { p_key: RT_KEY, p_ids: [m.id] });
+  });
+}
+
+function setup() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('sendRutabMail').timeBased().everyMinutes(5).create();
+  sendRutabMail();
+}
+`; }
+function mail(){ V.innerHTML='<h1>التنبيهات البريدية</h1><p class="muted">جارٍ التحميل…</p>';
+ call('rt_mail_admin').then(d=>{ if(TAB!=='mail') return; V.innerHTML=`<h1>التنبيهات البريدية</h1>
+ <p class="muted small">يصل التنبيه لمن ينتظر الطلب إجراءه، ولصاحب الطلب عند كل مرحلة.</p>
+ ${d.weak?'<div class="err">رمز المدير ما زال سهلًا. غيّره من <a href="#codes">رموز الدخول</a> قبل ربط بريدك.</div>':''}
+ <form id="mlf">
+ <div class="card"><h2>١. طريقة الإرسال</h2>
+  <div class="row"><div><label>الوضع</label><select name="mode">${opts({test:'تجربة: كل الرسائل إلى بريدي وحدي',live:'حقيقي: كل شخص على بريده',off:'متوقف'},d.mode)}</select></div>
+  <div><label>بريد التجربة (بريدك)</label><input name="test" type="email" dir="ltr" value="${e(d.testTo)}" autocomplete="email"></div></div></div>
+ <div class="card"><h2>٢. بريد كل حساب (للوضع الحقيقي)</h2><p class="small muted">اتركه فارغًا لمن لا تريد مراسلته.</p>
+  <div style="overflow-x:auto"><table><tr><th>الاسم</th><th>الدور</th><th>البريد</th></tr>${d.users.map(u=>`<tr><td>${e(u.name)}<div class="small muted">${e(u.username||'')}</div></td><td class="small">${e(ROLES[u.role]||u.role)}</td><td><input type="email" dir="ltr" data-u="${u.id}" data-was="${e(u.email)}" value="${e(u.email)}" autocomplete="off"></td></tr>`).join('')}</table></div></div>
+ <button class="btn">حفظ الإعدادات</button>
+ </form>
+ <div class="card" style="margin-top:14px"><h2>٣. ربط بريدك المرسِل (مرة واحدة)</h2>
+  <p class="small">ترسَل الرسائل من حساب Gmail الخاص بك، بحد 100 مستلم في اليوم تقريبًا.</p>
+  <p class="small">${d.hasKey?(d.lastPull?`<b>مربوط.</b> آخر اتصال: ${e(d.lastPull)}`:'<b>أُنشئ رمز الربط، ولم يتصل السكربت بعد.</b>'):'<b>غير مربوط بعد.</b>'} · بانتظار الإرسال: ${d.pending} · أُرسلت: ${d.sent}</p>
+  <ol class="small" style="line-height:2"><li>اضغط «إنشاء نص الإرسال» ثم «نسخ».</li><li>افتح <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com</a>، وامسح الموجود، والصق النص، ثم احفظ.</li><li>من القائمة العلوية اختر الدالة <code>setup</code> ثم اضغط «تشغيل».</li><li>وافق على إذن Google بإرسال البريد باسمك.</li></ol>
+  <button type="button" class="btn g" id="mkey">${d.hasKey?'إنشاء نص جديد (يلغي القديم)':'إنشاء نص الإرسال'}</button>
+  <div id="msc"></div></div>`;
+ const f=$('#mlf'); f.onsubmit=ev=>{ ev.preventDefault(); const em={}; f.querySelectorAll('[data-u]').forEach(i=>{ if(i.value.trim()!==i.dataset.was) em[i.dataset.u]=i.value.trim(); });
+  if(f.mode.value==='live'&&d.mode!=='live'&&!confirm('ستصل الرسائل إلى أصحابها الحقيقيين. متابعة؟')) return;
+  call('rt_mail_admin_save',{p_mode:f.mode.value,p_test_to:f.test.value,p_emails:em}).then(()=>{ ok('حُفظت إعدادات التنبيهات.'); mail(); }).catch(x=>bad(x.message)); };
+ $('#mkey').onclick=()=>{ if(d.hasKey&&!confirm('سيتوقف النص القديم عن العمل. متابعة؟')) return;
+  call('rt_mail_key_new').then(k=>{ MSCRIPT=mailScript(k); $('#msc').innerHTML=`<p class="small muted">انسخه الآن؛ لن يظهر مرة أخرى.</p><textarea id="mst" rows="12" dir="ltr" readonly style="font-family:monospace;font-size:12px"></textarea><p><button type="button" class="btn" id="mcp">نسخ</button> <span id="mcm" class="small muted"></span></p>`;
+   $('#mst').value=MSCRIPT; $('#mcp').onclick=()=>{ const t=$('#mst'); const done=()=>$('#mcm').textContent='نُسخ.'; const sel=()=>{ t.focus(); t.select(); $('#mcm').textContent=document.execCommand('copy')?'نُسخ.':'حدّد النص وانسخه.'; }; navigator.clipboard?navigator.clipboard.writeText(MSCRIPT).then(done,sel):sel(); };
+  }).catch(x=>bad(x.message)); };
+ }).catch(x=>bad(x.message)); }
 
 /* ---------- رموز الدخول ---------- */
 function codes(){ V.innerHTML=`<h1>رموز الدخول</h1><p class="muted small">لكل دور رمز واحد. اكتب رمزًا جديدًا للدور الذي تريد تغييره، واترك البقية فارغة. الرمز لا يقل عن 8 أحرف، ولا يظهر بعد حفظه، فاحفظه عندك.</p>
