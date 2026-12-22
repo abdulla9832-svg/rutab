@@ -22,7 +22,7 @@
 </main>
 <script>
 const $=id=>document.getElementById(id);
-if(RT.token()) location.replace('index.html');
+try{localStorage.removeItem('rt_token');}catch(e){} RT.setToken('');
 $('f').onsubmit=ev=>{ ev.preventDefault(); $('err').classList.add('hidden'); $('go').disabled=true; $('go').textContent='جارٍ الدخول…';
  RT.call('rt_login_user',{p_user:$('user').value,p_pass:$('pass').value,p_remember:$('rem').checked})
   .then(d=>{ RT.setToken(d.token); location.href=d.user.isCouncil?'admin.html':'index.html'; })

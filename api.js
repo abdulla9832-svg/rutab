@@ -5,8 +5,8 @@
  function msgOf(x){ try{ const j=JSON.parse(x.responseText); if(j.code==='28000'||/AUTH/.test(j.message||'')) return 'AUTH'; return j.message||j.hint||'تعذّر الاتصال.'; }catch(e){ return 'تعذّر الاتصال بالخادم. تحقق من الإنترنت.'; } }
  function open(x,fn){ x.open('POST',C.url+'/rest/v1/rpc/'+fn,arguments[2]!==false); }
  const RT={
-  token(){ try{ return localStorage.getItem(TK)||''; }catch(e){ return ''; } },
-  setToken(t){ try{ t?localStorage.setItem(TK,t):localStorage.removeItem(TK); }catch(e){} },
+  token(){ try{ return sessionStorage.getItem(TK)||''; }catch(e){ return ''; } },
+  setToken(t){ try{ t?sessionStorage.setItem(TK,t):sessionStorage.removeItem(TK); try{localStorage.removeItem(TK);}catch(e){} }catch(e){} },
   hdr(x){ x.setRequestHeader('Content-Type','application/json'); x.setRequestHeader('apikey',C.key); x.setRequestHeader('Accept','application/json'); },
   /* نداء متزامن: يعيد {ok,data,msg} */
   callSync(fn,args){ const x=new XMLHttpRequest(); x.open('POST',C.url+'/rest/v1/rpc/'+fn,false); RT.hdr(x);
