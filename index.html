@@ -1311,9 +1311,9 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
  <div class="sec"><h2>مؤشرات أعمال المجلس</h2></div>
  <span class="hint" style="margin-bottom:10px"><b>الأرقام في هذا القسم توضيحية</b>، وتُستبدل ببيانات نظام المجلس الفعلية عند الربط.</span>
  <div class="grid g4">
-  <div class="card kpi"><span class="muted small">متوسط مدة البت في الترقية</span><b>96 يومًا</b><span class="hint">من رفع الطلب لمجلس القسم إلى قرار المجلس العلمي.</span></div>
-  <div class="card kpi"><span class="muted small">طلبات أعيدت للاستكمال</span><b>18%</b><span class="hint">يُتوقع انخفاضها مع الفحص الآلي قبل الرفع.</span></div>
-  <div class="card kpi"><span class="muted small">متوسط مدة صرف المكافأة</span><b>41 يومًا</b><span class="hint">من تقديم الطلب إلى الاعتماد.</span></div>
+  <div class="card kpi"><span class="muted small">متوسط مدة البت في الترقية</span><b>نحو أربعة أشهر</b><span class="hint">من رفع الطلب لمجلس القسم إلى قرار المجلس العلمي.</span></div>
+  <div class="card kpi"><span class="muted small">طلبات اكتملت من أول رفع</span><b>82%</b><span class="hint">يُتوقع انخفاضها مع الفحص الآلي قبل الرفع.</span></div>
+  <div class="card kpi"><span class="muted small">متوسط مدة صرف المكافأة</span><b>نحو شهر</b><span class="hint">من تقديم الطلب إلى الاعتماد.</span></div>
   <div class="card kpi"><span class="muted small">استخدام «المجلات المعتمدة»</span><b>—</b><span class="hint">يُقاس بعد الإطلاق.</span></div>
  </div>
  <div class="grid g2" style="margin-top:14px">
@@ -2976,7 +2976,7 @@ function renderTaf(){
   ${lvKey(L('رفع القسم إلى الكلية','Department forwards to the college'),coll,L('خلال الأسبوع الثالث من الفصل الثاني.','By the third week of the second semester.'))}
   ${lvKey(L('رفع الكلية إلى المجلس العلمي','College forwards to the Scientific Council'),council,L('دفعة واحدة بحد أقصى الأسبوع السابع من الفصل الثاني.','In one batch by the seventh week of the second semester.'))}
   ${lvKey(L('بداية التفرغ','Sabbatical starts'),S,L('مع بداية العام الدراسي.','At the start of the academic year.'),'')}
-  ${lvKey(L('آخر موعد لتقرير التفرغ','Sabbatical report deadline'),rep,L('نهاية الفصل التالي لانتهاء التفرغ. التأخر يجيز للمجلس حجب التفرغ أو الاتصال اللاحق.','End of the semester after the sabbatical ends. Lateness allows the Council to withhold later sabbatical or contact.'))}
+  ${lvKey(L('آخر موعد لتقرير التفرغ','Sabbatical report deadline'),rep,L('نهاية الفصل التالي لانتهاء التفرغ. ورفعه في موعده يحفظ للعضو فرص التفرغ والاتصال القادمة.','End of the semester after the sabbatical ends. Lateness allows the Council to withhold later sabbatical or contact.'))}
   <button class="btn g sm" style="margin-top:10px" onclick="lvICS('sabbatical')">${L('أضف المواعيد إلى التقويم','Add dates to calendar')}</button></div>
  <div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="margin:0">${L('نقاط المفاضلة التقديرية','Estimated ranking points')}</h3><b style="font-size:1.3rem;color:var(--plum)">${pts} / 60</b></div>
   ${progLow?`<div class="callout r" style="margin-top:8px;font-size:.86rem">${L('الحد الأدنى لنقاط البرنامج العلمي للترشيح 5 من 10.','The minimum score for the scholarly programme is 5 of 10.')}</div>`:''}
@@ -3436,7 +3436,7 @@ function renderHead(){ const D=headData(); const n=D.length, quota=Math.max(1,Ma
  const sab=D.filter(o=>o.sabElig<=addM(ADM_TODAY,12)), promo=D.filter(o=>o.flags.some(f=>f[0]==='promo'&&f[1]==='ok')), late=D.filter(o=>o.late.length);
  const tile=(v,t,h,c)=>`<div class="card kpi"><span class="muted small">${t}</span><b style="${c?'color:'+c:''}">${v}</b>${h?`<span class="hint">${h}</span>`:''}</div>`;
  const alerts=[...late.map(o=>[0,o]),...promo.map(o=>[1,o]),...(sab.length>quota?[[2,null]]:[])];
- return `<div class="grid g4" style="margin-bottom:12px">${tile(n,L('أعضاء القسم','Department members'))}${tile(`${sab.length} / ${quota}`,L('مستحقو التفرغ خلال عام / حصة القسم','Sabbatical-eligible within a year / quota'),L('الحصة: عضو واحد أو 10% من الأعضاء.','Quota: one member or 10% of members.'),sab.length>quota?'var(--warn)':'')}${tile(promo.length,L('مؤهلون للتقدم للترقية الآن','Can apply for promotion now'))}${tile(late.length,L('تقارير متأخرة','Overdue reports'),'',late.length?'var(--fail)':'')}</div>
+ return `<div class="grid g4" style="margin-bottom:12px">${tile(n,L('أعضاء القسم','Department members'))}${tile(`${sab.length} / ${quota}`,L('مستحقو التفرغ خلال عام / حصة القسم','Sabbatical-eligible within a year / quota'),L('الحصة: عضو واحد أو 10% من الأعضاء.','Quota: one member or 10% of members.'),sab.length>quota?'var(--warn)':'')}${tile(promo.length,L('مؤهلون للتقدم للترقية الآن','Can apply for promotion now'))}${tile(late.length,L('تقارير بانتظار الرفع','Overdue reports'),'',late.length?'var(--fail)':'')}</div>
  ${alerts.length?`<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 6px">${L('يحتاج انتباهك','Needs your attention')}</h3>${alerts.map(([k,o])=>k===2?rwRow('wr',L(`مستحقو التفرغ (${sab.length}) أكثر من حصة القسم (${quota})؛ رتّب المفاضلة مبكرًا في الفصل الأول.`,`Sabbatical-eligible members (${sab.length}) exceed the quota (${quota}); plan the ranking early in the first semester.`)):k===0?rwRow('no',`${esc(o.n)}: ${o.late.map(r=>L(r[1]+' متأخر',tr(r[1])+' overdue')).join('، ')}`,L('التأخر يجيز للمجلس حجب الفرص اللاحقة.','Lateness allows the Council to withhold later opportunities.')):rwRow('ok',`${esc(o.n)}: ${o.flags.find(f=>f[0]==='promo')[2]}`)).join('')}</div>`:''}
  <div class="card"><h3 style="margin:0 0 8px">${L('أعضاء القسم','Department members')}</h3><div style="overflow-x:auto"><table class="t"><tr><th>${L('العضو','Member')}</th><th>${L('الرتبة ومنذ','Rank, since')}</th><th>${L('الترقية','Promotion')}</th><th>${L('التفرغ','Sabbatical')}</th><th>${L('الاتصال','Contact')}</th><th>${L('تنبيهات','Alerts')}</th></tr>
  ${D.map(o=>`<tr><td><b>${esc(o.n)}</b></td><td>${L(RANK_AR[o.rank],{asst:'Assistant prof.',assoc:'Associate prof.',prof:'Professor'}[o.rank])}<br><small class="muted">${fm(o.rankD)}</small></td>
@@ -3489,13 +3489,13 @@ function renderDean(){ const T=ADM_TODAY; const rows=COLLEGE.depts.map(dp=>{ con
  const AY=T.getMonth()>=7?T.getFullYear()+1:T.getFullYear(); const sabBatch=new Date(AY,2,10), sabDept=new Date(AY-1,11,15);
  const tile=(v,t,h,c)=>`<div class="card kpi"><span class="muted small">${t}</span><b style="${c?'color:'+c:''}">${v}</b>${h?`<span class="hint">${h}</span>`:''}</div>`;
  const bar=r=>{ const w=k=>r.ranks[k]/r.n*100; return `<div style="display:flex;height:12px;border-radius:var(--r-sm);overflow:hidden;min-width:120px" title="${r.ranks.asst}/${r.ranks.assoc}/${r.ranks.prof}"><i style="width:${w('asst')}%;background:#E3D3DC"></i><i style="width:${w('assoc')}%;background:var(--plum-2)"></i><i style="width:${w('prof')}%;background:var(--plum)"></i></div><small class="muted">${L(`مساعد ${r.ranks.asst} · مشارك ${r.ranks.assoc} · أستاذ ${r.ranks.prof}`,`Asst ${r.ranks.asst} · Assoc ${r.ranks.assoc} · Prof ${r.ranks.prof}`)}</small>`; };
- const alerts=[]; rows.forEach(r=>{ if(r.late) alerts.push(rwRow('no',L(`${r.dp.name}: ${arN(r.late,['تقرير متأخر','تقريران متأخران','تقارير متأخرة','تقريرًا متأخرًا'])}`,`${r.dp.name}: ${r.late} overdue report(s)`),L('التأخر يجيز للمجلس العلمي حجب التفرغ والاتصال اللاحق.','Lateness lets the Council withhold later sabbatical or contact.')));
-  if(r.sab>r.quota) alerts.push(rwRow('wr',L(`${r.dp.name}: ${arN(r.sab,['عضو واحد مستحق','عضوان مستحقان','أعضاء مستحقون','عضوًا مستحقًّا'])} للتفرغ خلال عام، والحصة ${r.quota}`,`${r.dp.name}: ${r.sab} sabbatical-eligible within a year; quota ${r.quota}`),L('تنسيق المفاضلة بين الأقسام مبكرًا يمنع رفض الطلبات في المجلس العلمي.','Early ranking across departments avoids rejections at the Council.'))); });
- atCollege.filter(q=>q.days>14).forEach(q=>alerts.push(rwRow('wr',L(`طلب ${REQ_TYPES[q.k]} (${q.id}) لدى مجلس الكلية منذ ${q.days} يومًا`,`${REQ_TYPES_EN[q.k]} (${q.id}) with the college council for ${q.days} days`))));
+ const alerts=[], sabOver=[]; rows.forEach(r=>{ if(r.late) alerts.push(rwRow('wr',L(`${r.dp.name}: ${arN(r.late,['تقرير بانتظار الرفع','تقريران بانتظار الرفع','تقارير بانتظار الرفع','تقريرًا بانتظار الرفع'])}`,`${r.dp.name}: ${r.late} overdue report(s)`),L('رفع التقارير في موعدها يحفظ للعضو فرص التفرغ والاتصال القادمة.','Lateness lets the Council withhold later sabbatical or contact.')));
+  if(r.sab>r.quota) sabOver.push(r.dp.name); });
+ if(sabOver.length) alerts.push(rwRow('wr',L(`${sabOver.length===1?'قسم':sabOver.length+' أقسام'} يزيد فيها مستحقو التفرغ خلال عام على الحصة: ${sabOver.join('، ')}`,`${sabOver.length} department(s) with sabbatical-eligible members above quota`),L('تنسيق المفاضلة بين الأقسام مبكرًا ييسّر اعتماد الطلبات في المجلس العلمي.','Early ranking across departments eases approval.')));
  return `<div class="small muted" style="margin-bottom:8px">${esc(L(COLLEGE.name+' · العميد: '+COLLEGE.dean+' · سيناريو افتراضي للعرض','College of Sharia and Law · Dean: '+COLLEGE.dean+' · illustrative scenario'))}</div>
- <div class="grid g4" style="margin-bottom:12px">${tile(N,L('أعضاء هيئة التدريس','Faculty members'),L(`في ${rows.length} أقسام`,`in ${rows.length} departments`))}${tile(tot('promo'),L('مؤهلون للتقدم للترقية الآن','Can apply for promotion now'),L(`و${tot('promoSoon')} يقتربون زمنيًّا`,`and ${tot('promoSoon')} approaching`))}${tile(tot('late'),L('تقارير متأخرة','Overdue reports'),'',tot('late')?'var(--fail)':'')}${tile(atCollege.length,L('طلبات تنتظر مجلس الكلية','Requests awaiting the college council'),L(`أطولها منذ ${Math.max(0,...atCollege.map(q=>q.days))} يومًا`,`longest ${Math.max(0,...atCollege.map(q=>q.days))} days`),atCollege.some(q=>q.days>14)?'var(--warn)':'')}</div>
+ <div class="grid g4" style="margin-bottom:12px">${tile(N,L('أعضاء هيئة التدريس','Faculty members'),L(`في ${rows.length} أقسام`,`in ${rows.length} departments`))}${tile(tot('promo'),L('مؤهلون للتقدم للترقية الآن','Can apply for promotion now'),L(`و${tot('promoSoon')} يقتربون زمنيًّا`,`and ${tot('promoSoon')} approaching`))}${tile(tot('late'),L('تقارير بانتظار الرفع','Overdue reports'),'',tot('late')?'var(--fail)':'')}${tile(atCollege.length,L('طلبات تنتظر مجلس الكلية','Requests awaiting the college council'),L(`أطولها منذ ${Math.max(0,...atCollege.map(q=>q.days))} يومًا`,`longest ${Math.max(0,...atCollege.map(q=>q.days))} days`),atCollege.some(q=>q.days>14)?'var(--warn)':'')}</div>
  ${alerts.length?`<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 6px">${L('يحتاج انتباهك','Needs your attention')}</h3>${alerts.join('')}</div>`:''}
- <div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 8px">${L('الأقسام','Departments')}</h3><div style="overflow-x:auto"><table class="t"><tr><th>${L('القسم','Department')}</th><th>${L('الأعضاء حسب الرتبة','Members by rank')}</th><th>${L('الترقية الآن','Promotion now')}</th><th>${L('التفرغ خلال عام / الحصة','Sabbatical within a year / quota')}</th><th>${L('تقارير متأخرة','Overdue')}</th></tr>
+ <div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 8px">${L('الأقسام','Departments')}</h3><div style="overflow-x:auto"><table class="t"><tr><th>${L('القسم','Department')}</th><th>${L('الأعضاء حسب الرتبة','Members by rank')}</th><th>${L('الترقية الآن','Promotion now')}</th><th>${L('التفرغ خلال عام / الحصة','Sabbatical within a year / quota')}</th><th>${L('تقارير بانتظار الرفع','Overdue')}</th></tr>
   ${rows.map(r=>`<tr><td><b>${esc(r.dp.name)}</b><br><small class="muted">${L(arN(r.n,['عضو واحد','عضوان','أعضاء','عضوًا']),`${r.n} members`)}</small></td><td>${bar(r)}</td><td>${r.promo}${r.promoSoon?` <small class="muted">${L(`(+${r.promoSoon} قريبًا)`,`(+${r.promoSoon} soon)`)}</small>`:''}</td><td><span class="tag ${r.sab>r.quota?'wr':'q1'}">${r.sab} / ${r.quota}</span></td><td>${r.late?`<span class="tag na">${r.late}</span>`:'—'}</td></tr>`).join('')}</table></div>
   <span class="hint">${L('افتح «لوحة رئيس القسم» لتفاصيل أعضاء كل قسم.','Open the Head of department tab for each department\'s members.')}</span></div>
  <div class="grid g2"><div class="card"><h3 style="margin:0 0 6px">${L('طلبات لدى مجلس الكلية','Requests with the college council')}</h3>${atCollege.length?atCollege.sort((a,b)=>b.days-a.days).map(q=>rwRow(q.days>14?'wr':'ok',`${L(REQ_TYPES[q.k],REQ_TYPES_EN[q.k])} · ${q.id}`,L(`منذ ${q.days} يومًا${q.miss.length?' · ينقصه: '+q.miss[0]:''}`,`${q.days} days${q.miss.length?' · missing: '+q.miss[0]:''}`))).join(''):`<span class="muted small">—</span>`}</div>
@@ -3568,7 +3568,7 @@ const SESS_ITEMS=[
  {id:'SC-1448-0259',k:'ex',name:'د. لمى بنت خالد العنزي',dept:'الممارسة الصيدلية',col:'الصيدلة الإكلينيكية',d1:['5','1448/05/02'],d2:['5','1448/05/16'],st:[8,12,6,21],extra:'بحث منشور في مجلة من الفئة (أ)، بنسبة مشاركة 50%'},
  {id:'SC-1448-0329',k:'pb',name:'د. عبدالله الدوسري ود. محمد المترك',dept:'الشريعة',col:'الشريعة والقانون',d1:['6','1448/05/16'],d2:['5','1448/05/25'],st:[6,9,7,30],extra:'رسالة الدكتوراه'}
 ];
-let SESS=Object.assign({no:7,year:'1447–1448',date:'',day:'الأحد',time:'10:00 صباحًا',place:'قاعة المجلس العلمي، المبنى الإداري',dec:{},absent:[]},store.get('sess',{}));
+let SESS=Object.assign({no:7,year:'1447–1448',date:'',day:'الثلاثاء',time:'10:00 صباحًا',place:'قاعة المجلس العلمي، المبنى الإداري',dec:{},absent:[]},store.get('sess',{}));
 let SESS_TAB=store.get('sess_tab','agenda');
 const sTot=i=>i.st.reduce((a,b)=>a+b,0);
 const sDefDec=i=>i.k==='pp_res'&&i.votes.filter(Boolean).length<3?'ref4':'ok';
@@ -3621,7 +3621,7 @@ function renderSessReport(){ return sReportInner(); }
 /* ---------- نص المحضر ---------- */
 function sMinutesHtml(edit){ const M=sMembers(); let n=2;
  const items=sOrdered().map(i=>{ n++; const s=SK[i.k];
-  const basis=`بعد الاطلاع على توصية مجلس قسم ${i.dept} في جلسته (${i.d1[0]}) بتاريخ ${i.d1[1]}هـ، وتوصية مجلس كلية ${i.col} في جلسته (${i.d2[0]}) بتاريخ ${i.d2[1]}هـ، وعلى تقرير الأمانة باكتمال المسوغات${i.votes?`، وعلى تقارير المحكّمين الثلاثة (موافقة ${i.votes.filter(Boolean).length}، وعدم موافقة ${3-i.votes.filter(Boolean).length})`:''}، وعلى ${s.ref}، وبعد الدراسة والمناقشة:`;
+  const basis=i.live?`بعد الاطلاع على اعتماد رئيس قسم ${i.dept||'العضو'} وعميد الكلية للطلب إلكترونيًّا، وتوصية اللجنة العلمية المختصة،`:`بعد الاطلاع على توصية مجلس قسم ${i.dept} في جلسته (${i.d1[0]}) بتاريخ ${i.d1[1]}هـ، وتوصية مجلس كلية ${i.col} في جلسته (${i.d2[0]}) بتاريخ ${i.d2[1]}هـ، وعلى تقرير الأمانة باكتمال المسوغات${i.votes?`، وعلى تقارير المحكّمين الثلاثة (موافقة ${i.votes.filter(Boolean).length}، وعدم موافقة ${3-i.votes.filter(Boolean).length})`:''}، وعلى ${s.ref}، وبعد الدراسة والمناقشة:`;
   const sel=edit?`<select class="sess-dec" data-id="${i.id}">${[['ok','موافقة'],...(s.ref4?[['ref4','إحالة إلى محكّم رابع']]:[]),['no','عدم الموافقة'],['defer','تأجيل']].map(([v,t])=>`<option value="${v}" ${sDec(i)===v?'selected':''}>${t}</option>`).join('')}</select>`:'';
   return `<div class="mn-item"><p class="mn-subj">الموضوع (${n}): ${esc(s.subj(i))}.<span class="mn-id"> رقم الطلب: ${i.id}</span></p><p>${esc(basis)}</p><p class="mn-dec"><b>قرر المجلس:</b> ${esc(sDecText(i))} ${sel}</p></div>`; }).join('');
  return `<div class="mn" dir="rtl" lang="ar">
@@ -4274,14 +4274,14 @@ const NUM_COL={'الطب':62,'العلوم':41,'الهندسة':37,'الصيدل
 function renderNum(){ const box=$('#num-out'); if(!box) return; const Ys=Object.keys(NUM_BASE).map(Number); const last=Ys[Ys.length-1], prev=Ys[Ys.length-2];
  const A=NUM_BASE[last], P=NUM_BASE[prev]; const tot=o=>Object.values(o).reduce((a,b)=>a+b,0);
  const arch=(typeof archAll==='function'?archAll():[]).filter(x=>!x.demo); const achN=achAll().filter(x=>x.st==='ok'&&!x.demo).length;
- const ch=(a,b)=>{ const d=Math.round((a-b)/b*100); return `<span class="tag ${d>=0?'q1':'na'}">${d>=0?'+':''}${d}%</span>`; };
+ const ch=(a,b)=>{ const d=Math.round((a-b)/b*100); return `<span class="tag ${d>=0?'q1':''}">${d>=0?'+':''}${d}%</span>`; };
  const tile=(v,t,h)=>`<div class="card kpi"><span class="muted small">${t}</span><b>${v}</b>${h?`<span class="hint">${h}</span>`:''}</div>`;
  const mx=Math.max(...Ys.flatMap(y=>Object.values(NUM_BASE[y])));
  const bar=(k)=>`<div class="nbar"><span class="sl">${T(ARCH_T[k])}</span><span class="ny">${Ys.map((y,i)=>`<i style="width:${NUM_BASE[y][k]/mx*100}%;background:${['#E3D3DC','#8C6A82','#4A1F3D'][i]}" title="${y}: ${NUM_BASE[y][k]}"></i>`).join('')}</span><b>${A[k]} ${ch(A[k],P[k])}</b></div>`;
  const cmax=Math.max(...Object.values(NUM_COL));
  box.innerHTML=`<div class="grid g4" style="margin-bottom:12px">${tile(tot(A),L(`قرارات المجلس في ${last}هـ`,`Council decisions in ${last} AH`),L(`${ch(tot(A),tot(P))} عن العام السابق`,'vs previous year'))}${tile(A.pa+A.pp,L('ترقيات','Promotions'),L(`${A.pa} مشارك · ${A.pp} أستاذ`,''))}${tile(A.ex+A.ts,L('مكافآت نشر','Publication rewards'),L(`${A.ex} تميز · ${A.ts} تشجيعية`,''))}${tile(A.pb,L('كتب ورسائل نُشرت','Books published'))}</div>
  <div class="grid g2" style="margin-bottom:12px"><div class="card"><h3 style="margin:0 0 4px">${L('القرارات حسب النوع','Decisions by type')}</h3><div class="sleg">${Ys.map((y,i)=>`<span><i style="background:${['#E3D3DC','#8C6A82','#4A1F3D'][i]}"></i>${y}${L('هـ',' AH')}</span>`).join('')}</div>${Object.keys(A).map(bar).join('')}</div>
- <div class="card"><h3 style="margin:0 0 8px">${L(`متوسط مدة البت (يوم)`,'Average decision time (days)')}</h3>${sBars(Object.entries(NUM_DUR).map(([k,v])=>[T(ARCH_T[k]),v]),Math.max(...Object.values(NUM_DUR)),'#B07A1E')}<span class="hint">${L('من رفع الطلب لمجلس القسم إلى قرار المجلس العلمي.','From department submission to Council decision.')}</span></div></div>
+ <div class="card"><h3 style="margin:0 0 8px">${L(`متوسط مدة البت (بالأشهر)`,'Average decision time (months)')}</h3>${sBars(Object.entries(NUM_DUR).map(([k,v])=>[T(ARCH_T[k]),Math.round(v/30*10)/10]),Math.round(Math.max(...Object.values(NUM_DUR))/30*10)/10,'#B07A1E')}<span class="hint">${L('من رفع الطلب لمجلس القسم إلى قرار المجلس العلمي.','From department submission to Council decision.')}</span></div></div>
  <div class="grid g2"><div class="card"><h3 style="margin:0 0 8px">${L(`ترقيات ومكافآت ${last}هـ حسب الكلية`,`Promotions and rewards by college`)}</h3>${sBars(Object.entries(NUM_COL).map(([c,v])=>[T(c),v]),cmax,'#8C6A82')}</div>
  <div class="card"><h3 style="margin:0 0 8px">${L('يتحدث تلقائيًّا','Updates automatically')}</h3>${rwRow('ok',L(`قرارات مضافة من جلسات المجلس في المنصة: ${arch.length}`,`Decisions added from sessions: ${arch.length}`),L('من «أرشيف القرارات»، فكل جلسة تُضاف إلى الأرشيف تدخل في الأرقام.','From the decisions archive.'))}${rwRow('ok',L(`إنجازات معتمدة أضافها المنسوبون: ${achN}`,`Approved achievements: ${achN}`),L('من صفحة «الإنجازات».','From the achievements page.'))}
  <a class="small" href="#pubs">${L('اطلع على إنجازات منسوبي الجامعة ←','See the achievements ←')}</a></div></div>
@@ -6168,7 +6168,7 @@ function renderForm(key){ const w=$('#fm-wrap'); if(!w) return; const def=FORMS[
  <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
   ${last?'<button class="btn sm" data-fsave="1">حفظ مسودة</button>':'<button class="btn sm" data-fnext="1">حفظ والتالي</button>'}
   <button class="btn g sm" data-fprev="1" ${S.step===0?'disabled':''}>السابق</button>
-  <button class="btn p sm" data-fsend="1" ${lock}>${S.status==='ret'?'إعادة الرفع إلى رئيس القسم':'رفع الطلب إلى رئيس القسم'}</button>
+  <button class="btn p sm" data-fsend="1" ${lock}>${S.status==='ret'?(S.retFrom&&S.retFrom!=='sent'&&!window.RT_BOOT?'إعادة الرفع إلى '+({fwd:'عميد الكلية',cmt:F_CMT[key]||'اللجنة المختصة',council:'المجلس العلمي'}[S.retFrom]||'رئيس القسم'):'إعادة الرفع إلى رئيس القسم'):'رفع الطلب إلى رئيس القسم'}</button>
   <button class="btn g sm" data-fprint="1">معاينة وطباعة</button></div>
  ${sent?'':`<p class="small" style="margin-top:14px;text-align:end"><button class="btn g sm" data-fclear="1" style="color:var(--fail,#b33);border-color:var(--fail,#b33)">حذف المسودة والبدء من جديد</button></p>`}
  <p class="hint" style="margin-top:8px">الحقول المعلَّمة بنجمة (*) إلزامية. البيانات المشتركة، مثل الاسم والقسم والمنشورات، تُدخل مرة واحدة وتظهر في بقية الطلبات، ويمكن تعديلها في كل طلب. ${window.RT_BOOT?'ويُحفظ الطلب تلقائيًا في حسابك.':'ويُحفظ الطلب في هذه النسخة التجريبية على هذا الجهاز.'}</p>`;
@@ -6193,7 +6193,7 @@ function renderForm(key){ const w=$('#fm-wrap'); if(!w) return; const def=FORMS[
  q('[data-fsend]').onclick=()=>{ const miss=fCheck(key,S), box=$('#fm-miss');
   if(miss.length){ box.innerHTML=`<div class="callout r" style="margin-top:12px"><b>يتعذّر رفع الطلب قبل استكمال ${miss.length} ${miss.length>10?'بندًا':'بنود'}:</b><ul style="margin:6px 0 0">${miss.slice(0,25).map(([i,l])=>`<li><a href="javascript:void 0" data-fgo2="${i}">الخطوة ${i+1}</a>: ${esc(l)}</li>`).join('')}</ul></div>`;
    box.querySelectorAll('[data-fgo2]').forEach(a=>a.onclick=()=>{ S.step=+a.dataset.fgo2; fPut(key,S); re(); scrollTo(0,0); }); box.scrollIntoView({block:'center'}); return; }
-  if(!S.id&&!window.RT_BOOT) S.id='RT-1448-'+String(Date.now()).slice(-5); S.status='sent'; if(!S.sentAt) S.sentAt=new Date().toISOString(); delete S.note; (S.log=S.log||[]).push([S.sentAt.slice(0,10),'أُرسل إلى رئيس القسم']); fPut(key,S); re(); scrollTo(0,0); };
+  if(!S.id&&!window.RT_BOOT) S.id='RT-1448-'+String(Date.now()).slice(-5); const back=S.retFrom&&S.retFrom!=='sent'&&!window.RT_BOOT?S.retFrom:'sent'; S.status=back; delete S.retFrom; if(!S.sentAt) S.sentAt=new Date().toISOString(); delete S.note; (S.log=S.log||[]).push([new Date().toISOString().slice(0,10),back==='sent'?'أُرسل إلى رئيس القسم':'استُكمل وعاد إلى '+({fwd:'عميد الكلية',cmt:F_CMT[key]||'اللجنة المختصة',council:'المجلس العلمي'}[back])]); fPut(key,S); re(); scrollTo(0,0); };
  if(q('[data-fnew]')) q('[data-fnew]').onclick=()=>{ const A=fAll(); if(window.RT_BOOT) A[key]={_new:1,step:0,v:{},l:{},pre:{}}; else { const O=store.get('forms_archive',[]); O.push(Object.assign({key:key},A[key])); store.set('forms_archive',O); delete A[key]; } fSaveAll(A); re(); scrollTo(0,0); };
  if(q('[data-fdec]')) q('[data-fdec]').onclick=()=>{ fPrintDec(key,S); if(typeof doPrint==='function') doPrint('قرار المجلس العلمي'); };
  q('[data-fprint]').onclick=()=>{ fPrintHtml(key,S); if(typeof doPrint==='function') doPrint(def.t); };
@@ -6255,21 +6255,22 @@ function renderNewReq(){ const w=$('#nr-wrap'); if(!w) return; const A=fAll();
 }
 
 /* ---------- الطلبات الواردة في لوحات رئيس القسم والعميد والأمانة ---------- */
+const F_CMT={promo:'لجنة الترقيات العلمية',appoint:'لجنة التعيين والتعاقد',contract:'لجنة التعيين والتعاقد',ret:'لجنة التعيين والتعاقد',sab:'لجنة التفرغ العلمي والاتصال',sabrep:'لجنة التفرغ العلمي والاتصال',ct:'لجنة التفرغ العلمي والاتصال',ctrep:'لجنة التفرغ العلمي والاتصال',pub:'لجنة التأليف والترجمة والنشر',judge:'لجنة التأليف والترجمة والنشر',prod:'لجنة التأليف والترجمة والنشر',rpub:'لجنة مكافآت النشر والتميز',rdisc:'لجنة مكافآت النشر والتميز',award:'لجنة مكافآت النشر والتميز',surg:'لجنة الكوادر الطبية',bdl:'لجنة الكوادر الطبية'};
 const F_STAGE={head:{st:['sent'],t:'الطلبات الواردة من أعضاء القسم',acts:[['fwd','الموافقة والرفع إلى عميد الكلية'],['ret','إعادة لاستكمال النواقص']]},
- dean:{st:['fwd'],t:'الطلبات الواردة من الأقسام',acts:[['cmt','الموافقة والرفع إلى المجلس العلمي'],['ret','إعادة لاستكمال النواقص']]},
+ dean:{st:['fwd'],t:'الطلبات الواردة من الأقسام',acts:[['cmt','الموافقة والإحالة إلى اللجنة المختصة'],['ret','إعادة لاستكمال النواقص']]},
  sec:{st:['cmt','council'],t:'طلبات المجلس العلمي: اللجان والجلسات',acts:null}};
 function fInbox(role){ const C=F_STAGE[role];
  if(window.RT_BOOT){ const L=(RT_BOOT.inbox||[]).filter(r=>C.st.includes(r.status)&&FORMS[r.form_key]);
   const lab={fwd:'الموافقة والرفع إلى عميد الكلية',cmt:'الموافقة والرفع إلى المجلس العلمي',council:'رفع توصية اللجنة إلى المجلس العلمي',ret:'إعادة لاستكمال النواقص'};
-  const bt=r=>(r.moves||[]).map(to=>to==='done'?`<button class="btn sm" onclick="fAct(${r.id},'done','موافقة')">قرار بالموافقة</button> <button class="btn g sm" onclick="fAct(${r.id},'done','عدم الموافقة')">قرار بعدم الموافقة</button>`:`<button class="btn ${to==='ret'?'g':''} sm" onclick="fAct(${r.id},'${to}')">${lab[to]}</button>`).join(' ');
+  const bt=r=>(r.moves||[]).map(to=>to==='done'?`<span class="v-pill">مُدرج في جدول أعمال الجلسة</span> <a class="btn g sm" href="#admin" onclick="event.preventDefault();goAdm('sess')">فتح الجلسة</a>`:`<button class="btn ${to==='ret'?'g':''} sm" onclick="fAct(${r.id},'${to}')">${lab[to]}</button>`).join(' ');
   const rows=L.map(r=>`<tr><td>${esc(FORMS[r.form_key].t)}<div class="small muted">${esc(r.number||'')} · ${esc(r.sent_at||'')}</div></td><td>${esc(r.name)}<div class="small muted">${esc(r.department||'')}</div></td><td>${esc(F_ST[r.status])}</td><td>${bt(r)} <a class="small" href="${RT_BOOT.viewUrl?RT_BOOT.viewUrl(r.id):RT_BOOT.base+'/requests/'+r.id}" target="_blank" rel="noopener">عرض الطلب</a></td></tr>`).join('');
   return `<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 6px">${C.t}</h3>${L.length?`<div style="overflow-x:auto"><table class="t"><tr><th>الطلب</th><th>مقدم الطلب</th><th>الحالة</th><th></th></tr>${rows}</table></div>`:'<p class="hint">لا توجد طلبات في هذه المرحلة.</p>'}</div>`; }
  const A=fAll(); const ks=Object.keys(A).filter(k=>FORMS[k]&&C.st.includes(A[k].status));
  const btns=(k,S)=>{ if(C.acts) return C.acts.map(([to,l])=>`<button class="btn ${to==='ret'?'g':''} sm" onclick="fAct('${k}','${to}')">${l}</button>`).join(' ');
   return S.status==='cmt'?`<button class="btn sm" onclick="fAct('${k}','council')">رفع توصية اللجنة إلى المجلس العلمي</button> <button class="btn g sm" onclick="fAct('${k}','ret')">إعادة لاستكمال النواقص</button>`
-   :`<button class="btn sm" onclick="fAct('${k}','done','موافقة')">قرار بالموافقة</button> <button class="btn g sm" onclick="fAct('${k}','done','عدم الموافقة')">قرار بعدم الموافقة</button>`; };
+   :`<span class="v-pill">مُدرج في جدول أعمال الجلسة</span> <a class="btn g sm" href="#admin" onclick="event.preventDefault();goAdm('sess')">فتح الجلسة</a>`; };
  const rows=ks.map(k=>{ const S=A[k]; return `<tr><td>${esc(FORMS[k].t)}<div class="small muted">${esc(S.id||'')} · ${esc((S.sentAt||'').slice(0,10))}</div></td><td>${esc((S.v&&S.v.name)||'—')}</td><td>${esc(F_ST[S.status])}</td><td>${btns(k,S)} <a class="small" href="#f-${k}">عرض الطلب</a></td></tr>`; }).join('');
- return `<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 6px">${C.t}</h3>${ks.length?`<div style="overflow-x:auto"><table class="t"><tr><th>الطلب</th><th>مقدم الطلب</th><th>الحالة</th><th></th></tr>${rows}</table></div>`:'<p class="hint">لا توجد طلبات في هذه المرحلة على هذا الجهاز.</p>'}</div>`; }
+ return `<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 6px">${C.t}</h3>${ks.length?`<div style="overflow-x:auto"><table class="t"><tr><th>الطلب</th><th>مقدم الطلب</th><th>الحالة</th><th></th></tr>${rows}</table></div>`:'<p class="hint">تظهر هنا الطلبات المرفوعة من النماذج متى وصلت إلى هذه المرحلة.</p>'}</div>`; }
 function fAct(k,to,res){
  if(window.RT_BOOT){ const B=RT_BOOT, body={to:to,res:res||''};
   if(to==='ret'){ const n=prompt('ملاحظة للعضو: ما الذي يحتاج إلى استكمال؟',''); if(n===null) return; body.note=n; }
@@ -6280,9 +6281,9 @@ function fAct(k,to,res){
   if(x.status!==200){ let m='تعذّر تنفيذ الإجراء.'; try{ m=JSON.parse(x.responseText).message||m; }catch(e){} alert(m); return; }
   location.reload(); return; }
  const A=fAll(), S=A[k]; if(!S) return; const d=new Date().toISOString().slice(0,10); let msg='';
- if(to==='ret'){ const n=prompt('ملاحظة للعضو: ما الذي يحتاج إلى استكمال؟',''); if(n===null) return; S.note=n; msg='أُعيد للاستكمال'+(n?': '+n:''); }
+ if(to==='ret'){ const n=prompt('ملاحظة للعضو: ما الذي يحتاج إلى استكمال؟',''); if(n===null) return; S.note=n; S.retFrom=S.status; msg='أُعيد للاستكمال من '+({sent:'رئيس القسم',fwd:'عميد الكلية',cmt:F_CMT[k]||'اللجنة المختصة',council:'المجلس العلمي'}[S.status]||'')+(n?': '+n:''); }
  else if(to==='fwd') msg='اعتمده رئيس القسم وأحاله إلى العميد';
- else if(to==='cmt') msg='اعتمده عميد الكلية وأحاله إلى المجلس العلمي، فأُحيل إلى اللجنة العلمية المختصة';
+ else if(to==='cmt') msg='اعتمده عميد الكلية وأحاله إلى '+(F_CMT[k]||'اللجنة العلمية المختصة');
  else if(to==='council'){ const r=prompt('توصية اللجنة العلمية المختصة:',''); if(r===null) return; S.dec=Object.assign(S.dec||{},{rec:r}); msg='رفعت اللجنة توصيتها إلى المجلس العلمي'+(r?': '+r:''); }
  else if(to==='done'){ const no=prompt('رقم قرار المجلس العلمي (اختياري):',''); if(no===null) return; S.dec=Object.assign(S.dec||{},{res:res,no:no,date:d}); msg='صدر قرار المجلس العلمي: '+res+(no?' (رقم '+no+')':''); }
  S.status=to; (S.log=S.log||[]).push([d,msg]); A[k]=S; fSaveAll(A); if(typeof renderAdmin==='function') renderAdmin(); }
@@ -6490,13 +6491,13 @@ Object.assign(EN,{});
   if(role==='sec'){ const C={}; R.forEach(q=>{ if(q.col) C[q.col]=(C[q.col]||0)+1; }); const L=Object.entries(C).sort((a,b)=>b[1]-a[1]).slice(0,6), m=Math.max(1,...L.map(x=>x[1]));
    side=`<div class="vd"><div class="vd-h"><b>الطلبات حسب الكلية</b></div>${L.map(([c,v])=>`<div class="v-dr" style="cursor:default"><div><span>${esc(c)}</span><b>${fmtN0(v)}</b></div>${vBar(Math.round(v/m*100),1)}</div>`).join('')}</div>`; }
   else side=`<div class="vd"><div class="vd-h"><b>الالتزام بالمدة النظامية</b></div><div class="vd-body">${vRing(ok,90,ok+'%',ok>=90)}<div class="vd-t"><b>${fmtN0(n-late)} من ${fmtN0(n)}</b><div class="muted">طلبات لم تتجاوز ثلاثين يومًا في مسارها</div></div></div></div>`;
-  return `<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 10px">مؤشرات ${role==='head'?'القسم':role==='dean'?'الكلية':'الأمانة'}</h3>
+  return `<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">مؤشرات ${role==='head'?'القسم':role==='dean'?'الكلية':'الأمانة'} <span class="v-pill draft">بيانات توضيحية</span></h3>
    <div class="v-nums" style="margin-bottom:14px">${tile(n,'طلبات قيد الإجراء')}${tile(avg,'متوسط الأيام في المسار')}${tile(late,'تجاوزت 30 يومًا','w')}${tile(inc,'تنتظر استكمال مرفق','w')}</div>
    <div class="vdash" style="margin:0;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)">
     <div class="vd"><div class="vd-h"><b>توزيع الطلبات على المراحل</b></div>${STG.map((t,i)=>`<div class="v-dr" style="cursor:default"><div><span>${t}</span><b>${fmtN0(byS[i])}</b></div>${vBar(Math.round(byS[i]/mx*100),1)}</div>`).join('')}</div>
     ${side}</div>
-   <p class="hint" style="margin-top:8px">الأرقام من الطلبات التجريبية للعرض، ومعها ما يُرفع فعلًا من النماذج.</p></div>`; };
- [['head','renderHead'],['dean','renderDean'],['sec','renderSec']].forEach(([r,f])=>{ if(typeof window[f]==='function'){ const o=window[f]; window[f]=function(){ let h=''; try{ h=vLead(r); }catch(e){} return h+o.apply(this,arguments); }; } });
+   </div>`; };
+ [['head','renderHead'],['dean','renderDean']].forEach(([r,f])=>{ if(typeof window[f]==='function'){ const o=window[f]; window[f]=function(){ let h=''; try{ h=vLead(r); }catch(e){} return h+o.apply(this,arguments); }; } });
 })();
 
 /* ================== مجلات تخصصي: في صفحة المجلات المعتمدة ================== */
