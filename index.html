@@ -2216,8 +2216,7 @@ const OA_NOTE=()=>L('تظهر هنا بيانات حية من OpenAlex بعد ا
 const oaNoteBox=()=>`<div class="oa-note"><svg class="ico s"><use href="#i-info"/></svg><span>${OA_NOTE()}</span></div>`;
 const YEARS_BACK=3, FROM=(new Date().getFullYear()-YEARS_BACK)+'-01-01';
 const OA_STATS={calls:0,cached:0,cost:0,staleAt:'',why:''}; // عداد هذه الصفحة: طلبات وصلت المصدر، ومن المخزن، وتكلفتها
-let OA_BUDGET_UNTIL=0; // بعد نفاد ميزانية اليوم في الاتصال المباشر لا نرسل طلبات جديدة حتى تتجدد
-let OA_DIRECT_UNTIL=0; // حين لا يكون مفتاح المصدر مفعلًا على الخادم نتصل مباشرة كما كان، ونعيد السؤال بعد خمس دقائق
+let OA_BUDGET_UNTIL=0; // لصفحة العرض دون خادم: بعد نفاد ميزانية اليوم لا نرسل طلبات جديدة حتى تتجدد
 function oaErr(kind,retry,reset){ const st=kind==='notfound'?404:kind==='busy'||kind==='budget'||kind==='user_limit'?429:502; const e=new Error(String(st)); e.status=st; e.kind=kind; e.retry=retry||0; e.reset=reset||''; OA_STATS.why=kind; return e; }
 /* المصدر يقيّد البحث الواسع (أكثر من خمسة روابط منطقية) بطلب واحد في الثانية دون مفتاح، واثنين بالمفتاح المجاني؛ فنرسلها متتابعة */
 let OA_TURN=Promise.resolve(), OA_TURN_AT=0;
@@ -2225,14 +2224,14 @@ function oaBroad(path){ try{ return (decodeURIComponent(path).match(/ (OR|AND|NO
 function oaSpace(gap){ const turn=OA_TURN.then(async()=>{ const wait=OA_TURN_AT+gap-Date.now(); if(wait>0) await new Promise(r=>setTimeout(r,wait)); OA_TURN_AT=Date.now(); }); OA_TURN=turn.catch(()=>{}); return turn; }
 async function oaFetch(path){
  const api=window.RT_API&&window.RT_API.scholar;
- if(oaBroad(path)) await oaSpace(api&&Date.now()>OA_DIRECT_UNTIL?600:1100);
- if(api&&Date.now()>OA_DIRECT_UNTIL){
+ if(api){ /* الموقع الفعلي: كل طلب يمر بخادم المنصة، بمفتاح أو دونه، ولا اتصال مباشر من المتصفح. التخزين والتنظيم وحدود الاستخدام والتسجيل كلها هناك */
   let x; try{ x=await api({path}); }catch(e){ throw oaErr('upstream'); }
   if(x&&x.ok){ if(x.cached) OA_STATS.cached++; else { OA_STATS.calls++; OA_STATS.cost+=x.cost||0; }
    if(x.stale){ if(!OA_STATS.staleAt||x.at<OA_STATS.staleAt) OA_STATS.staleAt=x.at; OA_STATS.why=x.why||''; } return x.data; }
-  if(!x||x.kind!=='nokey') throw oaErr((x&&x.kind)||'upstream',x&&x.retry,x&&x.reset);
-  OA_DIRECT_UNTIL=Date.now()+300000;
+  throw oaErr((x&&x.kind)||'upstream',x&&x.retry,x&&x.reset);
  }
+ /* صفحة العرض التي لا خادم لها */
+ if(oaBroad(path)) await oaSpace(1100);
  if(Date.now()<OA_BUDGET_UNTIL) throw oaErr('budget',0,new Date(OA_BUDGET_UNTIL).toISOString());
  let r; try{ r=await fetch(OA+path); }catch(e){ window.OA_OFF=true; throw e; }
  if(r.ok){ const d=await r.json(); OA_STATS.calls++; OA_STATS.cost+=(d.meta&&d.meta.cost_usd)||0; return d; }
@@ -2365,7 +2364,7 @@ async function openJournal(id){
    ${tp.length?`<b class="small" style="display:block;margin-top:6px">أبرز موضوعاتها الفعلية:</b><div class="tags">${tp.map(t=>`<span class="tag">${esc(t.display_name)}</span>`).join('')}</div>`:''}
    <span class="hint">رسوم النشر كما تسجلها OpenAlex، وقد تتغير؛ تحقق من موقع المجلة قبل الإرسال.</span>`;
   if(s.homepage_url) $('#jp-home').innerHTML=`<a class="btn g sm" href="${esc(s.homepage_url)}" target="_blank" rel="noopener">موقع المجلة</a>`;
- }catch(e){ if(window.OA_OFF){ jpOff(); return; } $('#jp-oa').innerHTML='<h4>من OpenAlex</h4><span class="hint">تعذر جلب بيانات المجلة الآن (تحقق من الاتصال).</span>'; jpYears(null); }
+ }catch(e){ if(window.OA_OFF){ jpOff(); return; } $('#jp-oa').innerHTML=`<h4>من OpenAlex</h4><span class="hint">${oaWhy(e)}</span>`; jpYears(null); }
  /* البيانات الموسعة لا تُجلب إلا حين يطلبها الباحث، توفيرًا لميزانية المصدر */
  const col=$('#jp-col'), rest=['jp-who','jp-x','jp-top'].map(i=>$('#'+i)).filter(Boolean); rest.forEach(e=>e.style.display='none');
  col.innerHTML=`<h4>${L('بيانات نشر إضافية','More publication data')}</h4><span class="hint">${L('بحوث منسوبي الجامعة فيها، ومن ينشر فيها، ولغة منشوراتها، والبحوث المسحوبة، وأكثرها استشهادًا.','University colleagues’ papers, author countries, publication languages, retractions and most-cited papers.')}</span><div style="margin-top:6px"><button class="btn g sm" type="button" id="jp-load">${L('اعرضها','Show')}</button></div>`;
@@ -2377,12 +2376,14 @@ async function jpUni(j){
   const n=d.meta?.count||0;
   $('#jp-col').innerHTML=`<h4>بحوث منسوبي الجامعة فيها <span class="muted small">(${n})</span></h4>`+(n?`<ol>${d.results.map(w=>{ const ns=(w.authorships||[]).filter(a=>(a.institutions||[]).some(i=>i.id.endsWith(inst))).map(a=>a.author?.display_name).filter(Boolean);
     return `<li>${esc(w.title)} (${w.publication_year})${w.doi?` · <a href="${esc(w.doi)}" target="_blank" rel="noopener">DOI</a>`:''}<span class="hint">${esc(ns.join('، '))}</span></li>`; }).join('')}</ol>`:'<span class="hint">لم يُعثر على بحوث لمنسوبي الجامعة في هذه المجلة.</span>');
- }catch(e){ $('#jp-col').innerHTML='<h4>بحوث منسوبي الجامعة فيها</h4><span class="hint">تعذر جلب بحوث الزملاء الآن.</span>'; }
+ }catch(e){ $('#jp-col').innerHTML=`<h4>بحوث منسوبي الجامعة فيها</h4><span class="hint">${oaWhy(e)}</span>`; }
 }
 const JP_FROM=(new Date().getFullYear()-3);
 function jpOff(){ ['jp-col','jp-x','jp-top'].forEach(id=>{ const e=$('#'+id); if(e) e.remove(); }); const yr=$('#jp-yr'); if(yr) yr.parentElement.remove();
  const o=$('#jp-oa'); if(o) o.innerHTML=`<h4>${L('بيانات حية عن المجلة','Live journal data')}</h4>${oaNoteBox()}<span class="hint" style="margin-top:8px">${L('وتشمل: ما تنشره فعلًا وموضوعاتها، وحجمها في كل سنة، ومن ينشر فيها ونسبة السعودية، وأكثر بحوثها استشهادًا، والبحوث المسحوبة، ولغة ما تنشره، ونسبة البحوث المنفردة، وبحوث الزملاء فيها، ورسوم النشر.','Including topics, yearly volume, author countries, top-cited papers, retractions, language, single-author share, colleagues and fees.')}</span>`; }
-function jpFail(id,t){ const e=$('#'+id); if(e) e.innerHTML=`<h4>${t}</h4><span class="hint">${L('تعذر جلب البيانات الآن (تحقق من الاتصال).','Could not load data now.')}</span>`; }
+/* سبب تعذر الجلب كما هو: رصيد اليوم، أو حد الباحث، أو ازدحام، أو تعطل المصدر */
+function oaWhy(e){ return e&&['budget','user_limit','busy','badkey'].includes(e.kind)?jfStop(e):L('تعذر الوصول إلى مصدر البيانات الآن. بيانات القوائم لا تتأثر.','The data source is unavailable now. List data is unaffected.'); }
+function jpFail(id,t,err){ const e=$('#'+id); if(e) e.innerHTML=`<h4>${t}</h4><span class="hint">${err===undefined?L('تعذر الوصول إلى مصدر البيانات الآن.','The data source is unavailable now.'):oaWhy(err)}</span>`; }
 function jpYears(s){ const box=$('#jp-yr'); if(!box) return; const H=L('حجمها وانتظامها','Size and regularity');
  const now=new Date().getFullYear(); const rows=((s&&s.counts_by_year)||[]).filter(r=>r.year<now&&r.year>=now-6).sort((a,b)=>a.year-b.year);
  if(!rows.length){ s===null?jpFail('jp-yr',H):box.innerHTML=`<h4>${H}</h4><span class="hint">${L('لا تتوفر أعداد سنوية لهذه المجلة.','No yearly counts.')}</span>`; return; }
@@ -2405,7 +2406,7 @@ async function jpWho(j){ const H=L('من ينشر فيها','Who publishes here'
   const top=g.slice(0,5); const sa=g.find(r=>code(r.key)==='SA'); const saP=sa?Math.round(sa.count/n*100):0;
   box.innerHTML=`<h4>${H} <span class="muted small">${L('منذ ','since ')}${JP_FROM}</span></h4>${top.map(r=>{ const p=Math.round(r.count/n*100); return `<div class="jp-row"><span>${esc(nm(code(r.key)))}</span><b class="jp-bar"><i style="width:${Math.min(100,p)}%"></i></b><span class="muted small">${p}%</span></div>`; }).join('')}
    <span class="hint">${sa?L('السعودية: ','Saudi Arabia: ')+saP+'%'+L(' من بحوثها. ',' of its papers. ')+L('تحذير: بيانات OpenAlex تُعالَج خارج المملكة. ','Warning: OpenAlex data is processed outside the Kingdom. ')+(saP>=10?L('هذه نسبة النشر فيها، وليست درجة ملاءمة لبحثك.','This is the share of publishing, not a fit score for your paper.'):''):L('لم ينشر فيها باحثون من السعودية في هذه المدة.','No Saudi-based authors in this period.')} ${L('البحث الواحد قد يُحسب لأكثر من دولة.','A paper may count for several countries.')}</span>`;
- }catch(e){ jpFail('jp-who',H); } }
+ }catch(e){ jpFail('jp-who',H,e); } }
 const LANGN={ar:['العربية','Arabic'],en:['الإنجليزية','English'],fr:['الفرنسية','French'],tr:['التركية','Turkish'],id:['الإندونيسية','Indonesian'],ms:['الماليزية','Malay'],fa:['الفارسية','Persian'],ur:['الأردية','Urdu'],es:['الإسبانية','Spanish'],de:['الألمانية','German']};
 async function jpX(j){ const H=L('علامات تهمّك','Signals worth knowing'); const box=$('#jp-x'); if(!box||!j.issn) return;
  const is=encodeURIComponent(j.issn), base=`/works?filter=primary_location.source.issn:${is}`, since=`,from_publication_date:${JP_FROM}-01-01`;
@@ -2433,7 +2434,7 @@ async function jpTop(j){ const H=L('أكثر بحوثها استشهادًا','M
  try{ const d=await oa(`/works?filter=primary_location.source.issn:${encodeURIComponent(j.issn)},from_publication_date:${JP_FROM}-01-01&sort=cited_by_count:desc&per-page=5&select=title,publication_year,doi,cited_by_count`);
   const r=d.results||[]; if(!r.length){ box.innerHTML=`<h4>${H}</h4><span class="hint">${L('لا توجد بحوث حديثة مسجلة.','No recent papers.')}</span>`; return; }
   box.innerHTML=`<h4>${H} <span class="muted small">${L('منذ ','since ')}${JP_FROM}</span></h4><ol>${r.map(w=>`<li>${esc(w.title||'')} (${w.publication_year||''}) · <span class="muted">${(w.cited_by_count||0).toLocaleString('en-US')} ${L('استشهادًا','citations')}</span>${w.doi?` · <a href="${esc(w.doi)}" target="_blank" rel="noopener">DOI</a>`:''}</li>`).join('')}</ol><span class="hint">${L('تعرّف منها ما تقبله المجلة، واستشهد بما يتصل ببحثك بعد قراءته.','See what the journal accepts; cite what fits after reading.')}</span>`;
- }catch(e){ jpFail('jp-top',H); } }
+ }catch(e){ jpFail('jp-top',H,e); } }
 function useInReady(id){ const j=byId(id); $('#modal').classList.remove('on'); go('ready');
  setTimeout(()=>{ $('#a-journal').value=j.name; $('#a-journal').dispatchEvent(new Event('change')); $('#a-title').focus(); },60); }
 // قائمة الاقتراحات أثناء كتابة اسم المجلة (بدل قائمة ثابتة طويلة)
@@ -3828,29 +3829,56 @@ function renderMe(){ const box=$('#me-out'); if(!box) return; store.set('me_tab'
 function bindMe(){ $$('.tab9').forEach(b=>b.onclick=()=>{ ME_TAB=b.dataset.t; renderMe(); }); if(meFilled()) meApply(true); renderMe(); }
 
 /* ===================== مساعد ترشيح المحكّمين =====================
-   يقترح متخصصين في موضوع الإنتاج من OpenAlex، ويستبعد من شارك المتقدم في بحوثه، وينبه إلى من هم من داخل الجامعة.
+   يقترح متخصصين في موضوع الإنتاج من OpenAlex، ويستبعد من ظهر مشاركًا للمتقدم، وينبه إلى من هم من داخل الجامعة.
+   اسم المتقدم لا يُرسل إلى المصدر: المطابقة تجري داخل المتصفح على أسماء المؤلفين العامة.
    يحتاج اتصالًا بالإنترنت؛ ولا يعمل داخل معاينة claude.ai لأنها تمنع الاتصال الخارجي. */
-Object.assign(EN,{'ترشيح المحكّمين':'Referee nomination','المحكّمون':'Referees','أرشيف القرارات':'Decisions archive'});
+Object.assign(EN,{'اكتب الاسم الأول واسم العائلة للمتقدم.':'Enter the applicant\'s first and family name.','ترشيح المحكّمين':'Referee nomination','المحكّمون':'Referees','أرشيف القرارات':'Decisions archive'});
 let RVW=Object.assign({who:'',phd:'',ready:[],decl:{},topics:'',rank:'assoc',from:new Date().getFullYear()-8,n:8,res:null,err:'',busy:false,pick:[],demo:false},store.get('rvw',{}),{busy:false});
 const rvwSave=()=>{ const {busy,...k}=RVW; store.set('rvw',k); };
 async function oaGet(path){ return oa(path); }
 const isIAU=s=>/imam abdulrahman|dammam/i.test(s||'');
+/* مطابقة اسم المتقدم محليًا: 2 مطابق (الاسم الأول واسم العائلة)، 1 يشبهه (العائلة والحرف الأول)، 0 لا */
+const rvwNorm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f]/g,'').toLowerCase().replace(/\babd(?:ul|el|al|u)?[\s\-]+(?:al[\s\-]+)?/g,'abdul').replace(/[^a-z\u0621-\u064a]+/g,' ').split(' ')
+ .filter(w=>w&&!['al','el','bin','ibn','bint','ال','بن','بنت'].includes(w)).map(w=>w.length>4?w.replace(/^(al|el|ال)/,''):w);
+function rvwLevel(names,other){ const b=rvwNorm(other); let best=0;
+ for(const n of names){ const a=rvwNorm(n); if(a.length<2||b.length<2) continue; const last=a[a.length-1], at=b.lastIndexOf(last); if(at<0) continue;
+  const rest=b.filter((w,i)=>i!==at); if(rest.includes(a[0])) return 2; if(rest.some(w=>w===a[0][0])) best=1; }
+ return best; }
+const rvwNames=()=>RVW.who.split(/[,،;|\/]/).map(x=>x.trim()).filter(x=>rvwNorm(x).length>1);
 async function rvwRun(){ const topics=RVW.topics.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,8); if(!topics.length){ toast(T('اكتب عنوانًا أو موضوعًا واحدًا على الأقل.')); return; }
+ const who=rvwNames(); if(RVW.who.trim()&&!who.length){ toast(T('اكتب الاسم الأول واسم العائلة للمتقدم.')); return; }
  RVW.busy=true; RVW.err=''; RVW.res=null; RVW.demo=false; renderAdmin();
- try{ const co=new Set(); let me=null;
-  if(RVW.who.trim()){ const a=await oaGet(`/authors?search=${encodeURIComponent(RVW.who.trim())}&per_page=1&select=id,display_name`); me=a.results[0]?.id||null;
-   if(me){ const w=await oaGet(`/works?filter=author.id:${me.split('/').pop()}&per_page=100&select=authorships`); w.results.forEach(x=>x.authorships.forEach(au=>co.add(au.author.id))); } }
-  const M=new Map(); let excluded=0;
+ try{ const works=[];
   for(const t of topics){ const w=await oaGet(`/works?search=${encodeURIComponent(t)}&filter=from_publication_date:${RVW.from}-01-01&per_page=40&select=id,title,publication_year,authorships`);
-   w.results.forEach((x,ri)=>x.authorships.forEach(au=>{ const id=au.author.id; if(!id) return; if(id===me||co.has(id)){ excluded++; return; }
-    const inst=(au.institutions||[])[0]; const o=M.get(id)||{id,name:au.author.display_name,inst:inst?inst.display_name:'',cc:inst?inst.country_code:'',score:0,works:[]};
-    o.score+=1/(1+ri/10); if(o.works.length<3&&!o.works.includes(x.title)) o.works.push(x.title); M.set(id,o); })); }
-  const top=[...M.values()].sort((a,b)=>b.score-a.score).slice(0,30);
+   w.results.forEach((x,ri)=>works.push({x,ri})); }
+  /* من ظهر اسمه مطابقًا للمتقدم، ومن شاركه في هذه النتائج */
+  const out=new Set(), mine=new Set();
+  works.forEach(({x})=>{ const hit=x.authorships.filter(au=>rvwLevel(who,au.author.display_name)===2); if(!hit.length) return; hit.forEach(au=>mine.add(au.author.id)); x.authorships.forEach(au=>{ if(au.author.id) out.add(au.author.id); }); });
+  const M=new Map();
+  works.forEach(({x,ri})=>x.authorships.forEach(au=>{ const id=au.author.id; if(!id||mine.has(id)) return;
+   const inst=(au.institutions||[])[0]; const o=M.get(id)||{id,name:au.author.display_name,inst:inst?inst.display_name:'',cc:inst?inst.country_code:'',score:0,works:[]};
+   o.score+=1/(1+ri/10); if(o.works.length<3&&!o.works.includes(x.title)) o.works.push(x.title); M.set(id,o); }));
+  const ranked=[...M.values()].sort((a,b)=>b.score-a.score);
+  let excluded=ranked.filter(o=>out.has(o.id)).length, unchecked=0;
+  const pool=ranked.filter(o=>!out.has(o.id)).slice(0,who.length?40:30);
+  /* فحص أحدث مئة عمل لكل مرشح: هل ظهر فيها اسم المتقدم؟ */
+  if(who.length){ for(let i=0;i<pool.length;i+=3) await Promise.all(pool.slice(i,i+3).map(async o=>{
+     o.like=rvwLevel(who,o.name);
+     try{ const w=await oaGet(`/works?filter=author.id:${o.id.split('/').pop()}&per_page=100&sort=publication_date:desc&select=authorships`);
+      w.results.forEach(x=>x.authorships.forEach(au=>{ if(au.author.id===o.id) return; const l=rvwLevel(who,au.author.display_name); if(l===2) o.drop=true; else if(l===1) o.like=1; }));
+     }catch(e){ o.unchecked=true; } })); }
+  excluded+=pool.filter(o=>o.drop).length;
+  const top=pool.filter(o=>!o.drop).slice(0,30); unchecked=top.filter(o=>o.unchecked).length;
   if(top.length){ const ids=top.map(o=>o.id.split('/').pop()).join('|'); const d=await oaGet(`/authors?filter=ids.openalex:${ids}&per_page=50&select=id,display_name,works_count,cited_by_count,summary_stats,last_known_institutions,orcid`);
    d.results.forEach(a=>{ const o=top.find(x=>x.id===a.id); if(!o) return; o.h=a.summary_stats?.h_index||0; o.wc=a.works_count; o.cit=a.cited_by_count; o.orcid=a.orcid||''; const li=(a.last_known_institutions||[])[0]; if(li){ o.inst=li.display_name; o.cc=li.country_code||o.cc; } }); }
-  top.forEach(o=>o.iau=isIAU(o.inst)); RVW.res={list:top,excluded,me:!!me,coN:co.size}; RVW.pick=top.filter(o=>!o.iau).slice(0,RVW.n).map(o=>o.id);
- }catch(e){ RVW.err=IN_HOST()?L('معاينة claude.ai تمنع الاتصال بقواعد النشر العالمية؛ تعمل الأداة بعد استضافة المنصة. جرّب «عرض مثال» لترى النتيجة.','This preview blocks external connections; the tool works once the platform is hosted. Try the example.'):L('تعذر الاتصال بـ OpenAlex الآن. تحقق من الإنترنت وحاول مرة أخرى، أو اعرض المثال.','Could not reach OpenAlex. Check your connection or view the example.'); }
+  top.forEach(o=>o.iau=isIAU(o.inst)); RVW.res={list:top,excluded,local:!!who.length,unchecked,similar:top.filter(o=>o.like).length}; RVW.pick=top.filter(o=>!o.iau&&!o.like&&!o.unchecked).slice(0,RVW.n).map(o=>o.id);
+ }catch(e){ RVW.err=IN_HOST()?L('معاينة claude.ai تمنع الاتصال بقواعد النشر العالمية؛ تعمل الأداة بعد استضافة المنصة. جرّب «عرض مثال» لترى النتيجة.','This preview blocks external connections; the tool works once the platform is hosted. Try the example.'):e&&e.kind==='budget'?L('اكتمل رصيد اليوم من مصدر البيانات؛ يتجدد الساعة 3 فجرًا بتوقيت المملكة.','Today\'s data allowance is used up; it renews at 00:00 UTC.'):e&&e.kind==='user_limit'?L('بلغت حدك اليومي من البحث؛ يتجدد الساعة 3 فجرًا بتوقيت المملكة.','You reached your daily limit; it renews at 00:00 UTC.'):L('تعذر الاتصال بـ OpenAlex الآن. تحقق من الاتصال ثم أعد المحاولة.','Could not reach OpenAlex. Try again.'); }
  RVW.busy=false; rvwSave(); renderAdmin(); }
+/* نتيجة فحص التعارض كما جرت فعلًا */
+function rvwWhoRows(R){ if(R.demo||RVW.demo) return ''; if(!R.local) return rwRow('wr',L('لم يُكتب اسم المتقدم، فلم يُفحص تعارض المشاركة في البحوث.','No applicant name entered; co-authorship was not checked.'));
+ return rwRow('ok',L(`استُبعد ${arN(R.excluded,['مرشح واحد','مرشحان','مرشحين','مرشحًا'])} ظهر مع المتقدم في عمل منشور. فُحص أحدث مئة عمل لكل مرشح بمطابقة الاسم؛ ولا يغني ذلك عن إقرار المحكّم.`,`${R.excluded} candidate(s) who co-authored with the applicant were removed. The latest 100 works of each candidate were checked by name; referee declaration is still required.`))
+  +(R.similar?rwRow('wr',L(`عدد من يحمل اسمًا يشبه المتقدم أو شارك من يشبهه: ${R.similar}. موسومون في الجدول ولم يُختاروا تلقائيًا.`,`${R.similar} flagged for a similar name; not preselected.`)):'')
+  +(R.unchecked?rwRow('wr',L(`تعذر فحص أعمال ${R.unchecked} من المرشحين؛ لم يُختاروا تلقائيًا. أعد البحث لاحقًا.`,`${R.unchecked} candidate(s) could not be checked; not preselected.`)):''); }
 function rvwDemo(){ const mk=(n,inst,cc,score,h,wc,cit)=>({id:'demo-'+n,name:n,inst,cc,score,h,wc,cit,works:[],orcid:''});
  RVW.res={list:[mk('Dr. A. Rahman (مثال)','University of Malaya','MY',3.1,18,64,1120),mk('Prof. H. Yusuf (مثال)','International Islamic University Malaysia','MY',2.8,22,90,1830),mk('د. سالم المطيري (مثال)','جامعة الملك سعود','SA',2.5,9,31,240),mk('Dr. K. Haddad (مثال)','Qatar University','QA',2.4,14,48,610),mk('د. نورة السبيعي (مثال)','جامعة الإمام عبدالرحمن بن فيصل','SA',2.2,7,22,150),mk('Prof. M. Kamali (مثال)','University of Edinburgh','GB',2.0,25,110,2400),mk('د. علي القرني (مثال)','جامعة أم القرى','SA',1.9,8,27,190),mk('Dr. S. Ahmed (مثال)','Hamad Bin Khalifa University','QA',1.7,12,40,520),mk('د. هدى الشمري (مثال)','جامعة القصيم','SA',1.6,6,19,98),mk('Dr. F. Osman (مثال)','University of Jordan','JO',1.5,10,35,330)],excluded:6,me:true,coN:9};
  RVW.res.list.forEach(o=>o.iau=isIAU(o.inst)||/الإمام عبدالرحمن/.test(o.inst)); RVW.pick=RVW.res.list.filter(o=>!o.iau).slice(0,RVW.n).map(o=>o.id); RVW.demo=true; RVW.err=''; rvwSave(); renderAdmin(); }
@@ -3858,23 +3886,24 @@ function rvwExport(){ const P=(RVW.res?.list||[]).filter(o=>RVW.pick.includes(o.
  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>المحكّمون المقترحون</title><style>body{font-family:Arial;direction:rtl}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:5px;font-size:10.5pt;vertical-align:top}th{background:#F3ECF0}</style></head><body dir="rtl">
  <h2>قائمة المحكّمين المقترحين</h2><p>الرتبة المطلوبة: ${RVW.rank==='prof'?'أستاذ':'أستاذ مشارك'}${RVW.who?` · المتقدم: ${esc(RVW.who)}`:''}</p>
  <table><tr><th>م</th><th>الاسم</th><th>الجهة والدولة</th><th>الرتبة العلمية</th><th>البريد</th><th>مؤشر h</th><th>الأعمال المطابقة</th><th>ORCID</th><th>أكّد استعداده</th></tr>${P.map((o,i)=>`<tr><td>${i+1}</td><td>${esc(o.name)}</td><td>${esc(o.inst)} ${o.cc?`(${o.cc})`:''}</td><td></td><td></td><td>${o.h??''}</td><td>${(o.works||[]).map(esc).join('<br>')}</td><td>${esc(o.orcid||'')}</td><td>${RVW.ready.includes(o.id)?'نعم':'لم يُؤكد'}</td></tr>`).join('')}</table>
- <p style="font-size:9pt;color:#666">اقتُرحت الأسماء آليًّا من OpenAlex بحسب موضوع الإنتاج، مع استبعاد من شارك المتقدم في بحوثه. تُستكمل الرتبة والبريد، ويتحقق القسم من رتبة كل محكّم (لا تقل عن الرتبة المطلوبة) وعدم تعارض المصالح.</p></body></html>`;
+ <p style="font-size:9pt;color:#666">اقتُرحت الأسماء آليًّا من OpenAlex بحسب موضوع الإنتاج، مع فحص أحدث أعمال كل مرشح لاستبعاد من ظهر مشاركًا للمتقدم باسمه، ولا يغني ذلك عن إقرار المحكّم. تُستكمل الرتبة والبريد، ويتحقق القسم من رتبة كل محكّم (لا تقل عن الرتبة المطلوبة) وعدم تعارض المصالح.</p></body></html>`;
  if(IN_HOST()) saveFile('referees.html','﻿'+html); else saveFile('referees.doc',new Blob(['﻿'+html],{type:'application/msword'})); }
 function renderRvw0(){ const R=RVW.res; const pickN=RVW.pick.length, outN=R?R.list.filter(o=>RVW.pick.includes(o.id)&&!o.iau).length:0;
  if(!RVW.topics&&typeof ITEMS!=='undefined'&&ITEMS.length) RVW.topics=ITEMS.slice(0,6).map(x=>x.title).join('\n');
  return `<div class="rlay"><div class="card"><h3 style="margin:0 0 4px">${L('بيانات الطلب','Request details')}</h3>
- <label class="f">${L('اسم المتقدم كما يظهر في منشوراته','Applicant name as in publications')}</label><input type="text" id="rvw-who" value="${esc(RVW.who)}" placeholder="Mansour Al-Otaibi"><span class="hint">${L('لاستبعاد من شاركه في بحوثه. اكتبه بالإنجليزية كما في منشوراته.','To exclude his co-authors.')}</span>
+ <label class="f">${L('اسم المتقدم كما يظهر في منشوراته','Applicant name as in publications')}</label><input type="text" id="rvw-who" value="${esc(RVW.who)}" placeholder="Mansour Al-Otaibi"><span class="hint">${L('لاستبعاد من شاركه في بحوثه. اكتبه بالإنجليزية كما في منشوراته، وافصل بين صور كتابته المختلفة بفاصلة.','To exclude co-authors. Separate spelling variants with commas.')}</span>
  <label class="f">${L('الجامعة التي منحت المتقدم الدكتوراه','University that awarded the applicant\'s PhD')}</label><input type="text" id="rvw-phd" value="${esc(RVW.phd)}" placeholder="University of Edinburgh"><span class="hint">${L('لتنبيهك إلى المرشحين منها.','To flag candidates from it.')}</span>
  <label class="f">${L('عناوين الإنتاج المقدم أو موضوعاته (سطر لكل عنوان)','Titles or topics of the submitted work (one per line)')}</label><textarea id="rvw-topics" rows="5" placeholder="Maqasid al-Shariah in Islamic finance">${esc(RVW.topics)}</textarea><span class="hint">${L('العناوين الإنجليزية أدق، لأن تغطية قواعد النشر العالمية للعربية محدودة.','English titles work best.')}</span>
  <div class="grid g3"><div><label class="f">${L('الرتبة المطلوبة','Target rank')}</label><select id="rvw-rank"><option value="assoc" ${RVW.rank==='assoc'?'selected':''}>${L('أستاذ مشارك','Associate')}</option><option value="prof" ${RVW.rank==='prof'?'selected':''}>${L('أستاذ','Professor')}</option></select></div>
  <div><label class="f">${L('من سنة','From year')}</label><input type="number" id="rvw-from" value="${RVW.from}"></div><div><label class="f">${L('العدد المطلوب','Number')}</label><input type="number" id="rvw-n" value="${RVW.n}" min="3" max="20"></div></div>
  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" id="rvw-go" ${RVW.busy?'disabled':''}>${RVW.busy?L('جارٍ البحث…','Searching…'):L('اقترح محكّمين','Suggest referees')}</button><button class="btn g sm" id="rvw-demo">${L('عرض مثال','Show example')}</button></div>
+ <div class="oa-note" style="margin-top:10px"><svg class="ico s"><use href="#i-info"/></svg><span>${L('<b>ما يُرسل إلى OpenAlex (خارج المملكة):</b> الموضوعات أو العناوين المكتوبة أعلاه، ومعرّفات المرشحين العامة؛ للبحث عن المتخصصين وفحص أعمالهم.<br><b>ما لا يُرسل:</b> اسم المتقدم وجامعة الدكتوراه؛ تجري مقارنتهما داخل متصفحك، ويُحفظان مع مسودة الطلب في حسابك على المنصة.<br>إن كانت العناوين غير منشورة فاكتب موضوعاتها العامة بدلها.','<b>Sent to OpenAlex (outside Saudi Arabia):</b> the topics or titles above and public candidate IDs, to find specialists and check their works.<br><b>Not sent:</b> the applicant name and PhD university; they are compared in your browser and saved with this draft in your account.<br>For unpublished titles, type general topics instead.')}</span></div>
  ${RVW.err?`<div style="margin-top:8px">${rwRow('wr',RVW.err)}</div>`:''}</div>
  <div class="card"><h3 style="margin:0 0 6px">${L('ما تشترطه القواعد','What the rules require')}</h3>${[L('يقترح مجلس القسم ثمانية محكّمين على الأقل ببيانات محدّثة، وكذلك مجلس الكلية (م26).','Department and college each propose at least eight referees (Art. 26).'),L('يختار المجلس العلمي ثلاثة أساسيين، اثنان منهم على الأقل من خارج الجامعة، واثنين احتياطيين.','The Council picks three, at least two external, plus two reserves.'),L('لا تقل رتبة المحكّم عن الرتبة المطلوبة، ولا يكون بينه وبين المتقدم تعارض مصالح.','Referees hold at least the target rank, with no conflict of interest.')].map(x=>rwRow('ok',x)).join('')}<span class="hint">${L('الأداة تقترح ولا تختار؛ القرار للمجالس.','The tool suggests; councils decide.')}</span></div></div>
  ${R?`<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">${L('المرشحون','Candidates')}${RVW.demo?` <span class="tag wr">${L('مثال توضيحي','Example')}</span>`:''}</h3><button class="btn sm" id="rvw-exp">${L('تنزيل القائمة المختارة (Word)','Download selection (Word)')}</button></div>
-  <div style="margin:8px 0">${rvwChecks()}${rwRow(pickN>=RVW.n?'ok':'wr',L(`اخترت ${pickN} من ${RVW.n} مطلوبين، منهم ${outN} من خارج الجامعة.`,`${pickN} of ${RVW.n} selected, ${outN} external.`))}${R.me?rwRow('ok',L(`استُبعد ${arN(R.excluded,['ظهور واحد','ظهوران','ظهورات','ظهورًا'])} لشركاء المتقدم في البحث (${arN(R.coN,['باحث واحد','باحثان','باحثين','باحثًا'])}).`,`${R.excluded} co-author appearances excluded.`)):rwRow('wr',L('لم يُعثر على المتقدم في OpenAlex، فلم يُستبعد شركاؤه؛ تحقق يدويًّا.','Applicant not found; check co-authors manually.'))}</div>
+  <div style="margin:8px 0">${rvwChecks()}${rwRow(pickN>=RVW.n?'ok':'wr',L(`اخترت ${pickN} من ${RVW.n} مطلوبين، منهم ${outN} من خارج الجامعة.`,`${pickN} of ${RVW.n} selected, ${outN} external.`))}${rvwWhoRows(R)}</div>
   <div style="overflow-x:auto"><table class="t"><tr><th></th><th>${L('الاسم','Name')}</th><th>${L('الجهة','Institution')}</th><th>${L('مؤشر h','h-index')}</th><th>${L('الأعمال','Works')}</th><th>${L('الصلة','Match')}</th><th>${L('أكّد استعداده','Confirmed')}</th></tr>
-  ${R.list.map(o=>`<tr><td><input type="checkbox" class="rvw-pick" data-id="${esc(o.id)}" ${RVW.pick.includes(o.id)?'checked':''}></td><td><b>${esc(o.name)}</b>${o.iau?` <span class="tag wr">${L('من داخل الجامعة','IAU')}</span>`:''}${rvwPhd(o)?` <span class="tag na">${L('جامعة دكتوراه المتقدم','Applicant PhD university')}</span>`:''}${o.works&&o.works.length?`<span class="hint">${o.works.map(esc).join(' · ')}</span>`:''}</td><td>${esc(o.inst||'—')}${o.cc?` <span class="muted small">${o.cc}</span>`:''}</td><td>${o.h??'—'}</td><td>${o.wc??'—'}</td><td><div class="bar" style="width:70px"><i style="width:${Math.min(100,o.score/R.list[0].score*100)}%"></i></div></td><td><input type="checkbox" class="rvw-ready" data-id="${esc(o.id)}" ${RVW.ready.includes(o.id)?'checked':''} ${RVW.pick.includes(o.id)?'':'disabled'}></td></tr>`).join('')}</table></div>
+  ${R.list.map(o=>`<tr><td><input type="checkbox" class="rvw-pick" data-id="${esc(o.id)}" ${RVW.pick.includes(o.id)?'checked':''}></td><td><b>${esc(o.name)}</b>${o.iau?` <span class="tag wr">${L('من داخل الجامعة','IAU')}</span>`:''}${rvwPhd(o)?` <span class="tag na">${L('جامعة دكتوراه المتقدم','Applicant PhD university')}</span>`:''}${o.like?` <span class="tag wr">${L('اسم يشبه المتقدم، تحقق','Similar name, check')}</span>`:''}${o.unchecked?` <span class="tag wr">${L('لم تُفحص أعماله','Not checked')}</span>`:''}${o.works&&o.works.length?`<span class="hint">${o.works.map(esc).join(' · ')}</span>`:''}</td><td>${esc(o.inst||'—')}${o.cc?` <span class="muted small">${o.cc}</span>`:''}</td><td>${o.h??'—'}</td><td>${o.wc??'—'}</td><td><div class="bar" style="width:70px"><i style="width:${Math.min(100,o.score/R.list[0].score*100)}%"></i></div></td><td><input type="checkbox" class="rvw-ready" data-id="${esc(o.id)}" ${RVW.ready.includes(o.id)?'checked':''} ${RVW.pick.includes(o.id)?'':'disabled'}></td></tr>`).join('')}</table></div>
   <span class="hint">${L('المصدر: OpenAlex. تُستكمل الرتبة العلمية والبريد يدويًّا قبل الرفع.','Source: OpenAlex. Complete rank and email manually.')}</span></div>`:''}`; }
 function bindRvw(){ const g=$('#rvw-go'); if(!g) return; const sync=()=>{ RVW.who=$('#rvw-who').value; RVW.phd=$('#rvw-phd').value; RVW.topics=$('#rvw-topics').value; RVW.rank=$('#rvw-rank').value; RVW.from=+$('#rvw-from').value||RVW.from; RVW.n=+$('#rvw-n').value||8; rvwSave(); };
  ['#rvw-who','#rvw-phd','#rvw-topics','#rvw-rank','#rvw-from','#rvw-n'].forEach(s=>$(s).addEventListener('change',sync));
