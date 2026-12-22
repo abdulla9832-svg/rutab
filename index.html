@@ -6583,6 +6583,56 @@ window.vCmtAgenda=function(){ let L=[];
   :'<p class="small muted" style="margin:0">لا توجد طلبات لدى اللجان الآن. ما يحيله عمداء الكليات يظهر هنا مصنفًا حسب اللجنة المختصة.</p>'}</div>`; };
 (function(){ if(typeof renderSec!=='function') return; const o=renderSec; renderSec=function(){ let h=''; try{ h=vCmtAgenda(); }catch(e){} return h+o.apply(this,arguments); }; })();
 
+/* ================== اعتماد المحضر، وخطاب الإبلاغ، وأرشيف القرارات ================== */
+(function(){ if(typeof F_ST!=='undefined'){ F_ST.mins='بانتظار اعتماد المحضر'; F_ST.univ='رُفعت التوصية إلى مجلس الجامعة'; } })();
+const V_UNIV=new Set(['appoint','contract','ret','sab','ct']);
+const V_ARCHK={promo:'pa',appoint:'ap',sab:'sb',ct:'ct',rpub:'ex',pub:'pb',award:'ts'};
+window.sessApply=function(){ const L=SESS_ITEMS.filter(i=>i.live&&['ok','no'].includes(sDec(i))); if(!L.length){ alert('اختر قرار كل طلب في «نص المحضر» أولًا.'); return; }
+ if(!confirm(`سيُثبت قرار المجلس في ${L.length} طلبًا في المحضر، ويبقى إبلاغها حتى يُعتمد المحضر. متابعة؟`)) return;
+ const d=new Date().toISOString().slice(0,10); let n=0;
+ L.forEach((i,ix)=>{ const res=sDec(i)==='ok'?'موافقة':'عدم الموافقة', no=`${SESS.no}/${ix+1}/1448`;
+  if(window.RT_BOOT&&RT_BOOT.act){ if(RT_BOOT.act(i.rid,{to:'done',res:res,no:no})) n++; return; }
+  const A=fAll(), S=A[i.form]; if(!S) return; S.dec=Object.assign(S.dec||{},{res:res,no:no,date:d,sess:SESS.no}); S.status='mins'; (S.log=S.log||[]).push([d,`أصدر المجلس العلمي قراره في الجلسة (${sNo()}) برقم ${no}، بانتظار اعتماد المحضر`]); A[i.form]=S; fSaveAll(A); n++; });
+ alert(window.RT_BOOT?`صدر القرار في ${n} طلبًا.`:`ثُبّت القرار في ${n} طلبًا. اعتمد المحضر بعد توقيعه، فتُبلَّغ القرارات.`); if(window.RT_BOOT) location.reload(); else renderAdmin(); };
+window.sessApprove=function(){ const A=fAll(), ks=Object.keys(A).filter(k=>FORMS[k]&&A[k].status==='mins'); if(!ks.length) return;
+ if(!confirm(`اعتماد المحضر وإبلاغ ${ks.length} ${ks.length===1?'قرار':'قرارات'} إلى أصحابها ورؤساء أقسامهم وإدارة الكلية؟`)) return;
+ const d=new Date().toISOString().slice(0,10), arch=store.get('arch_added',[])||[];
+ ks.forEach(k=>{ const S=A[k], u=V_UNIV.has(k)&&S.dec.res==='موافقة'; S.status=u?'univ':'done'; S.dec.letter=d;
+  S.log.push([d,u?'اعتُمد المحضر، ورُفعت التوصية إلى مجلس الجامعة، وأُبلغ صاحب الطلب':'اعتُمد المحضر، وأُبلغ القرار إلى صاحب الطلب ورئيس القسم وإدارة الكلية']);
+  const ak=V_ARCHK[k]||('f_'+k); if(typeof ARCH_T!=='undefined'&&!ARCH_T[ak]) ARCH_T[ak]=FORMS[k].t;
+  arch.unshift({s:String(S.dec.sess||SESS.no),y:1448,k:ak,d:S.dec.res==='موافقة'?'ok':'no',live:true,subj:`${FORMS[k].t} المقدَّم من ${(S.v||{}).name||'عضو هيئة التدريس'}`,txt:`${S.dec.res}${S.dec.rec?'، بناءً على '+S.dec.rec:''}.`,ref:`القرار رقم ${S.dec.no}`}); });
+ fSaveAll(A); store.set('arch_added',arch.slice(0,200)); toast('اعتُمد المحضر، وأُبلغت القرارات، وحُفظت في أرشيف القرارات.'); renderAdmin(); };
+(function(){ if(typeof ARCH_T==='undefined') return; (store.get('arch_added',[])||[]).forEach(x=>{ if(x.k&&!ARCH_T[x.k]&&x.k.startsWith('f_')&&typeof FORMS!=='undefined'&&FORMS[x.k.slice(2)]) ARCH_T[x.k]=FORMS[x.k.slice(2)].t; }); })();
+(function(){ const o=renderSess; renderSess=function(){ let h=''; try{ const A=fAll(), ks=Object.keys(A).filter(k=>FORMS[k]&&A[k].status==='mins');
+  if(ks.length) h=`<div class="callout" style="margin-bottom:12px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:220px"><b>${ks.length} ${ks.length===1?'قرار':'قرارات'} بانتظار اعتماد المحضر.</b> بعد توقيع المحضر، اعتمده فتُبلَّغ القرارات إلى أصحابها ورؤساء أقسامهم وإدارة الكلية، وتُحفظ في أرشيف القرارات.</span><button class="btn sm" onclick="sessApprove()">اعتماد المحضر وإبلاغ القرارات</button></div>
+   <div class="small" style="margin-top:8px">${ks.map(k=>`${esc(FORMS[k].t)} · ${esc((A[k].v||{}).name||'')} · ${esc(A[k].dec.res)} (${esc(A[k].dec.no)})`).join('<br>')}</div></div>`; }catch(e){} return h+o.apply(this,arguments); }; })();
+window.vLetter=function(key){ const S=fAll()[key]; if(!S||!S.dec) return; const v=S.v||{}, d=S.dec, u=S.status==='univ';
+ const body=`<div class="lt"><p>سعادة/ ${esc(v.name||'عضو هيئة التدريس')} &nbsp;&nbsp;&nbsp; المحترم</p><p>${esc(v.dept?'قسم '+v.dept:'')}${v.college?' · كلية '+esc(v.college):''}</p><p>السلام عليكم ورحمة الله وبركاته، وبعد:</p>
+  <p>فإشارةً إلى طلبكم «${esc(FORMS[key].t)}» ذي الرقم (${esc(S.id||'')})، أفيدكم بأن المجلس العلمي نظر فيه في جلسته (${esc(String(d.sess||''))}) للعام الجامعي 1447–1448هـ، وقرر بقراره رقم (${esc(d.no||'')}): <b>${esc(d.res||'')}</b>${d.rec?'، بناءً على '+esc(d.rec):''}.</p>
+  ${u?'<p>وقد رُفعت توصية المجلس إلى مجلس الجامعة لاستكمال اعتمادها، ويُبلَّغ سعادتكم بما يصدر.</p>':''}
+  <p>شاكرين لكم حسن تعاونكم، ومتمنين لكم التوفيق.</p><p style="margin-top:28px;text-align:left">أمين المجلس العلمي</p>
+  <p class="cc">نسخة لـ: رئيس قسم ${esc(v.dept||'')} · إدارة كلية ${esc(v.college||'')} · ملف الطلب</p></div>`;
+ const w=window.open('','_blank'); if(!w){ alert('اسمح للمتصفح بفتح نافذة جديدة.'); return; }
+ w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>خطاب إبلاغ قرار المجلس العلمي</title><style>body{font-family:'Readex Pro',Tahoma,sans-serif;color:#24161F;max-width:720px;margin:40px auto;line-height:2;font-size:15px}h1{font-size:18px;color:#4A1F3D;border-bottom:2px solid #C69A45;padding-bottom:8px}.cc{font-size:12px;color:#6E5F68;border-top:1px solid #E8E0E4;padding-top:8px;margin-top:24px}@media print{button{display:none}}</style></head><body><h1>جامعة الإمام عبدالرحمن بن فيصل · المجلس العلمي</h1><p style="font-size:13px;color:#6E5F68">التاريخ: ${esc(d.letter||d.date||'')}</p>${body}<button onclick="print()" style="margin-top:20px">طباعة</button></body></html>`); w.document.close(); };
+(function(){ const o=vFormHead; vFormHead=function(key,S,pct){ return o(key,S,pct)+(['done','univ'].includes(S.status)&&S.dec&&S.dec.letter&&!window.RT_BOOT?`<div style="margin:-2px 0 10px"><button class="btn g sm" onclick="vLetter('${key}')">خطاب إبلاغ القرار</button></div>`:'')+(S.status==='mins'?`<div class="callout" style="margin-bottom:10px">نظر المجلس العلمي في طلبك، ويُبلَّغ قراره بعد اعتماد محضر الجلسة.</div>`:''); }; })();
+
+/* ================== التقرير الدوري للمجلس العلمي ================== */
+window.vReport=function(){ if(typeof NUM_BASE==='undefined') return; const Ys=Object.keys(NUM_BASE).map(Number), y=Ys[Ys.length-1], p=Ys[Ys.length-2], C=NUM_BASE[y], P=NUM_BASE[p];
+ const rows=Object.keys(C).map(k=>`<tr><td>${esc(ARCH_T[k]||k)}</td><td>${C[k]}</td><td>${P[k]}</td><td>${Math.round((NUM_DUR[k]||0)/30*10)/10}</td></tr>`).join('');
+ const tot=Object.values(C).reduce((a,b)=>a+b,0), ptot=Object.values(P).reduce((a,b)=>a+b,0);
+ const cols=Object.entries(NUM_COL||{}).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([c,n])=>`<tr><td>${esc(c)}</td><td>${n}</td></tr>`).join('');
+ const goals=(typeof CP_G!=='undefined'?CP_G:[]).slice(0,6).map(g=>`<li><b>${esc(g.t[0])}</b>: يخدم ${(g.vis||[]).map(v=>'«'+esc(v[0])+'»').join(' و')} من مستهدفات رؤية المملكة 2030.</li>`).join('');
+ const w=window.open('','_blank'); if(!w){ alert('اسمح للمتصفح بفتح نافذة جديدة.'); return; }
+ w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>التقرير الدوري للمجلس العلمي ${y}هـ</title><style>body{font-family:'Readex Pro',Tahoma,sans-serif;color:#24161F;max-width:820px;margin:32px auto;line-height:1.9;font-size:14px}h1{font-size:20px;color:#4A1F3D;border-bottom:2px solid #C69A45;padding-bottom:8px;margin-bottom:4px}h2{font-size:16px;color:#4A1F3D;margin:22px 0 6px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #E8E0E4;padding:6px 8px;text-align:start}th{background:#F6EEF3}.k{display:flex;gap:10px}.k div{flex:1;border:1px solid #E8E0E4;border-radius:10px;padding:10px;text-align:center}.k b{display:block;font-size:22px;color:#4A1F3D}.n{font-size:12px;color:#6E5F68}@media print{button{display:none}}</style></head><body>
+  <h1>التقرير الدوري للمجلس العلمي</h1><p class="n">العام الجامعي ${y}هـ، مقارنةً بالعام ${p}هـ · بيانات توضيحية لعرض الفكرة</p>
+  <div class="k"><div><b>${tot}</b>قرارًا في العام</div><div><b dir="ltr">${tot>=ptot?'+':''}${Math.round((tot-ptot)/ptot*100)}%</b>عن العام السابق</div><div><b>نحو ثلاثة أشهر</b>متوسط مدة البت</div></div>
+  <h2>أولًا: القرارات حسب نوع الطلب</h2><table><tr><th>نوع الطلب</th><th>${y}هـ</th><th>${p}هـ</th><th>متوسط المدة (بالأشهر)</th></tr>${rows}</table>
+  <h2>ثانيًا: أكثر الكليات طلبًا</h2><table><tr><th>الكلية</th><th>عدد الطلبات</th></tr>${cols}</table>
+  <h2>ثالثًا: صلة أعمال المجلس برؤية المملكة 2030</h2><ul>${goals}</ul>
+  <h2>رابعًا: مقترحات تُعرض على المجلس، والأمر عندكم</h2><ol><li>اعتماد التقديم الإلكتروني للطلبات الست عشرة من البداية إلى القرار، تيسيرًا على الأعضاء والكليات.</li><li>الاستفادة من الفحص الآلي لاكتمال المرفقات قبل وصول الطلب إلى المجلس، توفيرًا لوقت اللجان.</li><li>عرض مؤشرات هذا التقرير على المجلس كل فصل دراسي، دعمًا لاتخاذ القرار.</li></ol>
+  <p class="n" style="margin-top:22px">أُعدّ هذا التقرير آليًّا من منصة رُتَب.</p><button onclick="print()">طباعة</button></body></html>`); w.document.close(); };
+(function(){ const _rm=roleMark; roleMark=function(){ _rm(); if((location.hash||'').slice(1)==='numbers') setTimeout(()=>{ const o=$('#num-out'); if(o&&!$('#vrep-b')){ const b=document.createElement('div'); b.id='vrep-b'; b.style.cssText='display:flex;justify-content:flex-end;margin-bottom:10px'; b.innerHTML='<button class="btn sm" onclick="vReport()">التقرير الدوري للمجلس (للطباعة)</button>'; o.before(b); } },80); }; })();
+
 /* ===================== ملف الترقية الجاهز، والاستيراد من ORCID ===================== */
 Object.assign(EN,{'استيراد من ORCID':'Import from ORCID','رقم ORCID':'ORCID iD','جلب البحوث':'Fetch works','جهّز ملف الترقية':'Prepare promotion file',
  'تُجلب بحوثك المنشورة من سجلك العام في ORCID، ثم تراجع نوع كل عمل وتأليفه قبل الاعتماد عليه.':'Your published works are fetched from your public ORCID record; then review each work\'s type and authorship before relying on it.',
