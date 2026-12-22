@@ -174,6 +174,36 @@ textarea:focus,input:focus,select:focus{outline:2px solid #CFC6DD;border-color:v
 .chip.on{background:var(--plum);color:#fff;border-color:var(--plum)}
 .chip.ex{background:var(--gold-soft);border-color:#E9DFC2;color:#8C6420}
 /* manafidh */
+/* ---- اختر مجلة لبحثك ---- */
+.jf{display:flex;flex-direction:column;gap:14px;max-width:980px}
+.jf-form .f{margin-top:12px}.jf-form textarea,.jf-form input[type=text],.jf-form input[type=number],.jf-form select{width:100%}
+.jf-req{font-size:.72rem;font-weight:600;color:var(--plum);background:var(--plum-soft);border-radius:var(--r-sm);padding:0 7px;margin-inline-start:4px}
+.jf-2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.jf-4{display:grid;grid-template-columns:repeat(4,1fr);gap:0 14px;align-items:start}
+@media(max-width:820px){.jf-2{grid-template-columns:1fr}.jf-4{grid-template-columns:1fr 1fr}.jf-4>[style*="span"]{grid-column:1/-1!important}}
+@media(max-width:460px){.jf-4{grid-template-columns:1fr}}
+.jf-mini{margin-top:6px;font-size:.84rem}
+.jf-go{width:100%;justify-content:center;margin-top:14px}
+.jf-sum b{color:var(--plum)}.jf-sum textarea,.jf-sum input{width:100%}.jf-sum details{margin:8px 0}.jf-sum summary{cursor:pointer}
+.jf-idle{text-align:center;padding:28px 16px}.jf-idle h3{margin:0 0 6px}
+.jf-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.jf-head .chip,.jf-how summary{cursor:pointer}.jf-head button.chip{font:inherit;font-size:.82rem}
+.jf-how{margin-bottom:10px}
+.jfc{margin-bottom:12px}.jfc h3{margin:0;font-size:1.05rem}
+.jfc-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.jfc .why{font-size:.9rem;color:var(--ink);margin:8px 0}
+.jfc-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden;margin:0 0 8px}
+.jfc-facts>div{background:#fff;padding:6px 10px}.jfc-facts dt{font-size:.74rem;color:var(--muted)}.jfc-facts dd{margin:0;font-size:.86rem}
+@media(max-width:640px){.jfc-facts{grid-template-columns:1fr 1fr}}
+.jf-works ul{margin:6px 0;padding-inline-start:18px;font-size:.86rem}.jf-works li{margin:2px 0;text-align:start}
+.jf-need{color:var(--warn)}
+.jf-miss{display:flex;gap:6px;align-items:flex-start;font-size:.83rem;color:var(--warn);margin:6px 0}
+.tag.jf-t3{background:var(--ok);color:#fff;border-color:var(--ok)}.tag.jf-t2{background:var(--plum-soft);color:var(--plum);border-color:#DDD6E8}
+.tag.jf-t1{color:var(--plum)}.tag.jf-t0{border-style:dashed}
+.jf-other{margin-bottom:10px}.jf-other summary{cursor:pointer;font-weight:600}
+.jf-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.jf-rowacts{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.jf-sv textarea,.jf-sv input{width:100%;margin:6px 0}
+.jf-doc th{white-space:nowrap}.jf-doc td{vertical-align:top}
 .mlay{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start}
 @media(max-width:900px){.mlay{grid-template-columns:1fr}}
 .panel{position:sticky;top:122px;max-height:calc(100vh - 140px);overflow:auto}
@@ -573,7 +603,6 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
 .ach-ab{margin:4px 0}.ach-ab summary{cursor:pointer;font-size:.85rem;color:var(--plum)}.ach-ab p{margin:4px 0 0;line-height:1.8;color:var(--muted)}
 .more-f{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}.more-f>summary{cursor:pointer;font-size:.88rem;color:var(--plum);font-weight:600;padding:4px 0}
 .tag.col{background:var(--gold-soft);color:var(--gold-ink);border-color:transparent}
-.jf-steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.jf-steps span{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px}.jf-steps b{width:20px;height:20px;border-radius:50%;background:var(--plum);color:#fff;display:grid;place-items:center;font-size:.72rem}
 .jp-bars{display:flex;align-items:flex-end;gap:8px;height:92px;margin:6px 0}.jp-bars>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-width:0}.jp-bars i{display:block;width:100%;max-width:34px;background:var(--plum);border-radius:4px 4px 0 0}.jp-bars span{font-size:.72rem;color:var(--ink)}.jp-bars small{font-size:.68rem;color:var(--muted)}
 .jp-row{display:grid;grid-template-columns:110px 1fr 40px;gap:8px;align-items:center;font-size:.85rem;padding:3px 0}.jp-bar{display:block;height:8px;background:var(--plum-soft);border-radius:4px;overflow:hidden}.jp-bar i{display:block;height:100%;background:var(--gold)}
 .jp-x{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.jp-x>div{display:flex;flex-direction:column;gap:2px}.jp-x b{font-size:1.05rem;color:var(--plum)}.jp-warn{color:var(--fail)!important}@media(max-width:640px){.jp-x{grid-template-columns:1fr}}
@@ -680,7 +709,7 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
   </div>
   <div class="facts">
    <div class="fact"><b>16</b><span>طلبًا رسميًا للمجلس العلمي</span><span class="hint">إلكترونيًا من التقديم إلى القرار</span></div>
-   <div class="fact"><b id="jcount">—</b><span>مجلة في «المجلات المعتمدة»</span><span class="hint" id="jhint">بيانات توضيحية</span></div>
+   <div class="fact"><b id="jcount">—</b><span>مجلة في قوائم الجامعة</span><span class="hint" id="jhint">بيانات توضيحية</span></div>
    <div class="fact"><b>15</b><span>شرطًا يُفحص آليًّا للترقية</span></div>
    <div class="fact"><b>6</b><span>مراحل اعتماد واضحة</span></div>
   </div>
@@ -864,50 +893,12 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
  </div>
 </section>
 
-<!-- ============ المجلات المعتمدة ============ -->
+<!-- ============ اختر مجلة لبحثك ============ -->
 <section class="page" id="p-manafidh">
- <div class="ph"><h2>المجلات المعتمدة</h2><p>اكتب اهتمامك البحثي بلغتك، فتفهم المنصة المعنى، وتربطه بالتخصصات القريبة، وتقترح المجلات المعتمدة التي تُحتسب في ترقيتك والبحوث التي يمكنك الاستشهاد بها منها.</p>
-  <span class="hint">كانت الخدمة تُسمّى «مسبار» ثم «منافذ النشر»، واعتُمد لها اسم «المجلات المعتمدة».</span></div>
+ <div class="ph"><h2>اختر مجلة لبحثك</h2><p>أدخل عنوان بحثك وملخصه، وحدّد لغة النشر وهدفك؛ لنقترح مجلات مناسبة، مع توضيح اعتمادها وسبب ترشيحها وما تحتاج إلى التحقق منه قبل الإرسال.</p></div>
  <div class="tabs"><button class="tab on" data-t="search">البحث</button><button class="tab" data-t="data">بيانات المجلات</button><button class="tab" data-t="plan">خطة نشري</button><button class="tab" data-t="saved">قائمتي <span id="savedN"></span></button><button class="tab" data-t="review">أبحاثي تحت التحكيم <span id="rvN"></span></button><button class="tab" data-t="check">افحص مجلة</button><button class="tab" data-t="prop">اقترح مجلة</button></div>
 
- <div id="t-search">
- <div class="mlay">
-  <div class="card panel">
-   <div class="jf-steps"><span><b>1</b>اكتب فكرتك أو ارفع مسودتك</span><span><b>2</b>ابحث</span><span><b>3</b>انظر أين نشر زملاؤك</span></div>
-   <label class="f" style="margin-top:0">اهتمامك البحثي أو فكرة بحثك</label>
-   <textarea id="qi" rows="3" placeholder="مثال: الفقه في المصرفية الإسلامية، الصكوك، الرقابة الشرعية"></textarea>
-
-   <span class="hint">اكتب بالعربية أو الإنجليزية؛ تُفهم المرادفات (صيرفة، مصارف إسلامية، Islamic banking).</span>
-   <div class="chips" style="margin-top:8px" id="exq"></div>
-   <label class="f">ملخص البحث أو مسودته <span class="muted small">(اختياري، يرفع الدقة كثيرًا)</span></label>
-   <textarea id="qa" rows="4" placeholder="الصق العنوان والملخص والكلمات المفتاحية"></textarea>
-   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><button class="btn g sm" id="upbtn" type="button">ارفع ملف Word أو PDF</button><input type="file" id="upf" accept=".docx,.pdf,.txt" hidden><span class="small" id="upmsg"></span></div>
-   <span class="hint">يُقرأ الملف داخل متصفحك ولا يُرفع إلى أي جهة. تُستخرج منه المفاهيم فقط لترشيح المجلات؛ الأداة لا تكتب في بحثك ولا تعدّله.</span>
-   <div class="chips" id="docchips" style="margin-top:6px"></div>
-   <label class="f">عناوين بحوثك السابقة <span class="muted small">(اختياري)</span></label>
-   <textarea id="qp" rows="3" placeholder="عنوان في كل سطر"></textarea>
-   <span class="hint">تستنتج منها المنصة اهتماماتك فتزيد دقة الترشيح.</span>
-   <label class="f">عوامل الفرز</label>
-   <label class="chk" style="margin-top:0"><input type="checkbox" id="fap" checked><span>المعتمدة للترقية فقط<span class="hint">المجلات الواردة في قائمة المجلس العلمي الخاصة بالترقيات.</span></span></label>
-   <label class="chk"><input type="checkbox" id="faw"><span>في قائمة مكافأة التميز البحثي</span></label>
-   <div id="frc-wrap"><div class="small muted" style="margin-top:6px">فئة المكافأة</div><div class="chips" id="frc"></div><span class="hint">الفئة (أ) أعلاها، وتقابلها A في ملف قائمة المكافأة؛ وتحدد لائحة المكافآت قيمة كل فئة.</span></div>
-   <details class="more-f"><summary>خيارات فرز أكثر</summary>
-   <label class="chk"><input type="checkbox" id="ffee"><span>بلا رسوم نشر<span class="hint">حين تُعرف رسوم المجلة من OpenAlex أو من ملف القائمة.</span></span></label>
-   <label class="chk"><input type="checkbox" id="ffree"><span>وصول مفتوح<span class="hint">بحسب Scopus. بعض المجلات المفتوحة تفرض رسوم نشر؛ تحقق من موقع المجلة.</span></span></label>
-   <label class="chk" id="falt-wrap"><input type="checkbox" id="falt"><span>تصلح للمسار البديل<span class="hint">مجلة جامعية صادرة عن الجامعة من مقرها الرئيس، ولها موقع مفهرس.</span></span></label>
-   <div class="small muted" style="margin-top:10px">التصنيف</div><div class="chips" id="fq"></div>
-   <span class="hint">أفضل ربع للمجلة في Scopus أو Web of Science. قائمة Scopus للترقية تقتصر على Q1 وQ2. البحث البيني لا يُحتسب إلا في Q1.</span>
-   <div id="fl-wrap"><div class="small muted" style="margin-top:8px">اللغة</div><div class="chips" id="fl"></div></div>
-   <div class="small muted" style="margin-top:8px">الفهرسة</div><div class="chips" id="fi"></div>
-   <label class="f">الكلية</label><select id="fc"><option value="">كل الكليات</option></select>
-   </details>
-   <label class="f">الترتيب</label><select id="fs"><option value="m">الأقرب لبحثي</option><option value="q">الأعلى تصنيفًا</option><option value="c">الأعلى أثرًا (CiteScore)</option></select>
-   <button class="btn p" style="width:100%;justify-content:center;margin-top:14px" id="go"><svg class="ico"><use href="#i-search"/></svg>ابحث بالمعنى</button>
-   <button class="btn lnk sm" type="button" style="margin-top:8px" onclick="jpGo()">لم تجد مجلة تراها مناسبة في القوائم؟ اقترحها على المجلس</button>
-  </div>
-  <div><div id="und"></div><div id="res"></div></div>
- </div>
- </div>
+ <div id="t-search"></div>
 
  <div id="t-data" style="display:none">
   <div class="grid g2">
@@ -1287,7 +1278,7 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
    <tr><td>المواعيد واللوائح</td><td>موزعة على صفحات متعددة</td><td>مواعيد استقبال الطلبات واللوائح في صفحة المجلس (الجامعة السعودية الإلكترونية)</td><td>صفحة لوائح ومواعيد موحدة</td></tr>
    <tr><td>البيانات</td><td>إدخال يدوي في كل طلب</td><td>ربط ببوابة الخدمة الذاتية والموارد البشرية (جامعة الملك خالد)</td><td>ملف أكاديمي موحد مربوط بـ ORCID وScopus</td></tr>
    <tr><td>فحص الشروط</td><td>يدوي لدى القسم والكلية والمجلس</td><td>أدلة لفاحص الطلب</td><td>«جاهزية الترقية»: فحص آلي قبل الرفع</td></tr>
-   <tr><td>اختيار المجلة</td><td>قائمة كبيرة بلا أداة بحث</td><td>—</td><td>«المجلات المعتمدة»: بحث بالمعنى وفرز واقتراح للاستشهاد</td></tr>
+   <tr><td>اختيار المجلة</td><td>قائمة كبيرة بلا أداة بحث</td><td>—</td><td>«اختر مجلة لبحثك»: ترشيح بسببه وما يحتاج إلى تحقق</td></tr>
   </table>
   <span class="hint">مصادر المقارنة: الصفحات والأدلة المنشورة على مواقع تلك الجامعات.</span>
  </div>
@@ -1314,7 +1305,7 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
   <div class="card kpi"><span class="muted small">متوسط مدة البت في الترقية</span><b>نحو أربعة أشهر</b><span class="hint">من رفع الطلب لمجلس القسم إلى قرار المجلس العلمي.</span></div>
   <div class="card kpi"><span class="muted small">طلبات اكتملت من أول رفع</span><b>82%</b><span class="hint">يُتوقع انخفاضها مع الفحص الآلي قبل الرفع.</span></div>
   <div class="card kpi"><span class="muted small">متوسط مدة صرف المكافأة</span><b>نحو شهر</b><span class="hint">من تقديم الطلب إلى الاعتماد.</span></div>
-  <div class="card kpi"><span class="muted small">استخدام «المجلات المعتمدة»</span><b>—</b><span class="hint">يُقاس بعد الإطلاق.</span></div>
+  <div class="card kpi"><span class="muted small">استخدام «اختر مجلة لبحثك»</span><b>—</b><span class="hint">يُقاس بعد الإطلاق.</span></div>
  </div>
  <div class="grid g2" style="margin-top:14px">
   <div class="card"><h3>أين يقضي طلب الترقية وقته؟</h3>
@@ -1335,7 +1326,7 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
 
 <div class="mres" id="mres"><span id="mres-t"></span><button class="btn sm" onclick="document.getElementById('r-result').scrollIntoView({behavior:'smooth'})">عرض النتيجة</button></div>
 <div id="print-report"></div>
-<div class="cmpbar" id="cmpbar"><span id="cmpn"></span><button class="btn gold sm" onclick="openCmp()">قارن</button><button class="btn g sm" onclick="cmp.clear();renderCmp();render()">مسح</button></div>
+<div class="cmpbar" id="cmpbar"><span id="cmpn"></span><button class="btn gold sm" onclick="openCmp()">قارن</button><button class="btn g sm" onclick="cmp.clear();renderCmp();jfSyncCmp()">مسح</button></div>
 <div class="modal" id="modal" onclick="if(event.target===this)this.classList.remove('on')"><div class="card" id="mbody"></div></div>
 <footer>رُتَب · نموذج أولي مقترح للعرض على المجلس العلمي · ليس نظامًا رسميًّا · قوائم المجلات من ملفات المجلس العلمي 2027 لكل التخصصات · <a href="#regs" onclick="setRgTab('faq')">الأسئلة الشائعة</a> · <a href="#council" onclick="SC_TAB='contact';renderAbout()">تواصل مع الأمانة</a> · <a href="javascript:void 0" onclick="fbOpen()" id="fb-link">اقترح تحسينًا</a></footer>
 
@@ -2158,7 +2149,7 @@ addEventListener('hashchange',route);
 /* ---------- المقترحات ---------- */
 const IDEAS=[
  ['جاهزية الترقية','فحص آلي لشروط القواعد التنفيذية قبل رفع الطلب: الحد الأدنى، والمنفرد، وسقوف الأنواع، وتنوع المنافذ.',1],
- ['المجلات المعتمدة','بحث بالمعنى في المجلات المعتمدة، يربط البحث بالتخصصات القريبة، ويبيّن ما يُحتسب للترقية، ويقترح بحوثًا للاستشهاد.',1],
+ ['اختر مجلة لبحثك','ترشيح مجلات معتمدة بحسب موضوع البحث الدقيق، ويبيّن ما يُحتسب للترقية، ويقترح بحوثًا للاستشهاد.',1],
  ['الملف الأكاديمي الموحد','يُدخل العضو إنتاجه مرة واحدة فيُستعمل في الترقية والمكافأة والتفرغ، ويُحدَّث من ORCID وScopus.'],
  ['شفافية المسار','خط زمني لكل طلب يبين مكانه والمدة في كل مرحلة، مع إشعارات بالبريد والجوال.'],
  ['بوابة المحكّمين','إرسال البحوث واستلام التقارير إلكترونيًّا مع تذكير آلي، واستعمال قاعدة المحكّمين المعتمدة لدى المجلس.'],
@@ -2191,16 +2182,6 @@ $('#phases').innerHTML=PHASES.map(p=>`<div class="card phase"><div class="when">
 
 /* ================== المجلات المعتمدة ================== */
 let JOURNALS=[],IS_SAMPLE=true,shown=30,lastQ=null; const cmp=new Set(); let saved=new Set(store.get('mnf_saved',[]));
-const EXQ=['الفقه في المصرفية الإسلامية','أحكام زراعة الأعضاء','معالجة اللغة العربية بالذكاء الاصطناعي','الوقف والتنمية','التعليم الإلكتروني','الحوكمة الشرعية'];
-$('#exq').innerHTML=EXQ.map(q=>`<span class="chip ex">${q}</span>`).join('');
-$$('#exq .chip').forEach(c=>c.onclick=()=>{$('#qi').value=c.textContent;run();});
-const F={q:new Set(),l:new Set(),i:new Set(),rc:new Set()};
-function chipset(id,vals,set,lab){$(id).innerHTML=vals.map(v=>`<span class="chip" data-v="${esc(v)}">${esc(lab?lab(v):v)}</span>`).join('');
- $$(id+' .chip').forEach(c=>c.onclick=()=>{c.classList.toggle('on');const v=c.dataset.v;set.has(v)?set.delete(v):set.add(v);run(false);});}
-chipset('#fq',['Q1','Q2','Q3','Q4','غير مصنفة'],F.q); chipset('#fl',['عربية','إنجليزية','ثنائية'],F.l);
-['#fap','#faw','#ffree','#ffee','#falt','#fc','#fs'].forEach(s=>$(s).onchange=()=>run(false));
-$('#fc').innerHTML+=Object.entries(COLLEGES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-$('#go').onclick=()=>run(); $('#qi').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();run();}});
 $$('.tab').forEach(t=>t.onclick=()=>{$$('.tab').forEach(x=>x.classList.toggle('on',x===t));['search','data','plan','saved','review','check','prop'].forEach(k=>{ const e=$('#t-'+k); if(e) e.style.display=k===t.dataset.t?'':'none'; });if(t.dataset.t==='saved')renderSaved();if(t.dataset.t==='prop')renderJProp();if(t.dataset.t==='review')renderReview();if(t.dataset.t==='check')renderJC();if(t.dataset.t==='plan')$('#t-plan').innerHTML=`<div class="card">${planHtml(true)}</div>`;});
 
 function loadJournals(arr,sample){
@@ -2213,95 +2194,17 @@ function refreshData(){
   <table class="t" style="margin-top:6px"><tr><td>في Scopus</td><td>${sc.toLocaleString('en-US')}</td></tr><tr><td>في Web of Science</td><td>${ws.toLocaleString('en-US')}</td></tr><tr><td>في قائمة مكافأة التميز</td><td>${rw.toLocaleString('en-US')}</td></tr></table>
   <span class="hint">المجلة الواردة في أكثر من قائمة أو تصنيف تُعرض مرة واحدة، مع أفضل ربع لها في كل قاعدة.</span>`;
  $('#srcs').innerHTML=`<table class="t"><tr><th>القائمة</th><th>المجال</th><th>الصفوف</th></tr>${DATA_SOURCES.map(s=>`<tr><td>${esc(s.label)}</td><td>${esc(s.field)}</td><td>${(+s.rows).toLocaleString('en-US')}</td></tr>`).join('')}</table>`;
- rebuildNameIdx(); enrichStatus();
- $('#fl-wrap').style.display=JOURNALS.some(j=>j.lang)?'':'none';
- $('#falt-wrap').style.display=JOURNALS.some(j=>j.altOK)?'':'none';
- const codes=[...new Set(JOURNALS.map(j=>j.code).filter(Boolean))].sort(); $('#frc-wrap').style.display=codes.length?'':'none'; F.rc.clear(); chipset('#frc',codes,F.rc,catAr);
- F.i.clear(); chipset('#fi',['Scopus','Web of Science'].filter(x=>JOURNALS.some(j=>(j.index||'').includes(x))).concat([...new Set(JOURNALS.map(j=>j.index).filter(x=>x&&!/Scopus|Web of Science/.test(x)))]),F.i);
+ rebuildNameIdx(); enrichStatus(); jfSvAdopt();
  run(false);
 }
 const QRANK={'Q1':1,'Q2':2,'Q3':3,'Q4':4};
-function passes(j){
- if($('#fap').checked && j.approved===false) return false;
- if($('#faw').checked && !j.award) return false;
- if($('#ffree').checked && !j.oa) return false;
- if($('#ffee')&&$('#ffee').checked && !(j.apc===0||j.apcUsd===0)) return false;
- if($('#falt').checked && !j.altOK) return false;
- if(F.q.size && !F.q.has(j.q||'غير مصنفة')) return false;
- if(F.l.size && !F.l.has(j.lang)) return false;
- if(F.i.size && ![...F.i].some(x=>(j.index||'').includes(x))) return false;
- if(F.rc.size && !F.rc.has(j.code)) return false;
- const c=$('#fc').value; if(c && !j._cols.includes(c)) return false;
- return true;
-}
-function run(reset=true){ if(reset) shown=30; const a=($('#qi').value.trim()+'\n'+$('#qa').value.trim()).trim(),b=$('#qp').value.trim(); lastQ=(a||b)?buildQuery(a,b):null; render(); }
-function outletLoad(name){ // ربط بجاهزية الترقية: نصيب المجلة من وحداتك
- if(!lastEval) return null; const u=lastEval.outlets[name]; if(!u) return null; return {u, cap:lastEval.cfg.min*0.5};
-}
-function render(){
- { const fe=$('#ffee'); if(fe){ const has=JOURNALS.some(j=>j.apc===0||j.apcUsd===0); fe.closest('label').style.display=has?'':'none'; if(!has) fe.checked=false; } }
- const q=lastQ; let list;
- if(q && (q.direct.length||q.toks.size)) list=JOURNALS.filter(passes).map(j=>{const r=score(q,j); return {j,...r,s:r.s+0.08*fbGet(j.id)};}).filter(x=>x.s>0.1);
- else list=JOURNALS.filter(passes).map(j=>({j,s:null,reasons:[]}));
- const so=$('#fs').value;
- const imp=(a,b)=>((b.j.cs||0)-(a.j.cs||0))||((b.j.jif||0)-(a.j.jif||0));
- list.sort((a,b)=> so==='q'?((QRANK[a.j.q]||9)-(QRANK[b.j.q]||9))||((b.s||0)-(a.s||0))||imp(a,b) : so==='c'?imp(a,b)||((b.s||0)-(a.s||0)) : ((Math.round((b.s||0)*100)-Math.round((a.s||0)*100)))||((QRANK[a.j.q]||9)-(QRANK[b.j.q]||9))||imp(a,b)||((b.s||0)-(a.s||0))||((QRANK[a.j.q]||9)-(QRANK[b.j.q]||9)));
- if(q && q.direct.length) $('#und').innerHTML=`<div class="understood">فهمت المنصة أنك تبحث في: ${q.direct.map(id=>`<span class="tag q2">${CONCEPT_BY_ID[id].ar}</span>`).join(' ')}${q.via.length?`<div style="margin-top:6px">ووسّعت البحث إلى تخصصات قريبة قد تنشر بحثك: ${q.via.slice(0,5).map(id=>`<span class="tag q3">${CONCEPT_BY_ID[id].ar}</span>`).join(' ')}</div>`:''}<span class="hint">تذكّر: يُشترط أن يكون مجال المنفذ ذا صلة مباشرة بتخصصك ومجالك البحثي (اللائحة التنفيذية، المادة 21، 6).</span></div>`;
- else if(q) $('#und').innerHTML=`<div class="understood">لم يُتعرف على مفهوم محدد، فجرى البحث بالكلمات. جرّب وصفًا أوسع أو أضف عناوين بحوثك.</div>`;
- else $('#und').innerHTML=`<div class="understood">اكتب اهتمامك أو اختر مثالًا، أو تصفح المجلات بعوامل الفرز وحدها.${IS_SAMPLE?' <span style="color:var(--warn)">(البيانات الحالية توضيحية)</span>':''}</div>`;
- if(!list.length){$('#res').innerHTML=`${stEmpty('لا توجد مجلة تطابق هذه العوامل','خفّف عوامل الفرز، أو اكتب فكرة بحثك بكلمات أخرى.')}`;return;}
- $('#res').innerHTML=`<div class="small muted" style="margin-bottom:8px">${list.length.toLocaleString('en-US')} مجلة مناسبة من أصل ${JOURNALS.length.toLocaleString('en-US')}</div>`+list.slice(0,shown).map(card).join('')+(list.length>shown?`<button class="btn g more" onclick="shown+=30;render()">عرض المزيد</button>`:'');
- list.slice(0,5).forEach(x=>{ if(x.j.issn) loadInsights(x.j.id,true); });
- colBatch(list.slice(0,shown).map(x=>x.j));
-}
 function dbTags(j){ if(!j.qS&&!j.qW) return qtag(j.q);
  return (j.qS?`<span class="tag ${j.qS.toLowerCase()}">Scopus ${j.qS}</span>`:'')+(j.qW?`<span class="tag ${j.qW.toLowerCase()}">WoS ${j.qW}</span>`:''); }
 function metrics(j){ const p=[]; if(j.cs) p.push(`CiteScore 2024: ${j.cs}`); if(j.jif) p.push(`JIF 2024: ${j.jif}`); if(j.pub) p.push(esc(j.pub)); if(j.issn) p.push('ISSN '+esc(j.issn));
  if(!p.length) return ''; return `<span class="hint" dir="ltr" style="text-align:start">${p.join(' · ')}${j.sid?` · <a href="https://www.scopus.com/sourceid/${esc(j.sid)}" target="_blank" rel="noopener">Scopus</a>`:''}</span>`; }
 const qtag=q=>`<span class="tag ${QRANK[q]?q.toLowerCase():''}">${esc(q||'غير مصنفة')}</span>`;
-function card(x){
- const j=x.j, pct=x.s==null?null:Math.min(99,Math.round(x.s*115));
- const ring=pct==null?'':`<div class="ring" style="background:conic-gradient(var(--plum) ${pct*3.6}deg,var(--line) 0)"><span>${pct}%</span></div>`;
- const why=x.reasons.length?`<div class="why">سبب الترشيح: ${x.reasons.map(r=>`<b>${r.label}</b>${r.direct?'':' <span class="small">(تخصص قريب)</span>'}`).join(' · ')}</div>`:'';
- const ld=outletLoad(j.name);
- const load=ld?(ld.u>=ld.cap?`<span class="tag na">بلغتَ حد 50% في هذه المجلة</span>`:`<span class="tag wr">لك فيها ${fmtN(ld.u)} من ${fmtN(ld.cap)} وحدة</span>`):'';
- return `<div class="card jr"><div>${ring}</div><div>
-  <h3><a class="jname" href="javascript:void 0" onclick="openJournal('${j.id}')">${esc(j.name)}</a></h3>${j.nameEn?`<div class="en">${esc(j.nameEn)}</div>`:''}
-  <div class="tags">${j.approved===false?'<span class="tag na">غير معتمدة للترقية</span>':'<span class="tag ap">معتمدة للترقية</span>'}<span id="cl-${j.id}">${colTag(j)}</span>${dbTags(j)}${j.lang?`<span class="tag">${esc(j.lang)}</span>`:''}
-   ${j.apc>0?`<span class="tag fee">رسوم ${j.apc.toLocaleString('en-US')} $</span>`:j.apc===0?'<span class="tag free">بلا رسوم</span>':''}${j.oa?'<span class="tag free">وصول مفتوح</span>':''}${j.apcUsd>0?`<span class="tag fee">APC $${j.apcUsd.toLocaleString('en-US')}</span>`:j.apcUsd===0?'<span class="tag free">بلا رسوم</span>':''}${prevTag(j)}${j.award?(j.code?`<span class="tag aw">مكافأة التميز · فئة ${esc(catAr(j.code))}</span>`:'<span class="tag aw">مؤهلة لمكافأة التميز</span>'):''}${j.altOK?'<span class="tag q3">تصلح للمسار البديل</span>':''}${load}<span id="ft-${j.id}">${fitTag(j)}</span></div>
-  <div class="small muted">${esc(j.subjects)}</div>${j.topics&&j.topics.length?`<span class="hint">موضوعاتها: ${esc(j.topics.slice(0,5).join('، '))}</span>`:''}${metrics(j)}
-  <span class="hint">الكليات ذات الصلة: ${j._cols.map(c=>COLLEGES[c]).join('، ')||'—'}</span>
-  ${why}
-  <div class="ins" id="i-${j.id}">${insCached(j)}</div>
-  <div class="acts">${j.issn?`<button class="btn g sm" onclick="loadInsights('${j.id}')">ما تنشره فعلًا، وزملاؤك فيها</button>`:`<button class="btn p sm" onclick="cites('${j.id}')">بحوث للاستشهاد</button>`}
-   <button class="btn g sm" onclick="toggleCmp('${j.id}')">${cmp.has(j.id)?ICK('ok')+'في المقارنة':'قارن'}</button>
-   <button class="btn g sm" onclick="toggleSave('${j.id}',this)">${saved.has(j.id)?'<svg class="ico s"><use href="#i-bookmark-on"/></svg>محفوظة':'<svg class="ico s"><use href="#i-bookmark"/></svg>احفظ'}</button>
-   <button class="btn g sm" onclick="openSimilar('${j.id}')">مجلات مشابهة</button>
-   ${lastQ&&lastQ.direct.length?`<span class="fb" style="margin-inline-start:auto"><button class="btn g sm ${fbGet(j.id)>0?'on':''}" onclick="fbSet('${j.id}',1)" title="الترشيح مفيد">مفيد</button><button class="btn g sm ${fbGet(j.id)<0?'on':''}" onclick="fbSet('${j.id}',-1)" title="الترشيح غير مفيد">غير مفيد</button></span>`:''}</div>
-  <div class="cites" id="c-${j.id}"></div></div></div>`;
-}
 const byId=id=>JOURNALS.find(j=>j.id===id);
-async function cites(id){
- const box=$('#c-'+id), j=byId(id); if(box.classList.contains('on')){box.classList.remove('on');return;} box.classList.add('on');
- const en=(lastQ?lastQ.direct:[]).map(c=>CONCEPT_BY_ID[c].en);
- if(j.issn){ box.innerHTML=stLoad('جارٍ جلب البحوث المنشورة في المجلة…');
-  try{ const s=encodeURIComponent(en.join(' ')||'');
-   const r=await fetch(`https://api.openalex.org/works?filter=primary_location.source.issn:${encodeURIComponent(j.issn.trim())}${s?`&search=${s}`:''}&per-page=6${s?'':'&sort=publication_date:desc'}`);
-   const d=await r.json(); if(!d.results||!d.results.length) throw 0;
-   box.innerHTML=`<b>بحوث منشورة في المجلة قريبة من موضوعك</b><ol>${d.results.map(w=>`<li>${esc(w.title)} (${w.publication_year})${w.doi?` · <a href="${esc(w.doi)}" target="_blank" rel="noopener">DOI</a>`:''}</li>`).join('')}</ol><span class="hint">المصدر: OpenAlex. اقرأ البحث قبل الاستشهاد به؛ فالاستشهاد بما يتصل بموضوعك فعلًا يُظهر للمحرر صلة بحثك بنطاق المجلة.</span>`;
-  }catch(e){box.innerHTML=window.OA_OFF?oaNoteBox():stErr('تعذّر جلب البحوث الآن','تحقق من الاتصال بالإنترنت أو من رقم ISSN، ثم أعد المحاولة.');}
- } else if(j.arts&&j.arts.length){ box.innerHTML=`<b>بحوث للاستشهاد</b> <span class="tag wr">عناوين توضيحية</span><ol>${j.arts.map(a=>`<li>${esc(a[0])} (${a[1]})</li>`).join('')}</ol><span class="hint">بعد استيراد الملف المعتمد بأرقام ISSN تُجلب البحوث الحقيقية آليًّا.</span>`; }
- else box.innerHTML=stEmpty('لا يوجد رقم ISSN لهذه المجلة','أضف رقم ISSN في ملف المجلات لتُجلب بحوثها المنشورة.');
-}
-function toggleCmp(id){ cmp.has(id)?cmp.delete(id):(cmp.size<3?cmp.add(id):toast(T('يمكن مقارنة ثلاث مجلات بحد أقصى'))); renderCmp(); render(); }
 function renderCmp(){ $('#cmpbar').classList.toggle('on',cmp.size>0); $('#cmpn').textContent=`${cmp.size} للمقارنة`; }
-function openCmp(){ const js=[...cmp].map(byId).filter(Boolean); const row=(t,f)=>`<tr><th>${t}</th>${js.map(j=>`<td>${f(j)}</td>`).join('')}</tr>`;
- $('#mbody').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">مقارنة المجلات</h3><button class="btn g sm" onclick="$('#modal').classList.remove('on')">إغلاق</button></div>
- <table class="t" style="margin-top:10px">${row('المجلة',j=>`<b>${esc(j.name)}</b>`)}${row('معتمدة للترقية',j=>j.approved===false?'لا':'نعم')}${row('Scopus',j=>j.qS?qtag(j.qS):'—')}${row('Web of Science',j=>j.qW?qtag(j.qW):'—')}${row('مكافأة التميز',j=>j.award?(j.code?'فئة '+esc(j.code):'مؤهلة'):'—')}${row('CiteScore 2024',j=>j.cs||'—')}${row('JIF 2024',j=>j.jif||'—')}${row('وصول مفتوح',j=>j.oa?'نعم':'—')}${row('الناشر',j=>esc(j.pub||'—'))}${row('التخصص',j=>esc(j.subjects))}</table>`;
- $('#modal').classList.add('on'); }
-function toggleSave(id,b){ saved.has(id)?saved.delete(id):saved.add(id); store.set('mnf_saved',[...saved]); b.innerHTML=saved.has(id)?'<svg class="ico s"><use href="#i-bookmark-on"/></svg>'+T('محفوظة'):'<svg class="ico s"><use href="#i-bookmark"/></svg>'+T('احفظ'); $('#savedN').textContent=saved.size?`(${saved.size})`:''; }
-function renderSaved(){ const js=[...saved].map(byId).filter(Boolean); $('#t-saved').innerHTML=js.length?js.map(j=>card({j,s:null,reasons:[]})).join(''):'<div class="card empty">لم تحفظ مجلات بعد. احفظ المرشحة من نتائج البحث لتعود إليها.</div>'; }
-
 /* ---- بيانات حية من OpenAlex: ما تنشره المجلة فعلًا، وزملاؤك فيها ---- */
 const OA='https://api.openalex.org', INS=new Map(), OAC=new Map();
 const OA_NOTE=()=>L('تظهر هنا بيانات حية من OpenAlex بعد استضافة المنصة في الجامعة؛ صفحة العرض الحالية لا تتصل بمواقع خارجية.','Live OpenAlex data appears here once the platform is hosted at the university; this preview page cannot reach outside sites.');
@@ -2315,92 +2218,6 @@ let IAU_ID=store.get('oa_iau',null);
 async function iauId(){ if(IAU_ID) return IAU_ID;
  const d=await oa('/institutions?search='+encodeURIComponent('Imam Abdulrahman Bin Faisal University')+'&filter=country_code:SA&per-page=3');
  const it=(d.results||[])[0]; if(!it) throw new Error('inst'); IAU_ID=it.id.split('/').pop(); store.set('oa_iau',IAU_ID); return IAU_ID; }
-const GENERIC_AR=new Set(['الاسلاميه','اسلاميه','الشرعيه','دراسه','اثر','دور','المعاصره','العربيه','السعوديه','تحليليه','تطبيقيه']);
-function searchTerms(){ // مصطلحات دقيقة: كلمات المستخدم أولًا، ثم مصطلحين من كل مفهوم مفهوم
- if(!lastQ) return '';
- const out=[];
- const raw=(($('#qi').value||'')+' '+(DOCKW||'')).replace(/[،,;؛.()"']/g,' ').split(/\s+/).filter(w=>w.length>=4 && !STOP.has(norm(w)) && !GENERIC_AR.has(norm(w)));
- raw.slice(0,3).forEach(w=>out.push(w));
- const ranked=Object.entries(lastQ.raw).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
- for(const id of ranked){ CONCEPT_BY_ID[id].t.filter(x=>/^[a-z][a-z \-]+$/.test(x) && (x.includes(' ')||x.length>=5)).slice(0,2).forEach(x=>out.push(x)); }
- return [...new Set(out)].slice(0,8).map(x=>x.includes(' ')?`"${x}"`:x).join(' OR ');
-}
-const qkey=()=>(($('#qi').value||'')+($('#qa').value||'')).trim().slice(0,200)+'|'+lastQ?.direct?.join(',');
-function fitTag(j){ const v=INS.get(j.id+'|'+qkey()); if(!v||v.fit==null) return '';
- return v.fit>0?`<span class="tag q1">نشرت ${v.fit} بحثًا في موضوعك منذ ${FROM.slice(0,4)}</span>`:`<span class="tag">لم تنشر في موضوعك مؤخرًا</span>`; }
-function insCached(j){ const v=INS.get(j.id+'|'+qkey()); return v?v.html:''; }
-const COLMAP=[[/dentist/i,'dentistry'],[/nursing/i,'nursing'],[/applied medical/i,'ams'],[/pharm/i,'pharmacy'],[/public health/i,'ph'],[/medicine|medical|hospital/i,'medicine'],
- [/shari|law|الشريعة/i,'sharia'],[/business|الأعمال/i,'business'],[/education|التربية/i,'edu'],[/arts|الآداب/i,'arts'],[/computer|information tech/i,'cs'],
- [/architect|planning/i,'arch'],[/design/i,'design'],[/engineer/i,'eng'],[/science/i,'science']];
-function collegeOf(s){ for(const [re,k] of COLMAP) if(re.test(s)) return k; return null; }
-async function loadInsights(id, auto=false){
- const j=byId(id); if(!j||!j.issn) return; const key=id+'|'+qkey(); const box=$('#i-'+id); if(!box) return;
- if(window.OA_OFF){ if(!auto) box.innerHTML=oaNoteBox(); return; }
- if(INS.has(key)){ if(!auto){ box.innerHTML=INS.get(key).html; } return; }
- box.innerHTML=`<div class="ib"><h4>ما تنشره المجلة فعلًا</h4><div class="sk"></div><div class="sk" style="width:70%"></div></div><div class="ib"><h4>زملاؤك في الجامعة</h4><div class="sk"></div><div class="sk" style="width:60%"></div></div>`;
- const issn=encodeURIComponent(j.issn.trim()); const q=searchTerms(); let fit=null, h1, h2;
- try{
-  const tot=await oa(`/works?filter=primary_location.source.issn:${issn},from_publication_date:${FROM}&per-page=1&select=id`);
-  const total=tot.meta?.count||0;
-  if(!q){ h1=`<div class="big">${total.toLocaleString('en-US')}</div><span class="hint">بحثًا نشرتها منذ ${FROM.slice(0,4)}. اكتب اهتمامك البحثي لترى كم منها في موضوعك.</span>`; }
-  else{
-   let d; const sel='&per-page=5&sort=cited_by_count:desc&select=title,publication_year,doi,cited_by_count';
-   try{ d=await oa(`/works?filter=primary_location.source.issn:${issn},from_publication_date:${FROM},title_and_abstract.search:${encodeURIComponent(q.replace(/,/g,' '))}${sel}`); }
-   catch(e){ d=await oa(`/works?filter=primary_location.source.issn:${issn},from_publication_date:${FROM}&search=${encodeURIComponent(q.replace(/ OR /g,' ').replace(/"/g,''))}${sel}`); }
-   fit=d.meta?.count||0; const pct=total?Math.round(fit/total*1000)/10:0;
-   h1=`<div><span class="big">${fit}</span> من ${total.toLocaleString('en-US')} بحثًا منذ ${FROM.slice(0,4)} <span class="muted">(${pct}%)</span></div>
-    <span class="hint">${fit>=5?'المجلة تنشر في موضوعك بانتظام، وهذه علامة جيدة على مناسبته لها.':fit>0?'نشرت في موضوعك قليلًا؛ راجع بحوثها لتتأكد من قرب زاويتك منها.':'لم تنشر في موضوعك خلال هذه المدة؛ قد يكون نطاقها المعلن أوسع مما تقبله فعلًا.'}</span>
-    ${d.results?.length?`<b class="small" style="display:block;margin-top:6px">الأكثر استشهادًا منها (مرشحة للاستشهاد بعد قراءتها):</b><ol>${d.results.map(w=>`<li>${esc(w.title)} (${w.publication_year})${w.doi?` · <a href="${esc(w.doi)}" target="_blank" rel="noopener">DOI</a>`:''}</li>`).join('')}</ol>`:''}`;
-  }
- }catch(e){ h1=`<span class="hint">تعذر جلب منشورات المجلة الآن (تحقق من الاتصال أو من رقم ISSN).</span>`; }
- try{
-  const inst=await iauId();
-  const d=await oa(`/works?filter=primary_location.source.issn:${issn},authorships.institutions.lineage:${inst}&per-page=50&sort=publication_date:desc&select=publication_year,authorships`);
-  const n=d.meta?.count||0;
-  if(!n) h2=`<div class="big">0</div><span class="hint">لم يُعثر على بحوث لمنسوبي الجامعة في هذه المجلة. قد تكون فرصة لمنفذ جديد، أو لم تُربط بحوثهم بالجامعة في قاعدة البيانات.</span>`;
-  else{
-   const people=new Map(), cols=new Map(); let last=0;
-   for(const w of d.results||[]){ last=Math.max(last,w.publication_year||0);
-    for(const a of w.authorships||[]){ if(!(a.institutions||[]).some(i=>i.id.endsWith(inst))) continue;
-     const nm=a.author?.display_name; if(nm) people.set(nm,(people.get(nm)||0)+1);
-     const c=collegeOf((a.raw_affiliation_strings||[]).join(' ')); if(c) cols.set(c,(cols.get(c)||0)+1); } }
-   const top=[...people].sort((a,b)=>b[1]-a[1]).slice(0,5);
-   h2=`<div><span class="big">${n}</span> بحثًا لمنسوبي الجامعة${last?` · آخرها ${last}`:''}</div>
-    ${top.length?`<ul>${top.map(([nm,c])=>`<li>${esc(nm)} <span class="muted">(${c})</span></li>`).join('')}</ul>`:''}
-    ${cols.size?`<div class="tags">${[...cols].sort((a,b)=>b[1]-a[1]).map(([k])=>`<span class="tag">${COLLEGES[k]}</span>`).join('')}</div>`:''}
-    <span class="hint">من جرّبها قبلك يفيدك في مدة التحكيم وطبيعة الملاحظات. الكليات مستنتجة من جهة الانتساب المكتوبة في البحث.</span>`;
-  }
- }catch(e){ h2=`<span class="hint">تعذر جلب بحوث الزملاء الآن.</span>`; }
- if(window.OA_OFF){ const b0=$('#i-'+id); if(b0) b0.innerHTML=auto?'':oaNoteBox(); return; }
- const html=`<div class="ib"><h4>ما تنشره المجلة فعلًا</h4>${h1}</div><div class="ib"><h4>زملاؤك في الجامعة</h4>${h2}</div>`;
- INS.set(key,{html,fit});
- const b2=$('#i-'+id); if(b2) b2.innerHTML=html; const ft=$('#ft-'+id); if(ft) ft.innerHTML=fitTag(j);
-}
-
-/* ---- عدد بحوث الزملاء في كل مجلة ظاهرة، بطلبين لكل خمسين مجلة ---- */
-const COLN=new Map(store.get('oa_coln',[]));
-function snapN(j){ if(typeof IAU_SNAP==='undefined') return null; let m=null; String((j.issn||'')+' '+(j.eissn||'')).split(/[;,\s]+/).forEach(x=>{ if(/^\d{8}$|^\d{7}[xX]$/.test(x)) x=x.slice(0,4)+'-'+x.slice(4); const v=IAU_SNAP.n[String(x).toUpperCase()]; if(v!=null) m=Math.max(m||0,v); }); return m; }
-function colTag(j){ let n=COLN.get(j.id), snap=false; if(n==null||(window.OA_OFF&&!n)){ const s=snapN(j); if(s!=null){ n=s; snap=true; } } if(n==null) return '';
- if(snap&&n>0) return `<span class="tag col" title="${L('لقطة من OpenAlex بتاريخ ','OpenAlex snapshot of ')}${IAU_SNAP.at}${L('، في العلوم الإنسانية والاجتماعية والاقتصاد والأعمال',', humanities, social sciences, economics and business')}">${L('نشر فيها زملاؤك: ','Colleagues published here: ')}${n}</span>`;
- return n>0?`<span class="tag col" title="${L('بحوث منسوبي الجامعة في المجلة بحسب OpenAlex','Staff papers in this journal, per OpenAlex')}">${L('نشر فيها زملاؤك: ','Colleagues published here: ')}${n}</span>`:''; }
-async function colBatch(js){
- const need=js.filter(j=>j.issn&&!COLN.has(j.id)); if(!need.length) return;
- let inst; try{ inst=await iauId(); }catch(e){ return; }
- for(let k=0;k<need.length;k+=40){ const part=need.slice(k,k+40);
-  const iss=[...new Set(part.flatMap(j=>String(j.issn).split(/[;,\s]+/).filter(x=>/^\d{4}-?\d{3}[\dxX]$/.test(x)).map(x=>x.length===8?x.slice(0,4)+'-'+x.slice(4):x)))];
-  if(!iss.length) continue;
-  try{
-   const src=await oa(`/sources?filter=issn:${iss.join('|')}&per-page=100&select=id,issn`);
-   const sid2j=new Map();
-   for(const s of src.results||[]){ const id=s.id.split('/').pop(); const j=part.find(j=>(s.issn||[]).some(x=>String(j.issn).includes(x))); if(j) sid2j.set(id,j); }
-   const g=await oa(`/works?filter=authorships.institutions.lineage:${inst},primary_location.source.id:${[...sid2j.keys()].join('|')}&group_by=primary_location.source.id`);
-   part.forEach(j=>{ if(!COLN.has(j.id)) COLN.set(j.id,0); });
-   for(const r of g.group_by||[]){ const id=String(r.key).split('/').pop(); const j=sid2j.get(id); if(j) COLN.set(j.id,r.count||0); }
-   store.set('oa_coln',[...COLN].slice(-3000));
-   part.forEach(j=>{ const el=$('#cl-'+j.id); if(el) el.innerHTML=colTag(j); });
-  }catch(e){ /* لا اتصال: تبقى البطاقات كما هي */ }
- }
-}
 function addManual(){ const name=$('#m-name').value.trim(), issn=$('#m-issn').value.trim();
  if(!name||!/^\d{4}-?\d{3}[\dXx]$/.test(issn)){ $('#m-msg').textContent='أدخل الاسم ورقم ISSN صحيحًا (مثل 1234-5678).'; return; }
  const j=indexJournal({id:'m'+Date.now(),name,nameEn:'',issn:issn.length===8?issn.slice(0,4)+'-'+issn.slice(4):issn,subjects:$('#m-sub').value,scope:'',q:$('#m-q').value,lang:$('#m-lang').value,apc:0,award:false,index:'',approved:true,altOK:false,arts:[]});
@@ -2426,23 +2243,10 @@ function keyParts(text){ // العنوان + الكلمات المفتاحية +
  const words=(am>=0?text.slice(am):text).split(/\s+/).slice(0,350).join(' ');
  return {title,kw,abs:words};
 }
-async function onDraft(f){
- $('#upmsg').innerHTML=stLoad('جارٍ قراءة الملف…');
- try{ const text=await readDraft(f); const k=keyParts(text); DOCKW=k.kw;
-  $('#qa').value=[k.title, k.kw?('الكلمات المفتاحية: '+k.kw):'', k.abs].filter(Boolean).join('\n').slice(0,3000);
-  $('#upmsg').innerHTML=`<span style="color:var(--ok)">قُرئ «${esc(f.name)}»</span>`; showDocChips(); run();
- }catch(e){ $('#upmsg').innerHTML=`<span style="color:var(--fail)">${e.message==='type'?'الصيغ المدعومة: docx و pdf و txt.':'تعذرت قراءة الملف (الملفات الممسوحة ضوئيًّا لا تُقرأ، ويلزم اتصال بالإنترنت لقارئ الملفات).'}</span>`; }
-}
-function showDocChips(){ const v=conceptsOf($('#qa').value,1,{}); const ids=Object.entries(v).sort((a,b)=>b[1]-a[1]).slice(0,6);
- $('#docchips').innerHTML=ids.length?'<span class="hint" style="width:100%">المفاهيم المستخرجة:</span>'+ids.map(([id])=>`<span class="tag q2">${CONCEPT_BY_ID[id].ar}</span>`).join(''):''; }
-$('#upbtn').onclick=()=>$('#upf').click(); $('#upf').onchange=()=>{ if($('#upf').files[0]) onDraft($('#upf').files[0]); };
-$('#qa').addEventListener('change',()=>{ DOCKW=keyParts($('#qa').value).kw; showDocChips(); run(); });
-
 /* ---- (5) مجلات مشابهة، وتقييم الترشيح ---- */
 let FB=store.get('mnf_fb',{});
 const fbSig=()=>lastQ&&lastQ.direct.length?lastQ.direct.slice().sort().join(','):'';
 function fbGet(id){ const s=fbSig(); return s?(FB[s+'|'+id]||0):0; }
-function fbSet(id,v){ const s=fbSig(); if(!s) return; const k=s+'|'+id; FB[k]=FB[k]===v?0:v; store.set('mnf_fb',FB); render(); }
 function openSimilar(id){ const j=byId(id); const sims=JOURNALS.filter(x=>x.id!==id).map(x=>{ let c=0; for(const k in j._vec) if(x._vec[k]) c+=j._vec[k]*x._vec[k]; return {x,c}; }).filter(o=>o.c>0.25).sort((a,b)=>b.c-a.c).slice(0,8);
  $('#mbody').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">مجلات مشابهة لـ «${esc(j.name)}»</h3><button class="btn g sm" onclick="$('#modal').classList.remove('on')">إغلاق</button></div>
   <span class="hint">بحسب تقارب التخصصات والاهتمامات. مفيد إذا كنت تعرف مجلة مناسبة وتبحث عن بدائلها أو عن منفذ ثالث.</span>
@@ -2467,7 +2271,7 @@ function planHtml(full){
  if(need.outlets) gaps.push(`تحتاج <b>${need.outlets}</b> منفذًا جديدًا على الأقل ليصير عندك ثلاثة منافذ مختلفة.`);
  if(!c.publishedOnly){ const room=Math.max(0,c.min*0.25-acc); gaps.push(room>0?`يمكن أن يكون ما لا يزيد على <b>${fmtN(room)}</b> وحدة مقبولًا للنشر لم يُنشر بعد.`:'بلغتَ حد المقبول للنشر (25%)، فما تضيفه يلزم أن يكون منشورًا نشرًا نهائيًّا.'); }
  if(!need.units&&!need.solo&&!need.orig&&!need.outlets) return head+`<span class="hint">ملفك مستوفٍ من جهة الإنتاج المفحوص، فلا يلزمك نشر إضافي للترقية. تبقى صلة المنافذ بتخصصك وتقويم المحكّمين.</span>`;
- // الاهتمامات: من عناوين أعمالك + ما كتبته في المجلات المعتمدة
+ // الاهتمامات: من عناوين أعمالك + ما كتبته في اختيار المجلة
  const Q=buildQuery((($('#qi').value||'')+' '+($('#qa').value||'')).trim(), ITEMS.map(x=>x.title).join('\n'));
  const idxU=r.rows.filter(x=>isIndexed(x.it.outlet)).reduce((a,x)=>a+x.units,0), saU=r.rows.filter(x=>x.it.outlet==='uniSA').reduce((a,x)=>a+x.units,0);
  const cand=JOURNALS.filter(j=>j.approved!==false && (!c.q1Only||j.q==='Q1') && (P.track!=='alt'||j.altOK)).map(j=>{
@@ -2482,10 +2286,10 @@ function planHtml(full){
    if(j.award){ s+=0.02; } if(j.oa||j.apc===0){ s+=0.01; }
    return {j,s,why};
  }).filter(o=>o && o.s>0.12).sort((a,b)=>b.s-a.s).slice(0,full?8:4);
- return head+`<span class="hint">مبنية على نتيجة الفحص، وعلى موضوعات أعمالك المدخلة${$('#qi').value?' واهتمامك المكتوب في المجلات المعتمدة':''}.</span>
+ return head+`<span class="hint">مبنية على نتيجة الفحص، وعلى موضوعات أعمالك المدخلة${$('#qi').value?' وموضوع بحثك المكتوب في «اختر مجلة لبحثك»':''}.</span>
   <ul style="margin:8px 0;padding-inline-start:18px;font-size:.88rem">${gaps.map(g=>`<li>${g}</li>`).join('')}</ul>
   ${cand.length?`<b class="small">مجلات مقترحة لإكمال الملف</b>${cand.map(o=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b class="small">${esc(o.j.name)}</b> ${qtag(o.j.q)}${o.j.award?` <span class="tag aw">مكافأة${o.j.code?' '+esc(o.j.code):''}</span>`:''}${o.j.oa?' <span class="tag free">وصول مفتوح</span>':''}<span class="hint">${o.why.join(' · ')}</span></div>`).join('')}`:'<span class="hint">لم توجد مجلات مناسبة في البيانات الحالية تحقق هذه القيود.</span>'}
-  ${full?'':'<a class="small" href="#manafidh" onclick="setTimeout(()=>document.querySelector(\'.tab[data-t=plan]\').click(),50)">الخطة كاملة في المجلات المعتمدة ←</a>'}`;
+  ${full?'':'<a class="small" href="#manafidh" onclick="setTimeout(()=>document.querySelector(\'.tab[data-t=plan]\').click(),50)">الخطة كاملة في «خطة نشري» ←</a>'}`;
 }
 
 /* ================= (أ) ملف المجلة ================= */
@@ -2506,6 +2310,7 @@ async function openJournal(id){
     <span class="hint" style="margin-top:6px">التصنيفات: ${esc(j.subjects||'—')}</span>${j.areas?`<span class="hint">المجالات: ${esc(j.areas)}</span>`:''}</div>
    <div class="ib" id="jp-oa"><h4>من OpenAlex</h4><div class="sk"></div><div class="sk" style="width:70%"></div></div>
   </div>
+  ${typeof jfDocTable==='function'?jfDocTable(j):''}
   <div class="ib" id="jp-col" style="margin-top:10px"><h4>بحوث منسوبي الجامعة فيها</h4><div class="sk"></div></div>
   <div class="grid g2" style="margin-top:10px"><div class="ib" id="jp-yr"><h4>حجمها وانتظامها</h4><div class="sk"></div></div><div class="ib" id="jp-who"><h4>من ينشر فيها</h4><div class="sk"></div></div></div>
   <div class="ib" id="jp-x" style="margin-top:10px"><h4>علامات تهمّك</h4><div class="sk"></div></div>
@@ -2518,7 +2323,7 @@ async function openJournal(id){
  if(!j.issn){ $('#jp-oa').innerHTML='<h4>من OpenAlex</h4><span class="hint">لا يوجد رقم ISSN.</span>'; $('#jp-col').innerHTML=''; return; }
  // بيانات المجلة من OpenAlex
  try{ const s=await oa(`/sources/issn:${encodeURIComponent(j.issn)}?select=id,display_name,works_count,cited_by_count,summary_stats,topics,apc_usd,is_oa,is_in_doaj,homepage_url,country_code,counts_by_year`);
-  applyEnrich(j,s); jpYears(s); const tp=(s.topics||[]).slice(0,8);
+  applyEnrich(j,s); if(typeof jfDocOA==='function') jfDocOA(s); jpYears(s); const tp=(s.topics||[]).slice(0,8);
   $('#jp-oa').innerHTML=`<h4>من OpenAlex</h4><table class="t">
    <tr><td>عدد البحوث المنشورة</td><td>${(s.works_count||0).toLocaleString('en-US')}</td></tr>
    <tr><td>معامل h</td><td>${s.summary_stats?.h_index??'—'}</td></tr>
@@ -4291,7 +4096,7 @@ function bindPubs(){ addEventListener('hashchange',()=>{ if(location.hash==='#pu
 
 Object.assign(EN,{'جارٍ التحميل…':'Loading…','أعد المحاولة':'Try again','محفوظة':'Saved','احفظ':'Save','جارٍ جمع بيانات نشر منسوبي الجامعة من OpenAlex…':'Collecting university publication data from OpenAlex…','تعذّر جمع البيانات الآن':'Couldn’t collect the data right now','تحقق من الاتصال بالإنترنت ثم أعد المحاولة. تظهر المؤشرات الحية بعد استضافة المنصة.':'Check your connection and try again. Live indicators appear once the platform is hosted.'});
 Object.assign(EN,{'اعتماد المجلات':'Journal approval','مجال التخصص':'Field of specialization','اختر مجال تخصصك':'Choose your field','تخصص إنساني أو تربوي آخر':'Other humanities or education field','تخصص علمي أو صحي أو هندسي':'Science, health or engineering','آخر التعاميم':'Latest circulars'});
-Object.assign(EN,{'كانت الخدمة تُسمّى «مسبار» ثم «منافذ النشر»، واعتُمد لها اسم «المجلات المعتمدة».':'This service was earlier called “Misbar”, then “Publication Outlets”; its approved name is “Journal Selection”.','المجلات المعتمدة':'Journal selection'});
+Object.assign(EN,{'المجلات المعتمدة':'Journal selection','اختر مجلة لبحثك':'Find a journal for your paper'});
 Object.assign(EN,{"ماذا تريد اليوم؟": "What do you need today?", "اختر حاجتك، ونوصلك إلى الأداة المناسبة.": "Pick what you need, and we take you to the right tool.", "أريد أن أترقّى": "I want to be promoted", "اعرف ما يُحتسب لك من إنتاجك، وما ينقصك، ومتى تتقدم.": "See what counts from your work, what is missing, and when to apply.", "افحص جاهزيتي": "Check my readiness", "مخطط الترقية": "Promotion planner", "أريد أن أنشر بحثًا": "I want to publish a paper", "اكتب فكرة بحثك، فتظهر المجلات المعتمدة القريبة منها وفئتها.": "Describe your paper idea to see close approved journals and their category.", "اختر مجلة": "Choose a journal", "افحص مجلة": "Check a journal", "أريد أن أقدّم طلبًا": "I want to submit a request", "تفرغ علمي، اتصال، مؤتمر، أستاذ زائر، وغيرها: شروطه ومواعيده.": "Sabbatical, scientific contact, conference, visiting professor and more: conditions and dates.", "افحص أهليتي": "Check my eligibility", "جهّز النموذج": "Prepare the form", "أريد صرف مكافأة": "I want a publication reward", "اسم المجلة يكفي لتعرف فئتها، واستحقاقك، والمبلغ التقديري.": "The journal name is enough to see its category, your eligibility and the estimated amount.", "احسب مكافأتي": "Calculate my reward", "عندي سؤال عن اللوائح": "I have a question about the regulations", "اكتب سؤالك كما تقوله، فتظهر المادة بنصها ورقمها.": "Type your question naturally to see the article text and number.", "اسأل اللوائح": "Ask the regulations", "مواعيدي وملفي": "My dates and profile", "أدخل بياناتك مرة واحدة، وتابع مواعيدك النظامية في تقويم واحد.": "Enter your data once and follow your official dates in one calendar.", "تقويمي": "My calendar", "تبحث عن خدمة بعينها؟": "Looking for a specific service?", "كل الخدمات (27) ←": "All services (27) →", "لرؤساء الأقسام والعمداء والأمانة:": "For department heads, deans and the secretariat:", "لوحات المتابعة ←": "Admin dashboards →", "أفكار الخدمات المقترحة": "Proposed service ideas"});
 
 /* ================== ملخصي ================== */
@@ -4365,7 +4170,7 @@ const GS_SERV=[
  ['جاهزية الترقية','افحص ما يُحتسب من إنتاجك','ترقية جاهزية وحدات فحص ملف',"go('ready')"],
  ['مخطط الترقية','الطريق إلى موعد تقديمك','ترقية مخطط موعد خطة',"goTab('ready','.tab2[data-r=plan]')"],
  ['ملف الترقية','ملف جاهز للطباعة','ترقية ملف word طباعة orcid استيراد',"go('ready')"],
- ['المجلات المعتمدة','المجلات المعتمدة القريبة من بحثك','مجلة مجلات نشر منافذ بحث اختيار',"go('manafidh')"],
+ ['اختر مجلة لبحثك','مجلات مقترحة لبحثك مع سبب كل ترشيح','مجلة مجلات نشر منافذ بحث اختيار',"go('manafidh')"],
  ['افحص المجلة','هل المجلة موثوقة؟','مجلة موثوقة مفترسة افحص وهمية',"goTab('manafidh','.tab[data-t=check]')"],
  ['أبحاثي تحت التحكيم','متابعة البحث حتى القبول','تحكيم مقبول تعديلات متابعة إرسال',"goTab('manafidh','.tab[data-t=review]')"],
  ['حاسبة المكافآت','مكافأة التميز والتشجيعية','مكافأة تميز تشجيعية صرف مبلغ كتاب رسالة',"go('reward')"],
@@ -4464,7 +4269,7 @@ const NAV_GROUPS=[
  [['حسابي','My account'],[['today','ملخصي','My summary','وضعك ومواعيدك في صفحة واحدة','Your situation and dates on one page'],['me','بياناتي','My details','بياناتك الوظيفية والعلمية والتذكير','Your job and academic details, reminders'],['track','طلباتي','My requests','أين طلبك الآن، وما صُرف لك','Where your request is, and what was paid']]],
  [['الطلبات','Requests'],[['newreq','تقديم طلب جديد','Submit a new request','طلبات المجلس العلمي الست عشرة','The sixteen council requests'],['leave','فحص الأهلية','Eligibility check','هل تستوفي شروط الطلب قبل تقديمه؟','Do you meet the conditions before applying?'],['services','الخدمات','Services','خدمات المجلس العلمي في مكان واحد','All council services']]],
  [['الترقية','Promotion'],[['ready','جاهزية الترقية','Promotion readiness','هل ملفك جاهز للتقديم؟','Is your file ready?'],['guide','دليل الترقية','Promotion guide','الشروط والخطوات بلغة سهلة','Conditions and steps, plainly']]],
- [['النشر والمكافآت','Publishing and rewards'],[['manafidh','المجلات المعتمدة','Approved journals','المجلة المعتمدة المناسبة لبحثك','The right approved journal'],['reward','حاسبة المكافآت','Rewards calculator','كم تستحق عن بحثك أو كتابك','What your paper or book earns'],['pubs','الإنتاج العلمي','Research output','بحوث منسوبي الجامعة وكتبهم','Staff papers and books']]],
+ [['النشر والمكافآت','Publishing and rewards'],[['manafidh','اختر مجلة لبحثك','Find a journal','المجلة المناسبة لبحثك وسبب ترشيحها','The right journal and why'],['reward','حاسبة المكافآت','Rewards calculator','كم تستحق عن بحثك أو كتابك','What your paper or book earns'],['pubs','الإنتاج العلمي','Research output','بحوث منسوبي الجامعة وكتبهم','Staff papers and books']]],
  [['اللوائح والمجلس','Regulations and council'],[['regs','الأنظمة واللوائح','Regulations','اسأل، فتأتيك المادة النظامية','Ask, get the article itself'],['council','عن المجلس','About the council','تشكيله ومواعيد جلساته','Members and session dates']]],
  [['المتابعة والإحصاءات','Oversight and statistics'],[['admin','لوحات المتابعة','Oversight boards','القسم والكلية والأمانة والجلسة','Department, college, secretariat, session'],['cplan','خطة المجلس','Council plan','الأهداف ومؤشراتها والممارسات','Goals, indicators and practices'],['numbers','الإحصاءات','Statistics','المجلس العلمي بالأرقام','The council in figures'],['kpi','مؤشرات النشر','Publishing indicators','قياس أثر النشر','Measuring publishing impact']]],
  [['عن المنصة','About the platform'],[['plan','مراحل المنصة','Platform phases','مراحل بناء المنصة وتطويرها','Build and development phases']]]
@@ -4518,7 +4323,7 @@ function applyRole(){
 }
 
 const NAV_PARENT={guide:'ready',reward:'manafidh',pubs:'manafidh',leave:'newreq',services:'newreq',forms:'newreq'};
-const SUBNAV=[[['newreq','تقديم طلب جديد','i-plus'],['track','طلباتي','i-list'],['leave','فحص الأهلية','i-check']],[['ready','جاهزية الترقية','i-up'],['guide','دليل الترقية','i-book']],[['manafidh','المجلات المعتمدة','i-journals'],['reward','حاسبة المكافآت','i-calc'],['pubs','الإنتاج العلمي','i-award']]];
+const SUBNAV=[[['newreq','تقديم طلب جديد','i-plus'],['track','طلباتي','i-list'],['leave','فحص الأهلية','i-check']],[['ready','جاهزية الترقية','i-up'],['guide','دليل الترقية','i-book']],[['manafidh','اختر مجلة لبحثك','i-journals'],['reward','حاسبة المكافآت','i-calc'],['pubs','الإنتاج العلمي','i-award']]];
 function subnavMark(p){ document.querySelectorAll('.subnav').forEach(e=>e.remove()); const g=SUBNAV.find(g=>g.some(x=>x[0]===p)); if(!g) return; const sec=$('#p-'+p); if(!sec) return;
   const d=document.createElement('div'); d.className='subnav'; d.setAttribute('role','navigation');
   d.innerHTML=g.map(x=>`<a href="#${x[0]}" class="${x[0]===p?'on':''}"${x[0]===p?' aria-current="page"':''}><svg class="ico s"><use href="#${x[2]}"/></svg>${esc(L(x[1],(typeof EN!=='undefined'&&EN[x[1]])||x[1]))}</a>`).join('');
@@ -5020,7 +4825,7 @@ const CP_AX=[['أثر مستدام','Lasting impact'],['كفاءة ممكّنة'
 /* الأهداف المقترحة: [عنوان، وصف، محور، أهداف المجلس التي يخدمها، مبادرات، مؤشرات، ممارسة مستلهمة] */
 const CP_G=[
  {vis:[['خمس جامعات ضمن أفضل 200 جامعة دولية','Five universities in the global top 200',40],['ثقافة الجزاء مقابل العمل','Reward for work',36]],t:['نشر نوعي في أوعية معتمدة','Quality publishing in approved outlets'],d:['أن يجد العضو المجلة المناسبة لبحثه من القائمة المعتمدة، ويعرف مكافأته قبل أن ينشر.','Faculty find the right approved journal and know the reward before publishing.'],ax:0,serves:[1,4],
-  ini:[['المجلات المعتمدة بموضوع البحث','Journal finder by topic','manafidh'],['حاسبة المكافآت','Reward calculator','reward'],['متابعة الأبحاث تحت التحكيم','Papers under review','manafidh'],['صفحة إنجازات منسوبي الجامعة','Achievements page','pubs']],
+  ini:[['اختر مجلة لبحثك','Find a journal for your paper','manafidh'],['حاسبة المكافآت','Reward calculator','reward'],['متابعة الأبحاث تحت التحكيم','Papers under review','manafidh'],['صفحة إنجازات منسوبي الجامعة','Achievements page','pubs']],
   kpi:[['نسبة بحوث المنسوبين المنشورة في أوعية القائمة المعتمدة','Share of staff papers in approved outlets','عام'],['عدد البحوث والكتب المكافأة سنويًّا','Rewarded papers and books per year','عام']]},
  {vis:[['الجدارة مبدأ أساسي، ويُكافأ المتميزون','Merit; the distinguished are rewarded',65]],t:['استبقاء الكفاءات وتطويرها','Retaining and developing talent'],d:['ألا يفوت عضوًا موعد ترقية أو تفرغ أو اتصال علمي يستحقه.','No member misses a promotion, sabbatical or academic visit they are entitled to.'],ax:0,serves:[3],
   ini:[['دليل الترقية وجاهزيتها','Promotion guide and readiness','ready'],['تقويمي النظامي والتذكير','My dates and reminders','me'],['أهلية التفرغ والاتصال العلمي','Sabbatical and visit eligibility','leave']],
@@ -6949,6 +6754,833 @@ addEventListener('hashchange',()=>setTimeout(ppRoute,0)); addEventListener('DOMC
 if(document.readyState!=='loading'){ ppPage(); setTimeout(ppRoute,60); }
 })();
 
+/* ===================== اختر مجلة لبحثك: محرك المطابقة =====================
+   دوال خالصة (بلا واجهة) تعمل في المتصفح وفي node للاختبار. المبدأ:
+   لا تكفي مشاركة المجلة في مجال واسع؛ الدليل بحوث منشورة فيها تطابق موضوع الباحث الدقيق وطريقته. */
+const JFC=(()=>{
+const N=typeof norm==='function'?norm:require('./engine.js').norm;
+const SA=typeof norm==='function'?null:require('./engine.js');
+const clean=s=>N(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[ʿʾʼ‘’'`]/g,'').replace(/[-–—_/]/g,' ').split(/\s+/).filter(Boolean);
+/* جذع محافظ للمصطلحات الدقيقة: «أصولي» غير «أصول» */
+const stem=w=>{ if(/^[a-z0-9]+$/.test(w)) return w.length>4&&w.endsWith('s')&&!w.endsWith('ss')?w.slice(0,-1):w;
+ for(const p of ['وبال','وال','بال','كال','فال','لل','ال']) if(w.startsWith(p)&&w.length-p.length>=3) return w.slice(p.length); return w; };
+const TK=s=>clean(s).map(stem);
+/* جذع أوسع للكلمات الحرة */
+const TKL=s=>(typeof toks==='function'?toks:SA.toks)(clean(s).join(' '));
+
+/* ---------- معجم الموضوعات الدقيقة: المعرّف، المجال، الاسم، مرادفات عربية، مرادفات إنجليزية، دلائل اسم المجلة ---------- */
+const X=(id,f,ar,a,e,jn,need)=>({id,f,ar,a:a.split('|'),e:e.split('|'),jn:jn?jn.split('|'):[],need:need?need.split('|'):null});
+const LAWW='مسؤولية|المسؤولية|قانون|القانوني|القانونية|نظام|تشريع|تنظيم|تعويض|حقوق|liability|law|legal|regulation|regulatory|accountability';
+const LEX=[
+ // الشريعة
+ X('usul','sharia','أصول الفقه','أصول الفقه|أصول فقه|الأصوليين|الأصوليون|علم الأصول|القياس الأصولي|الخلاف الأصولي|المسائل الأصولية|القواعد الأصولية|حجية قول الصحابي|المصالح المرسلة|سد الذرائع|دلالات الألفاظ|مفهوم المخالفة','usul al fiqh|usul fiqh|ushul fiqh|ushul al fiqh|islamic legal theory|principles of islamic jurisprudence','usul|islamic law|fiqh|shariah|sharia|syariah'),
+ X('qawaid','sharia','القواعد الفقهية','القواعد الفقهية|القاعدة الفقهية','islamic legal maxims|qawaid fiqhiyyah|qawaid al fiqhiyyah|legal maxims in islamic',''),
+ X('maqasid','sharia','مقاصد الشريعة','مقاصد الشريعة|المقاصد الشرعية|الفكر المقاصدي','maqasid al sharia|maqasid al shariah|maqasid shariah|maqasid syariah|objectives of sharia|higher objectives of islamic law','maqasid'),
+ X('ifin','sharia','المعاملات المالية الإسلامية','المصرفية الإسلامية|المالية الإسلامية|التمويل الإسلامي|الصكوك|المصارف الإسلامية|فقه المعاملات المالية','islamic finance|islamic banking|sukuk|islamic financial|shariah compliant','islamic finance|islamic banking|islamic economics|islamic accounting|islamic marketing'),
+ X('fiqhmed','sharia','النوازل الفقهية الطبية','النوازل الطبية|الفقه الطبي|زراعة الأعضاء|أحكام طبية|فقه التداوي','islamic bioethics|islamic medical ethics|fiqh medical|medical fatwa','bioethics'),
+ X('ibadat','sharia','فقه العبادات','أحكام الصلاة|أحكام الزكاة|أحكام الصيام|أحكام الحج|فقه العبادات|أحكام الطهارة','islamic ritual law|fiqh of worship|zakat|hajj rulings|islamic jurisprudence of prayer',''),
+ X('fiqh','sharia','الفقه الإسلامي','الفقه الإسلامي|الفقه المقارن|الأحكام الفقهية|المذهب الحنبلي|المذهب المالكي|المذهب الشافعي|المذهب الحنفي','islamic jurisprudence|islamic law|fiqh','islamic law|fiqh|shariah|sharia|syariah'),
+ X('hadith','sharia','الحديث وعلومه','الحديث النبوي|علوم الحديث|مصطلح الحديث|تخريج الأحاديث|السنة النبوية|الجرح والتعديل','hadith|prophetic tradition|hadith studies|sunnah','hadith|sunnah'),
+ X('quran','sharia','التفسير وعلوم القرآن','علوم القرآن|التفسير|القراءات القرآنية|الإعجاز القرآني|مناهج المفسرين','quranic studies|quran exegesis|tafsir|quranic','quran|quranic|tafsir'),
+ X('aqida','sharia','العقيدة والمذاهب المعاصرة','العقيدة الإسلامية|علم الكلام|الفرق والمذاهب|المذاهب الفكرية|توحيد','islamic theology|kalam|islamic creed|aqidah','theology'),
+ // القانون
+ X('admlaw','law','القانون الإداري','القانون الإداري|العقود الإدارية|القضاء الإداري|المرافق العامة|الوظيفة العامة','administrative law|administrative judiciary|administrative contract','administrative law|public law'),
+ X('crimlaw','law','القانون الجنائي','القانون الجنائي|الجرائم|العقوبة|المسؤولية الجنائية|الإجراءات الجزائية|الجزائي','criminal law|criminal liability|penal|criminal procedure|criminal justice','criminal law|criminal justice|criminology'),
+ X('cyber','law','الجرائم المعلوماتية','الجرائم المعلوماتية|الجرائم الإلكترونية|الجريمة السيبرانية','cybercrime|cyber crime|computer crime','cybercrime|cyber'),
+ X('privacy','law','حماية البيانات الشخصية','حماية البيانات|البيانات الشخصية|الخصوصية الرقمية','data protection|personal data|information privacy|gdpr','data protection|privacy|information law|computer law'),
+ X('ailaw','law','الذكاء الاصطناعي والقانون','الذكاء الاصطناعي','artificial intelligence|ai systems|autonomous systems','artificial intelligence and law|law and technology|computer law|technology law',LAWW),
+ X('comlaw','law','القانون التجاري والشركات','القانون التجاري|نظام الشركات|الإفلاس|الأوراق التجارية|حوكمة الشركات|السوق المالية','commercial law|company law|corporate law|bankruptcy law|corporate governance|securities regulation','commercial law|business law|corporate law|company law'),
+ X('civlaw','law','القانون المدني والعقود','القانون المدني|نظرية العقد|المسؤولية المدنية|المعاملات المدنية|التعويض عن الضرر','civil law|contract law|tort liability|civil liability|civil code','civil law|private law|contract law'),
+ X('arbit','law','التحكيم وتسوية المنازعات','التحكيم التجاري|التحكيم الدولي|الوساطة|تسوية المنازعات','arbitration|alternative dispute resolution|mediation law','arbitration|dispute'),
+ X('intlaw','law','القانون الدولي','القانون الدولي|المعاهدات|القانون الإنساني|المنظمات الدولية|حقوق الإنسان','international law|humanitarian law|human rights law|treaty law','international law|human rights'),
+ X('iplaw','law','الملكية الفكرية','الملكية الفكرية|براءة الاختراع|حقوق المؤلف|العلامة التجارية','intellectual property|patent law|copyright law|trademark law','intellectual property'),
+ X('lablaw','law','نظام العمل','قانون العمل|نظام العمل|العقد العمالي|التأمينات الاجتماعية','labour law|labor law|employment law','labour law|labor law|employment law'),
+ // الطب والصحة
+ X('diabetes','medicine','السكري','السكري|داء السكري|مرضى السكري','diabetes|diabetic|glycemic control|type 2 diabetes','diabetes|diabetology'),
+ X('obesity','medicine','السمنة','السمنة|زيادة الوزن','obesity|overweight|bariatric','obesity'),
+ X('htn','medicine','ارتفاع ضغط الدم','ارتفاع ضغط الدم|ضغط الدم','hypertension|blood pressure','hypertension'),
+ X('cardio','medicine','أمراض القلب','أمراض القلب|قصور القلب|الشرايين التاجية|الجلطة القلبية','cardiovascular disease|heart failure|coronary artery|myocardial infarction','cardiology|cardiovascular|heart'),
+ X('cancer','medicine','الأورام','السرطان|الأورام|سرطان الثدي|سرطان القولون','cancer|tumor|oncology|carcinoma','cancer|oncology|tumor'),
+ X('mental','medicine','الصحة النفسية','الاكتئاب|القلق|الصحة النفسية|الاضطرابات النفسية|الاحتراق الوظيفي','depression|anxiety|mental health|burnout|psychological distress','mental health|psychiatry'),
+ X('infect','medicine','العدوى ومقاومة المضادات','مقاومة المضادات|المضادات الحيوية|العدوى|الأمراض المعدية','antimicrobial resistance|antibiotic resistance|infectious disease|infection control','infectious|infection|antimicrobial'),
+ X('preg','medicine','الحمل وصحة الأم','الحمل|الولادة|صحة الأم','pregnancy|maternal health|obstetric','obstetrics|maternal|pregnancy'),
+ X('peds','medicine','طب الأطفال','طب الأطفال|صحة الطفل|حديثي الولادة','pediatric|paediatric|child health|neonatal','pediatrics|paediatrics|child health|neonatology'),
+ X('dental','dentistry','صحة الفم والأسنان','تسوس الأسنان|زراعة الأسنان|صحة الفم|تقويم الأسنان|علاج العصب','dental caries|dental implant|oral health|orthodontic|endodontic|periodontal','dental|dentistry|oral'),
+ X('nursing','nursing','التمريض','التمريض|الممرضين|الرعاية التمريضية','nursing|nurses|nursing care','nursing'),
+ X('physio','ams','العلاج الطبيعي والتأهيل','العلاج الطبيعي|التأهيل|إعادة التأهيل','physical therapy|physiotherapy|rehabilitation','physiotherapy|physical therapy|rehabilitation'),
+ X('pharm','pharmacy','الصيدلة وتوصيل الدواء','توصيل الدواء|الصيدلة|الأدوية|الآثار الدوائية','drug delivery|pharmacology|pharmacokinetics|adverse drug','pharmacy|pharmaceutical|pharmacology|drug delivery'),
+ X('pcare','medicine','الرعاية الصحية الأولية','الرعاية الصحية الأولية|الرعاية الأولية','primary care|primary health care','primary care|family medicine'),
+ X('pubh','ph','الصحة العامة','الصحة العامة|الوبائيات|التوعية الصحية','public health|epidemiology|health promotion','public health|epidemiology'),
+ // الهندسة والعلوم والحاسب
+ X('concrete','eng','الخرسانة ومواد البناء','الخرسانة|الإسمنت|الخرسانة المسلحة|مواد البناء','concrete|cement|reinforced concrete|mortar|cementitious','concrete|cement|construction materials|building materials'),
+ X('geopoly','eng','الخرسانة الجيوبوليمرية','الجيوبوليمر|خرسانة جيوبوليمرية','geopolymer|alkali activated','concrete|cement|construction'),
+ X('struct','eng','الهندسة الإنشائية','الزلازل|الهياكل الإنشائية|المنشآت|التحليل الإنشائي','structural engineering|seismic|structural health monitoring|earthquake engineering','structural|structures|earthquake'),
+ X('solar','eng','الطاقة الشمسية','الطاقة الشمسية|الخلايا الشمسية|الألواح الشمسية','solar energy|photovoltaic|solar cell|solar thermal','solar|photovoltaic|renewable energy'),
+ X('water','eng','معالجة المياه وتحليتها','معالجة المياه|تحلية المياه|مياه الصرف','water treatment|desalination|wastewater','water|desalination'),
+ X('corro','eng','التآكل','التآكل|مقاومة التآكل','corrosion','corrosion'),
+ X('nano','science','المواد النانوية','المواد النانوية|تقنية النانو|الجسيمات النانوية','nanomaterial|nanoparticle|nanotechnology|nanocomposite','nano'),
+ X('heat','eng','انتقال الحرارة','انتقال الحرارة|المبادلات الحرارية','heat transfer|heat exchanger|nanofluid','heat transfer|thermal'),
+ X('traffic','eng','هندسة النقل','المرور|النقل|الحوادث المرورية','traffic|transportation engineering|road safety','transportation|traffic'),
+ X('ml','cs','تعلّم الآلة','تعلم الآلة|التعلم العميق|الشبكات العصبية','machine learning|deep learning|neural network','machine learning|artificial intelligence|neural'),
+ X('nlpar','cs','معالجة اللغة العربية','معالجة اللغة العربية|معالجة اللغات الطبيعية','arabic natural language processing|natural language processing|arabic nlp','language processing|computational linguistics'),
+ X('cysec','cs','الأمن السيبراني','الأمن السيبراني|أمن المعلومات|كشف التسلل','cybersecurity|information security|intrusion detection|network security','security|cybersecurity'),
+ X('iot','cs','إنترنت الأشياء','إنترنت الأشياء','internet of things|iot','internet of things|sensor'),
+ X('vision','cs','الرؤية الحاسوبية','الرؤية الحاسوبية|معالجة الصور','computer vision|image processing|image segmentation','computer vision|image'),
+ // الأعمال والتربية والآداب والتصميم
+ X('account','business','المحاسبة والمراجعة','المحاسبة|المراجعة المالية|التدقيق|القوائم المالية','accounting|auditing|financial reporting','accounting|auditing'),
+ X('finance','business','المالية والاستثمار','الاستثمار|الأسواق المالية|التمويل|المخاطر المالية','finance|stock market|investment|financial risk','finance|financial'),
+ X('market','business','التسويق','التسويق|سلوك المستهلك|العلامة','marketing|consumer behavior|consumer behaviour|brand','marketing|consumer'),
+ X('hr','business','إدارة الموارد البشرية','الموارد البشرية|الرضا الوظيفي|القيادة|الأداء الوظيفي','human resource management|job satisfaction|leadership|employee performance','human resource|management|leadership'),
+ X('entre','business','ريادة الأعمال','ريادة الأعمال|المشاريع الناشئة','entrepreneurship|startups|small business','entrepreneurship|small business'),
+ X('tour','business','السياحة','السياحة|الضيافة','tourism|hospitality','tourism|hospitality'),
+ X('elearn','edu','التعليم الإلكتروني','التعليم الإلكتروني|التعلم عن بعد|التعليم الرقمي','e learning|online learning|distance education|blended learning','e learning|educational technology|distance'),
+ X('teach','edu','المناهج وطرق التدريس','طرق التدريس|المناهج|استراتيجيات التدريس|التحصيل الدراسي','teaching methods|curriculum|instructional strategy|academic achievement','education|teaching|curriculum'),
+ X('sped','edu','التربية الخاصة','التربية الخاصة|صعوبات التعلم|التوحد|الإعاقة','special education|learning disabilities|autism','special education|disability|autism'),
+ X('arling','arts','اللغويات العربية','النحو|الصرف|البلاغة|اللسانيات|الدلالة','arabic linguistics|arabic grammar|arabic rhetoric','arabic|linguistics'),
+ X('lit','arts','الأدب والنقد','الأدب العربي|النقد الأدبي|الرواية|الشعر','arabic literature|literary criticism|arabic novel|arabic poetry','literature|literary'),
+ X('elt','arts','تعليم اللغة الإنجليزية','تعليم الإنجليزية|متعلمي الإنجليزية','english language teaching|efl learners|second language acquisition','english|language teaching|tesol'),
+ X('transl','arts','الترجمة','الترجمة|دراسات الترجمة','translation studies|translator|machine translation','translation|translator'),
+ X('hist','arts','التاريخ','التاريخ الإسلامي|تاريخ المملكة|التاريخ الحديث','islamic history|saudi history|modern history|historiography','history'),
+ X('geo','arts','الجغرافيا','الجغرافيا|نظم المعلومات الجغرافية','geography|geographic information system|gis','geography|geographic'),
+ X('soc','arts','علم الاجتماع والخدمة الاجتماعية','علم الاجتماع|الخدمة الاجتماعية|الأسرة','sociology|social work|family studies','sociology|social work|family'),
+ X('psy','arts','علم النفس','علم النفس|السلوك|الدافعية','psychology|motivation|personality','psychology|psychological'),
+ X('media','arts','الإعلام والاتصال','الإعلام|الصحافة|وسائل التواصل الاجتماعي','journalism|media studies|social media','media|journalism|communication'),
+ X('arch','arch','العمارة والتخطيط','العمارة|التخطيط العمراني|المباني التراثية','architecture|urban planning|built environment|heritage buildings','architecture|urban|planning|built environment'),
+ X('design','design','التصميم','التصميم الداخلي|التصميم الجرافيكي|تصميم الأزياء','interior design|graphic design|fashion design','design'),
+];
+const LEXID=Object.fromEntries(LEX.map(x=>[x.id,x]));
+
+/* المجال ← فئات القوائم (للمجلات «القريبة» فقط، ولا تكفي وحدها لترشيح) */
+const FIELD_CATS={
+ sharia:/religious studies|islamic|theology|\blaw\b/i, law:/\blaw\b|criminology|political science/i,
+ medicine:/medicine|medical|health|cardio|oncolog|endocrin|pediatric|psychiatr|surgery|immunolog|infectious/i,
+ dentistry:/dent|oral/i, nursing:/nursing/i, ams:/rehabilitation|physical therapy|health professions|radiolog/i, pharmacy:/pharm/i, ph:/public health|public, environmental|epidemiolog/i,
+ eng:/engineering|materials|construction|building|energy|water|mechanic/i, science:/chemistry|physics|materials|biology|mathematics|geolog/i, cs:/computer|artificial intelligence|information systems/i,
+ business:/business|management|accounting|finance|economics|marketing|tourism/i, edu:/education/i,
+ arts:/arts and humanities|linguistics|literature|history|sociology|psychology|communication|geography|social/i, arch:/architecture|urban|building/i, design:/design|visual arts/i };
+const FIELD_AR={sharia:'الشريعة',law:'القانون',medicine:'الطب',dentistry:'طب الأسنان',nursing:'التمريض',ams:'العلوم الطبية التطبيقية',pharmacy:'الصيدلة',ph:'الصحة العامة',eng:'الهندسة',science:'العلوم',cs:'الحاسب',business:'الأعمال',edu:'التربية',arts:'الآداب والعلوم الإنسانية',arch:'العمارة والتخطيط',design:'التصميم'};
+
+/* ---------- نوع العمل ---------- */
+const TYPES={
+ original:{ar:'بحث أصيل'},
+ tahqiq:{ar:'تحقيق نص تراثي',
+   q:['مخطوط','مخطوطة','"دراسة وتحقيق"','"تحقيق ودراسة"','manuscript','"critical edition"'],
+   m:['مخطوط','مخطوطة','دراسة وتحقيق','تحقيق ودراسة','تحقيق ودراسه','تحقيق كتاب','تحقيق رسالة','تحقيق النص','تحقيق جزء','محققا','تحقيقا ودراسة','manuscript','critical edition','textual edition','codicology']},
+ review:{ar:'مراجعة علمية', q:['"systematic review"','"literature review"','"مراجعة منهجية"','"meta analysis"'], m:['systematic review','literature review','meta analysis','scoping review','narrative review','مراجعة منهجية','مراجعة أدبيات']},
+ case:{ar:'دراسة حالة', q:['"case study"','"case report"','"دراسة حالة"','"تقرير حالة"'], m:['case study','case report','case series','دراسة حالة','تقرير حالة','تعليق على حكم']},
+};
+const TYPES_BY_FIELD={sharia:['original','tahqiq','review'],arts:['original','tahqiq','review','case'],law:['original','case','review'],
+ medicine:['original','review','case'],dentistry:['original','review','case'],nursing:['original','review','case'],ams:['original','review','case'],pharmacy:['original','review','case'],ph:['original','review','case'],
+ business:['original','case','review'],edu:['original','case','review']};
+const typesFor=f=>(TYPES_BY_FIELD[f]||['original','review','case']);
+
+const GENERIC=new Set(TK('دراسة بحث تحليل تحليلية تطبيقية مقارنة نظرية أثر دور مدى واقع ضوء نحو من في على عن إلى بين حول وفق خلال المعاصرة المعاصر الإسلامية الإسلامي الشرعية العربية السعودية المملكة نموذجا أنموذجا تحقيق مخطوط مخطوطة كتاب رسالة مسألة مسائل أحكام حكم '+
+ 'خلاف قول أثره السعودي السعودية المدنية العامة الخاصة فروع نظام النظام عند لدى containing among attending adults patients effect effects properties using '+
+ 'a an the of and in on for to with by from study analysis analytical applied comparative effect role impact toward using based approach case review research new among between saudi arabia islamic manuscript edition critical evaluation assessment'));
+
+/* ---------- البحث في النص ---------- */
+const PREFIX=/^[وبلفك]/;
+function hasPhrase(tk, term, f=TK){ // tk: رموز النص، term: عبارة
+ const p=f(term); if(!p.length) return false;
+ outer: for(let i=0;i<=tk.length-p.length;i++){
+  for(let k=0;k<p.length;k++){ const t=tk[i+k], w=p[k]; if(t===w) continue; if(k===0 && t.length===w.length+1 && PREFIX.test(t) && t.slice(1)===w) continue; continue outer; }
+  return true;
+ }
+ return false;
+}
+const hasAny=(tk,terms,f)=>terms.some(t=>hasPhrase(tk,t,f));
+const views=s=>({s:TK(s),l:TKL(s)});
+const gHas=(v,g)=>g.word?hasAny(v.l,g.terms,TKL):hasAny(v.s,g.terms,TK);
+
+/* ---------- فهم البحث من النص ---------- */
+function detectType(title,all){
+ const t=TK(title), a=TK(all);
+ if(hasAny(a,['دراسة وتحقيق','تحقيق ودراسة','تحقيق مخطوط','تحقيق مخطوطة','تحقيق كتاب','تحقيق رسالة','تحقيق جزء','مخطوط','مخطوطة','critical edition','manuscript'])) return 'tahqiq';
+ if(hasAny(a,['systematic review','meta analysis','scoping review','literature review','مراجعة منهجية','مراجعة علمية'])) return 'review';
+ if(hasAny(t,['case study','case report','دراسة حالة','تقرير حالة'])) return 'case';
+ return 'original';
+}
+function analyze(title,kw,abs){
+ const tT=TK(title), tK=TK(kw||''), tA=TK(abs||'');
+ const hits=[];
+ for(const x of LEX){
+  let w=0, spec=0;
+  for(const term of [...x.a,...x.e]){
+   const n=TK(term).length;
+   const inT=hasPhrase(tT,term), inK=hasPhrase(tK,term), inA=hasPhrase(tA,term);
+   const s=(inT?3:0)+(inK?3:0)+(inA?1:0); if(s){ w=Math.max(w,s); spec=Math.max(spec,n); }
+  }
+  if(w && x.need && !hasAny(tT.concat(['#'],tK,['#'],tA),x.need)) w=0;
+  if(w) hits.push({x,w:x.need?w+1:w,spec});
+ }
+ // «الفقه الإسلامي» العام يتأخر أمام التخصص الأدق
+ const broad=new Set(['fiqh','pubh','teach','psy','nursing','concrete','civlaw','pcare']);
+ hits.sort((a,b)=>(broad.has(a.x.id)?1:0)-(broad.has(b.x.id)?1:0) || b.w-a.w || b.spec-a.spec);
+ const words=[], seen=new Set();
+ String((title+' '+(kw||''))).split(/[\s،,;؛.:()\[\]«»"']+/).forEach(w=>{ const k=TK(w).join(' '); if(!k||k.length<3||GENERIC.has(k)||(k[0]==='و'&&GENERIC.has(k.slice(1)))||seen.has(k)||/^\d+$/.test(k)) return; seen.add(k); words.push(w); });
+ const all=[title,kw,abs].join(' ');
+ const arabic=(title.match(/[\u0600-\u06FF]/g)||[]).length > (title.match(/[A-Za-z]/g)||[]).length;
+ return { lex:hits.slice(0,3).map(h=>h.x.id), words:words.slice(0,6), type:detectType(title,all), lang:arabic?'ar':'en' };
+}
+/* مجموعات المطابقة: الأولى هي الموضوع الأساس، وما بعدها يضيّقه */
+function buildGroups(spec, an){
+ const groups=[]; const main=LEXID[spec];
+ if(main){ groups.push({label:main.ar, terms:[...main.a,...main.e], lex:main.id}); if(main.need) groups.push({label:'الجانب القانوني', terms:main.need, req:true}); }
+ else if(spec && spec.trim()) groups.push({label:spec.trim(), terms:spec.split(/[|،,؛;]/).map(s=>s.trim()).filter(Boolean)});
+ for(const id of an.lex){ if(main&&id===main.id) continue; if(main&&id==='fiqh'&&main.f==='sharia') continue; if(main&&main.need&&(id==='civlaw'||id==='ml')) continue; const x=LEXID[id]; groups.push({label:x.ar, terms:[...x.a,...x.e], lex:id}); }
+ const covered=TK(groups.flatMap(g=>g.terms).join(' '));
+ const rest=an.words.filter(w=>{ const k=TK(w)[0]; return k&&!covered.includes(k); });
+ if(!groups.length && rest.length){ groups.push({label:rest[0], terms:[rest[0]]}); rest.shift(); }
+ rest.slice(0,4).forEach(w=>groups.push({label:w, terms:[w], word:true}));
+ if(groups[0]&&!main&&!(spec&&spec.trim())) groups[0].word=true;
+ return groups.slice(0,6);
+}
+
+/* ---------- طلبات البيانات (OpenAlex) ---------- */
+const SINCE='2020-01-01';
+const q1=t=>{ const s=String(t).replace(/[,|()"&!]/g,' ').replace(/\s+/g,' ').trim(); return s.includes(' ')?`"${s}"`:s; };
+const orq=list=>[...new Set(list.map(q1).filter(Boolean))].slice(0,12).join(' OR ');
+const SEL='id,display_name,publication_year,cited_by_count,primary_location,abstract_inverted_index,language,type,doi';
+const wurl=(filter,extra='')=>`/works?filter=${filter}&per-page=100&select=${SEL}${extra}`;
+const tas=expr=>`title_and_abstract.search:${encodeURIComponent(expr)}`;
+function queries(P){
+ const [g0,...rest]=P.groups; if(!g0) return [];
+ const req=rest.find(g=>g.req);
+ const base=`(${orq(g0.terms)})`+(req?` AND (${orq(req.terms)})`:''), since=`,from_publication_date:${SINCE}`, out=[];
+ const tm=TYPES[P.type]&&TYPES[P.type].q;
+ const sec=rest.filter(g=>!g.req).flatMap(g=>g.terms).slice(0,12);
+ if(tm) out.push(wurl(tas(`${base} AND (${tm.join(' OR ')})`)+since));
+ if(sec.length) out.push(wurl(tas(`${base} AND (${orq(sec)})`)+since));
+ out.push(wurl(tas(base)+since));
+ return out;
+}
+/* بحث مقيَّد بمجلات مرشحة من القوائم (بأرقامها المعيارية) */
+function issnQueries(P, issns){
+ const g0=P.groups[0]; if(!g0||!issns.length) return [];
+ const req=P.groups.find(g=>g.req), out=[];
+ for(let k=0;k<issns.length&&k<100;k+=50) out.push(wurl(`primary_location.source.issn:${issns.slice(k,k+50).join('|')},from_publication_date:${SINCE},`+tas(`(${orq(g0.terms)})`+(req?` AND (${orq(req.terms)})`:''))));
+ return out;
+}
+function absText(inv){ if(!inv) return ''; const a=[]; for(const [w,ps] of Object.entries(inv)) for(const p of ps) if(p<400) a[p]=w; return a.filter(Boolean).join(' '); }
+
+/* قوة صلة العمل الواحد: 2 مطابقة قريبة، 1 صلة جزئية، 0 لا تُعرض دليلًا */
+function matchWork(P, w){
+ const t=views(w.display_name||''), a=views((w.display_name||'')+' . '+absText(w.abstract_inverted_index));
+ const g0=P.groups[0]; if(!g0) return {lv:0};
+ const rest=P.groups.slice(1).filter(g=>!g.req), req=P.groups.find(g=>g.req);
+ const inT=gHas(t,g0), inA=inT||gHas(a,g0);
+ if(!inA || (req&&!gHas(a,req))) return {lv:0};
+ const others=rest.filter(g=>gHas(a,g)), othersT=rest.filter(g=>gHas(t,g));
+ const tm=TYPES[P.type]&&TYPES[P.type].m, meth=tm?hasAny(a.s,tm):null;
+ let lv=0;
+ if(req){ const both=inT&&gHas(t,req); if(tm) lv=meth&&inT?2:1; else lv=both||(inT&&others.length)?2:1; }
+ else if(!g0.word){ // موضوع معروف
+  const narrowed=others.length>0;
+  if(tm) lv=(meth&&(inT||narrowed))?2:(inT||meth)?1:0;
+  else lv=(inT&&(narrowed||!rest.length))||(narrowed&&othersT.length>0)?2:(inT||narrowed)?1:0;
+ } else { // كلمات حرة: لا تكفي كلمة واحدة
+  const n=1+others.length, nt=(inT?1:0)+othersT.length;
+  if(!rest.length) lv=inT?(tm&&!meth?1:2):1;
+  else if(tm) lv=(meth&&n>=2&&nt>=1)?2:(meth&&nt>=1)||(n>=2&&nt>=1)?1:0;
+  else lv=(n>=3&&nt>=2)?2:(n>=2&&nt>=1)?1:0;
+ }
+ return {lv, meth:!!meth, inT, narrowed:others.map(g=>g.label)};
+}
+
+/* ---------- الترتيب ---------- */
+let ALT={}; // معرّفات قديمة لمجلة دُمج سجلاها
+const setAlt=m=>{ ALT=m||{}; };
+const issnsOf=j=>[j.issn,j.eissn,...(ALT[j.issn]||ALT[j.eissn]||[])].filter(x=>/^\d{4}-\d{3}[\dX]$/.test(x||''));
+function indexByIssn(journals){ const m=new Map(); for(const j of journals) for(const s of issnsOf(j)) if(!m.has(s)) m.set(s,j); return m; }
+function jnHit(P,j){ // اسم المجلة نفسه متخصص في الموضوع
+ const g0=P.groups[0]; if(!g0) return null; const x=g0.lex&&LEXID[g0.lex]; const v=views(j.name);
+ if(!g0.word && !P.groups.some(g=>g.req) && gHas(v,g0)) return 'exact';
+ if(x&&x.jn.length&&hasAny(v.s,x.jn)) return 'near';
+ return null;
+}
+/* مرشحو القوائم للبحث المقيَّد: أسماؤهم متخصصة، ثم مجلات فئة المجال */
+function localCandidates(P, journals, field){
+ const re=FIELD_CATS[field]; const named=[], cat=[];
+ for(const j of journals){ if(!issnsOf(j).length) continue; if(jnHit(P,j)) named.push(j); else if(re && re.test(j.subjects||'')) cat.push(j); }
+ const rank=j=>(j.approved?0:10)+({Q1:1,Q2:2,Q3:3,Q4:4}[j.q]||5);
+ cat.sort((a,b)=>rank(a)-rank(b)||(b.cs||0)-(a.cs||0));
+ // المجلات العربية الأسماء أولًا حين يكون البحث عربيًّا
+ if(P.lang==='ar') cat.sort((a,b)=>(/^(al[ -]|majal|dirasat|journal of islamic|islamic)/i.test(b.name)?1:0)-(/^(al[ -]|majal|dirasat|journal of islamic|islamic)/i.test(a.name)?1:0));
+ return {named, cat};
+}
+function collect(P, journals, works){
+ const idx=indexByIssn(journals), ev=new Map(), done=new Set(), outside=new Map();
+ for(const w of works){ if(done.has(w.id)) continue; done.add(w.id);
+  const m=matchWork(P,w); if(!m.lv) continue;
+  const src=w.primary_location&&w.primary_location.source; if(!src) continue;
+  const iss=[src.issn_l,...(src.issn||[])].filter(Boolean); let j=null; for(const s of iss){ if(idx.has(s)){ j=idx.get(s); break; } }
+  if(!j){ if(src.type==='journal'){ const o=outside.get(src.id)||{name:src.display_name,n:0}; o.n++; outside.set(src.id,o); } continue; }
+  let e=ev.get(j.id); if(!e) ev.set(j.id,e={close:[],rel:[],src:src.id});
+  const item={title:w.display_name, year:w.publication_year, cites:w.cited_by_count||0, url:w.doi||(w.primary_location&&w.primary_location.landing_page_url)||w.id, lv:m.lv, meth:m.meth, inT:m.inT, lang:w.language, type:w.type};
+  (m.lv===2?e.close:e.rel).push(item);
+ }
+ return {ev, outside:[...outside.values()].sort((a,b)=>b.n-a.n)};
+}
+const TIERS={3:'صلة مباشرة بموضوعك',2:'صلة جزئية',1:'قريبة من تخصصك',0:'في المجال العام فقط'};
+function tierOf(e, hit){
+ const c=e?e.close.length:0, r=e?e.rel.length:0;
+ if(c>=2 || (c>=1&&hit)) return 3;
+ if(c>=1 || r>=2 || (r>=1&&hit)) return 2;
+ if(hit || r===1) return 1;
+ return 0;
+}
+const QN={Q1:1,Q2:2,Q3:3,Q4:4};
+function rank(P, journals, ev, opt={}){
+ const out=[];
+ for(const j of journals){
+  const e=ev.get(j.id), hit=jnHit(P,j); let tier=tierOf(e,hit);
+  if(!tier){ if(!opt.expand) continue; const re=FIELD_CATS[opt.field]; if(!(re&&re.test(j.subjects||''))) continue; }
+  if(P.goal==='promo'&&!j.approved) continue;
+  if(P.goal==='reward'&&!j.award) continue;
+  if(P.goal==='both'&&!j.approved) continue;
+  const rel=(e?e.close.length*3+e.rel.length:0)+(hit==='exact'?2:hit?1:0);
+  out.push({j,e:e||{close:[],rel:[]},hit,tier,rel});
+ }
+ const merit=x=>(P.goal==='both'&&x.j.award?-10:0)+(P.goal==='reward'?(x.j.code||'Z').charCodeAt(0)-65:0)+(QN[x.j.q]||5);
+ out.sort((a,b)=>b.tier-a.tier || b.rel-a.rel || merit(a)-merit(b) || (b.j.cs||0)-(a.j.cs||0));
+ return out;
+}
+/* اللغة والرسوم: لا يُفترض التوافق عند غياب المعلومة */
+function langStatus(P, facts, share){
+ if(facts&&facts.lang&&facts.lang.v){ const has=String(facts.lang.v).split(/[,،\s]+/).includes(P.lang); return {k:has?'ok':'no', src:'doc'}; }
+ if(share&&share.total>=20){ const p=share.mine/share.total; if(p>=0.1) return {k:'seen',p}; if(p<0.02) return {k:'none',p}; return {k:'few',p}; }
+ return {k:'unknown'};
+}
+function feeStatus(facts, apc){
+ if(facts&&facts.fee&&facts.fee.v!==''&&facts.fee.v!=null){ const v=+facts.fee.v; if(!isNaN(v)) return {k:v===0?'free':'paid', usd:v, src:'doc'}; }
+ if(apc>0) return {k:'paid', usd:apc, src:'oa'};
+ return {k:'unknown'};
+}
+const feeOk=(P,f)=> !(f.k==='paid' && (P.fee==='free' || (P.fee==='limit' && P.limit>0 && f.usd>P.limit)));
+const langBlocks=(P,l)=> !P.translate && (l.k==='no'||l.k==='none');
+
+
+/* ---------- خط التنفيذ الكامل (تستعمله الواجهة والاختبار) ---------- */
+const bare=u=>String(u||'').split('/').pop();
+async function enrich(P, items, get, facts){
+ const need=items.filter(x=>!x.enriched); if(!need.length) return;
+ const iss=[...new Set(need.flatMap(x=>issnsOf(x.j).slice(0,1)))].slice(0,50);
+ let srcs=[]; if(iss.length){ try{ srcs=(await get(`/sources?filter=issn:${iss.join('|')}&per-page=100&select=id,issn,apc_usd,homepage_url,is_in_doaj`)).results||[]; }catch(e){} }
+ for(const x of need){ const s=srcs.find(s=>(s.issn||[]).some(n=>issnsOf(x.j).includes(n))); if(s){ x.src=bare(s.id); x.apc=s.apc_usd; x.home=s.homepage_url; x.doaj=s.is_in_doaj; } else if(x.e.src) x.src=bare(x.e.src); }
+ const ids=need.map(x=>x.src).filter(Boolean); const tot=new Map(), mine=new Map(); let okLang=false;
+ if(ids.length){ try{
+   const f=`primary_location.source.id:${ids.join('|')},from_publication_date:${SINCE}`;
+   const [a,b]=await Promise.all([get(`/works?filter=${f}&group_by=primary_location.source.id`), get(`/works?filter=${f},language:${P.lang}&group_by=primary_location.source.id`)]);
+   for(const r of a.group_by||[]) tot.set(bare(r.key),r.count); for(const r of b.group_by||[]) mine.set(bare(r.key),r.count); okLang=true;
+ }catch(e){} }
+ for(const x of need){ const fx=facts&&facts(x.j); const share=okLang&&x.src&&tot.has(x.src)?{total:tot.get(x.src),mine:mine.get(x.src)||0}:null;
+  x.share=share; x.lang=langStatus(P,fx,share); x.fee=feeStatus(fx,x.apc); x.enriched=true; }
+}
+const worksOf=r=>(r&&r.results)||[];
+function split(P, ranked){
+ const main=[], otherLang=[], overFee=[];
+ for(const x of ranked){ if(x.lang&&langBlocks(P,x.lang)) otherLang.push(x); else if(x.fee&&!feeOk(P,x.fee)) overFee.push(x); else main.push(x); }
+ return {ranked,main,otherLang,overFee};
+}
+async function search(P, journals, get, opt={}){
+ let works=[], failed=0, sent=0, err=null;
+ if(!opt.local){
+  const c=localCandidates(P,journals,opt.field);
+  const iss=[...new Set([...c.named,...c.cat].map(j=>issnsOf(j)[0]))].slice(0,100);
+  const urls=[...queries(P),...issnQueries(P,iss)];
+  const res=await Promise.all(urls.map(u=>get(u).then(worksOf,e=>{ failed++; err=e; return []; })));
+  works=res.flat(); sent=urls.length;
+ }
+ const offline=!!opt.local||(sent>0&&failed===sent);
+ const {ev,outside}=collect(P,journals,works);
+ const ranked=rank(P,journals,ev,opt), facts=opt.facts;
+ if(!offline) await enrich(P,ranked.slice(0,24),get,facts);
+ for(const x of ranked) if(!x.enriched){ const fx=facts&&facts(x.j); x.lang=langStatus(P,fx,null); x.fee=feeStatus(fx,null); }
+ return { ...split(P,ranked), ev, outside, offline, partial:failed>0&&!offline, err, scanned:new Set(works.map(w=>w.id)).size };
+}
+
+return {setAlt,search,enrich,split,LEX,LEXID,FIELD_CATS,FIELD_AR,TYPES,typesFor,TK,TKL,views,gHas,hasPhrase,analyze,buildGroups,queries,issnQueries,matchWork,absText,indexByIssn,issnsOf,jnHit,localCandidates,collect,rank,tierOf,TIERS,langStatus,feeStatus,feeOk,langBlocks,SINCE,orq};
+})();
+
+/* ===================== اختر مجلة لبحثك: الواجهة ===================== */
+const JF_DEF={title:'',abs:'',kw:'',spec:'',specTouched:false,type:'',typeTouched:false,lang:'',langTouched:false,tr:false,goal:'promo',fee:'any',limit:'',past:'',expand:false,local:false,terms:'',more:'',fq:[],fi:'',fc:'',oa:false,sort:'near'};
+let JF=Object.assign({},JF_DEF,store.get('jf_form',{}));
+let JF_P=null, JF_R=null, JF_SHOWN=5, JF_EX='near', JF_DIR=null, JF_SEQ=0;
+const jfSave=()=>store.set('jf_form',JF);
+const JF_LANGS={ar:'العربية',en:'الإنجليزية',fr:'الفرنسية',tr:'التركية',id:'الإندونيسية',ms:'الملايوية',fa:'الفارسية'};
+const JF_GOALS={promo:'الترقية',reward:'مكافأة النشر',both:'الترقية ومكافأة النشر',explore:'الاستكشاف العلمي'};
+const JF_FACTS=(typeof COUNCIL_RAW!=='undefined'&&COUNCIL_RAW&&COUNCIL_RAW.facts)||{};
+JFC.setAlt((typeof COUNCIL_RAW!=='undefined'&&COUNCIL_RAW&&COUNCIL_RAW.alt)||{});
+const jfFacts=j=>{ for(const s of JFC.issnsOf(j)) if(JF_FACTS[s]) return JF_FACTS[s]; return null; };
+const jfFv=(j,k)=>{ const f=jfFacts(j); return f&&f[k]&&f[k].v!==''&&f[k].v!=null?f[k]:null; };
+const jfKey=j=>JFC.issnsOf(j)[0]||j.name;
+const jfByKey=k=>JOURNALS.find(j=>JFC.issnsOf(j).includes(k)||j.name===k);
+const jfSafe=u=>/^https?:\/\//i.test(String(u||''))?String(u):'';
+const jfLink=(u,t,cls)=>jfSafe(u)?`<a class="${cls||''}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t}</a>`:'';
+const jfOnServer=()=>!!window.RT_STORE;
+
+/* ---------- فهم المدخلات ---------- */
+function jfField(an,spec){ const x=JFC.LEXID[spec]; if(x) return x.f;
+ const v=conceptsOf([JF.title,JF.kw,spec].join(' '),1,{}); const top=Object.entries(v).sort((a,b)=>b[1]-a[1])[0];
+ if(top){ const c=CONCEPT_BY_ID[top[0]]; if(c&&c.col&&c.col[0]) return top[0]==='law'?'law':c.col[0]; }
+ return an.lex[0]?JFC.LEXID[an.lex[0]].f:''; }
+const jfSpecId=v=>{ const x=JFC.LEX.find(x=>x.ar===String(v||'').trim()); return x?x.id:String(v||'').trim(); };
+const jfSpecName=id=>JFC.LEXID[id]?JFC.LEXID[id].ar:id;
+function jfUnderstand(){
+ const an=JFC.analyze(JF.title,JF.kw,JF.abs);
+ if(!JF.specTouched) JF.spec=an.lex[0]?jfSpecName(an.lex[0]):'';
+ const spec=jfSpecId(JF.spec), field=jfField(an,spec);
+ if(!JF.typeTouched||!JFC.typesFor(field).includes(JF.type)) JF.type=JFC.typesFor(field).includes(an.type)?an.type:'original';
+ if(!JF.langTouched||!JF.lang) JF.lang=an.lang;
+ return {an,spec,field};
+}
+function jfProfile(){
+ const {an,spec,field}=jfUnderstand();
+ let groups=JFC.buildGroups(spec,an);
+ const split=s=>String(s||'').split(/[،,؛;|\n]/).map(x=>x.trim()).filter(Boolean);
+ if(JF.terms&&groups[0]){ const t=split(JF.terms); if(t.length) groups=[{label:groups[0].label,terms:t,lex:groups[0].lex},...groups.slice(1)]; }
+ if(JF.more!==''){ const t=split(JF.more); groups=[groups[0],...groups.slice(1).filter(g=>g.req),...t.map(w=>({label:w,terms:[w],word:true}))].filter(Boolean); }
+ return {groups,type:JF.type,lang:JF.lang,translate:JF.tr,goal:JF.goal,fee:JF.fee,limit:+JF.limit||0,field};
+}
+
+/* ---------- النموذج ---------- */
+function jfOpt(map,val){ return Object.entries(map).map(([k,v])=>`<option value="${k}" ${k===val?'selected':''}>${v}</option>`).join(''); }
+function jfTypeOptions(field){ const o={}; JFC.typesFor(field).forEach(k=>o[k]=JFC.TYPES[k].ar); return jfOpt(o,JF.type); }
+function jfForm(){
+ const box=$('#t-search'); if(!box) return;
+ const colOpts=Object.entries(COLLEGES).map(([k,v])=>`<option value="${k}" ${JF.fc===k?'selected':''}>${v}</option>`).join('');
+ box.innerHTML=`<div class="jf">
+ <form class="card jf-form" id="jf-form" onsubmit="return false">
+  <label class="f" for="qi" style="margin-top:0">عنوان البحث أو فكرته <span class="jf-req">إلزامي</span></label>
+  <textarea id="qi" rows="2" placeholder="مثال: الخلاف الأصولي في حجية قول الصحابي وأثره في الفروع">${esc(JF.title)}</textarea>
+  <div class="chips" id="jf-ex" style="margin-top:6px"></div>
+  <div class="jf-2">
+   <div><label class="f" for="qa">الملخص <span class="muted small">(اختياري)</span></label>
+    <textarea id="qa" rows="4" placeholder="الصق الملخص، أو ارفع ملف البحث بدل اللصق">${esc(JF.abs)}</textarea>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><button class="btn g sm" id="upbtn" type="button">ارفع ملف Word أو PDF</button><input type="file" id="upf" accept=".docx,.pdf,.txt" hidden><span class="small" id="upmsg"></span></div></div>
+   <div><label class="f" for="jf-kw">الكلمات المفتاحية <span class="muted small">(اختياري)</span></label>
+    <input type="text" id="jf-kw" value="${esc(JF.kw)}" placeholder="افصل بينها بفاصلة">
+    <span class="hint">إضافة الملخص والكلمات المفتاحية تحسّن دقة الترشيح.</span>
+    <label class="f" for="jf-spec">التخصص الدقيق</label>
+    <input type="text" id="jf-spec" list="jf-specs" value="${esc(JF.spec)}" autocomplete="off" placeholder="تقترحه المنصة من النص، ولك تصحيحه">
+    <datalist id="jf-specs">${JFC.LEX.map(x=>`<option value="${esc(x.ar)}">`).join('')}</datalist></div>
+  </div>
+  <div class="jf-4">
+   <div><label class="f" for="jf-type">نوع العمل</label><select id="jf-type"></select></div>
+   <div><label class="f" for="jf-lang">لغة البحث المرسَل</label><select id="jf-lang">${jfOpt(JF_LANGS,JF.lang||'ar')}</select>
+     <label class="chk jf-mini"><input type="checkbox" id="jf-tr" ${JF.tr?'checked':''}><span>مستعد لترجمته إن لزم</span></label></div>
+   <div><label class="f" for="jf-goal">الهدف</label><select id="jf-goal">${jfOpt(JF_GOALS,JF.goal)}</select></div>
+   <div><label class="f" for="jf-fee">رسوم النشر</label><select id="jf-fee">${jfOpt({any:'لا تفضيل',free:'دون رسوم',limit:'حد مالي أحدده'},JF.fee)}</select>
+     <input type="number" id="jf-lim" min="0" step="100" value="${esc(JF.limit)}" placeholder="الحد بالدولار" style="margin-top:6px;${JF.fee==='limit'?'':'display:none'}"></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="jf-expand" ${JF.expand?'checked':''}><span>وسّع إلى التخصصات المجاورة<span class="hint">تظهر أيضًا مجلات تشترك معك في المجال العام فقط، وتُميَّز بذلك.</span></span></label>
+  <details class="more-f"><summary>خيارات متقدمة</summary>
+   <label class="f" for="qp">عناوين بحوثك السابقة <span class="muted small">(اختياري)</span></label>
+   <textarea id="qp" rows="3" placeholder="عنوان في كل سطر">${esc(JF.past)}</textarea>
+   <span class="hint">البحث الحالي هو أساس الترشيح؛ العناوين السابقة تُستعمل للمفاضلة بين المتساويات فقط، ولا تُرسل خارج المنصة.</span>
+   <label class="chk"><input type="checkbox" id="jf-local" ${JF.local?'checked':''}><span>لا ترسل شيئًا إلى خدمة خارجية<span class="hint">تقتصر المطابقة عندئذ على أسماء المجلات وتصنيفها، دون التحقق من البحوث المنشورة فيها.</span></span></label>
+   <div class="small muted" style="margin-top:10px">التصنيف (أفضل ربع)</div><div class="chips" id="fq">${['Q1','Q2','Q3','Q4'].map(q=>`<span class="chip ${JF.fq.includes(q)?'on':''}" data-v="${q}" tabindex="0" role="button">${q}</span>`).join('')}</div>
+   <div class="jf-4">
+    <div><label class="f" for="fi">الفهرسة</label><select id="fi">${jfOpt({'':'الكل',Scopus:'Scopus','Web of Science':'Web of Science'},JF.fi)}</select></div>
+    <div><label class="f" for="fc">الكلية</label><select id="fc"><option value="">كل الكليات</option>${colOpts}</select></div>
+    <div><label class="f" for="fs">ترتيب المتساويات في الصلة</label><select id="fs">${jfOpt({near:'الأقرب لبحثي',q:'الأعلى تصنيفًا',c:'الأعلى أثرًا (CiteScore)'},JF.sort)}</select></div>
+    <div><label class="chk" style="margin-top:28px"><input type="checkbox" id="jf-oa" ${JF.oa?'checked':''}><span>وصول مفتوح فقط</span></label></div>
+   </div>
+  </details>
+  <button class="btn p jf-go" id="go" type="button"><svg class="ico"><use href="#i-search"/></svg>ابحث عن مجلة</button>
+  <button class="btn lnk sm" type="button" onclick="jpGo()">لم تجد مجلة تراها مناسبة في القوائم؟ اقترحها على المجلس</button>
+ </form>
+ <div id="jf-sum"></div><div id="und"></div><div id="res"></div>
+ </div>`;
+ const ex=['تحقيق مخطوط في أصول الفقه','المسؤولية المدنية عن أضرار الذكاء الاصطناعي','Glycemic control in type 2 diabetes','Compressive strength of geopolymer concrete'];
+ $('#jf-ex').innerHTML='<span class="small muted">أمثلة:</span>'+ex.map(q=>`<span class="chip" tabindex="0" role="button" dir="auto">${q}</span>`).join('');
+ $$('#jf-ex .chip').forEach(c=>c.onclick=()=>{ $('#qi').value=c.textContent; run(); });
+ jfBind(); jfSuggest(); jfIdle();
+}
+function jfSuggest(){ const {field}=jfUnderstand(); const s=$('#jf-spec'); if(!s) return; if(!JF.specTouched) s.value=JF.spec;
+ $('#jf-type').innerHTML=jfTypeOptions(field); $('#jf-lang').value=JF.lang||'ar'; }
+function jfBind(){
+ const on=(id,ev,f)=>{ const e=$(id); if(e) e.addEventListener(ev,()=>{ f(e); jfSave(); }); };
+ const reset=()=>{ JF.terms=''; JF.more=''; $('#jf-sum').innerHTML=''; };
+ on('#qi','input',e=>{ JF.title=e.value; if(!e.value.trim()){ JF.specTouched=false; JF.typeTouched=false; JF.langTouched=false; } reset(); });
+ on('#qi','change',()=>jfSuggest()); on('#qa','input',e=>{ JF.abs=e.value; reset(); }); on('#qa','change',()=>jfSuggest());
+ on('#jf-kw','input',e=>{ JF.kw=e.value; reset(); }); on('#jf-kw','change',()=>jfSuggest());
+ on('#jf-spec','change',e=>{ JF.spec=e.value; JF.specTouched=!!e.value.trim(); reset(); jfSuggest(); });
+ on('#jf-type','change',e=>{ JF.type=e.value; JF.typeTouched=true; }); on('#jf-lang','change',e=>{ JF.lang=e.value; JF.langTouched=true; });
+ on('#jf-tr','change',e=>{ JF.tr=e.checked; jfResplit(); }); on('#jf-goal','change',e=>JF.goal=e.value);
+ on('#jf-fee','change',e=>{ JF.fee=e.value; $('#jf-lim').style.display=e.value==='limit'?'':'none'; });
+ on('#jf-lim','input',e=>JF.limit=e.value); on('#jf-expand','change',e=>JF.expand=e.checked); on('#jf-local','change',e=>JF.local=e.checked);
+ on('#qp','input',e=>JF.past=e.value);
+ on('#fi','change',e=>{ JF.fi=e.value; jfResults(); }); on('#fc','change',e=>{ JF.fc=e.value; jfResults(); });
+ on('#fs','change',e=>{ JF.sort=e.value; jfResults(); }); on('#jf-oa','change',e=>{ JF.oa=e.checked; jfResults(); });
+ $$('#fq .chip').forEach(c=>c.onclick=()=>{ const v=c.dataset.v; JF.fq=JF.fq.includes(v)?JF.fq.filter(x=>x!==v):[...JF.fq,v]; c.classList.toggle('on'); jfSave(); jfResults(); });
+ $('#go').onclick=()=>run();
+ $('#qi').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); run(); } });
+ $('#upbtn').onclick=()=>$('#upf').click(); $('#upf').onchange=()=>{ if($('#upf').files[0]) onDraft($('#upf').files[0]); };
+}
+async function onDraft(f){
+ $('#upmsg').innerHTML=stLoad('جارٍ قراءة الملف…');
+ try{ const text=await readDraft(f); const k=keyParts(text);
+  if(!JF.title.trim()&&k.title){ JF.title=k.title; $('#qi').value=k.title; }
+  if(k.kw){ JF.kw=k.kw.slice(0,300); $('#jf-kw').value=JF.kw; }
+  JF.abs=k.abs.slice(0,3000); $('#qa').value=JF.abs; JF.terms=''; JF.more=''; jfSave(); jfSuggest();
+  $('#upmsg').innerHTML=`<span style="color:var(--ok)">قُرئ «${esc(f.name)}» داخل متصفحك. راجع العنوان ثم ابحث.</span>`;
+ }catch(e){ $('#upmsg').innerHTML=`<span style="color:var(--fail)">${e.message==='type'?'الصيغ المدعومة: docx و pdf و txt.':'تعذّرت قراءة الملف (الملفات الممسوحة ضوئيًّا لا تُقرأ). الصق الملخص بدلًا منه.'}</span>`; }
+}
+
+/* ---------- قبل النتائج: «فهمنا بحثك» ---------- */
+function jfIdle(){
+ if(JF_R) return jfResults();
+ const res=$('#res'); if(!res) return;
+ res.innerHTML=`<div class="card jf-idle"><h3>ابدأ بعنوان بحثك</h3><p class="muted">اكتب العنوان أو الفكرة أعلاه، فنقترح ما يناسبها مع سبب كل ترشيح.</p><button class="btn g" type="button" onclick="jfDir()">تصفح دليل المجلات</button></div>`;
+ if(JF_DIR) jfDir(true);
+}
+function run(reset=true){
+ if(!$('#qi')) return;
+ if(reset===false){ if(JF_R) jfResults(); else if(JF_DIR) jfDir(true); return; }
+ const t=$('#qi').value;
+ if(t!==JF.title){ Object.assign(JF,{title:t,abs:'',kw:'',spec:'',specTouched:false,typeTouched:false,langTouched:false,terms:'',more:''}); $('#qa').value=''; $('#jf-kw').value=''; }
+ if(!JF.title.trim()){ toast('اكتب عنوان البحث أو فكرته أولًا.'); $('#qi').focus(); return; }
+ jfSuggest(); jfSave(); jfSummary();
+}
+function jfSummary(){
+ const P=jfProfile(); const g=P.groups[0]; const free=g&&g.word;
+ const feeT=P.fee==='free'?'دون رسوم':P.fee==='limit'&&P.limit?`رسوم لا تتجاوز ${P.limit.toLocaleString('en-US')} $`:'';
+ const topic=JF.spec.trim()||(g?g.label:'');
+ const more=P.groups.slice(1).filter(x=>!x.req).map(x=>x.label);
+ JF_R=null; JF_DIR=null; $('#res').innerHTML=''; $('#und').innerHTML='';
+ $('#jf-sum').innerHTML=`<div class="understood jf-sum">
+  <div><b>فهمنا بحثك:</b> ${esc(JFC.TYPES[P.type].ar)} — ${esc(topic)} — باللغة ${esc(JF_LANGS[P.lang]||P.lang)} — بهدف ${esc(JF_GOALS[P.goal])}${feeT?' — '+feeT:''}
+   <button class="btn lnk sm" type="button" onclick="jfEdit()">تعديل</button></div>
+  <details ${free?'open':''}><summary class="small">كلمات المطابقة (راجعها)</summary>
+   <label class="f" for="jf-terms">الموضوع الأساس ومرادفاته — لا بد أن يظهر أحدها</label>
+   <textarea id="jf-terms" rows="2">${esc(g?g.terms.join('، '):'')}</textarea>
+   <label class="f" for="jf-more">كلمات تضيّق الموضوع <span class="muted small">(اختيارية)</span></label>
+   <input type="text" id="jf-more" value="${esc(more.join('، '))}">
+   ${free?'<span class="hint">لم نتعرف على تخصص دقيق في معجم المنصة. أضف المصطلح بالإنجليزية وبالعربية لتتحسن النتائج.</span>':''}
+  </details>
+  <span class="hint">${JF.local?'لن يُرسل شيء خارج المتصفح.':'عند البحث تُرسل كلمات المطابقة هذه، مع أرقام ISSN لمجلات مرشحة، إلى خدمة OpenAlex الخارجية. لا يُرسل ملفك ولا ملخصك ولا عناوين بحوثك السابقة.'} ${jfOnServer()?'وتُحفظ مدخلاتك وقائمتك في حسابك على خادم المنصة.':'وتُحفظ مدخلاتك وقائمتك في هذا المتصفح.'}</span>
+  <div class="acts"><button class="btn p" type="button" id="jf-run">اعرض المجلات</button></div></div>`;
+ $('#jf-terms').oninput=e=>{ JF.terms=e.target.value; jfSave(); };
+ $('#jf-more').oninput=e=>{ JF.more=e.target.value; jfSave(); };
+ $('#jf-run').onclick=jfSearch;
+ $('#jf-sum').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function jfEdit(){ $('#jf-sum').innerHTML=''; $('#jf-form').scrollIntoView({behavior:'smooth',block:'start'}); $('#qi').focus(); }
+
+/* ---------- البحث ---------- */
+async function jfSearch(){
+ const P=jfProfile(); if(!P.groups.length){ toast('أضف كلمة تدل على موضوع البحث.'); return; }
+ const seq=++JF_SEQ, btn=$('#jf-run'); if(btn) btn.disabled=true;
+ $('#res').innerHTML=stLoad(JF.local||window.OA_OFF?'جارٍ المطابقة…':'جارٍ فحص البحوث المنشورة في المجلات…');
+ let R;
+ try{ R=await JFC.search(P,JOURNALS,oa,{field:P.field,expand:JF.expand,local:JF.local||window.OA_OFF,facts:jfFacts}); }
+ catch(e){ if(seq!==JF_SEQ) return; $('#res').innerHTML=stErr('تعذّر إتمام البحث','أعد المحاولة بعد قليل.'); if(btn) btn.disabled=false; return; }
+ if(seq!==JF_SEQ) return;
+ const past=JF.past.trim()?buildQuery('',JF.past):null;
+ if(past) R.ranked.forEach(x=>{ x.past=score(past,x.j).s; });
+ JF_P=P; JF_R=R; JF_SHOWN=5; if(btn) btn.disabled=false;
+ jfResults();
+}
+function jfResplit(){ if(!JF_R) return; JF_P.translate=JF.tr; Object.assign(JF_R,JFC.split(JF_P,JF_R.ranked)); jfResults(); }
+const jfMerit=j=>({Q1:1,Q2:2,Q3:3,Q4:4}[j.q]||5);
+function jfFiltered(list){
+ let out=list.filter(x=>{ const j=x.j;
+  if(JF.fq.length&&!JF.fq.includes(j.q)) return false;
+  if(JF.fi&&!String(j.index||'').includes(JF.fi)) return false;
+  if(JF.fc&&!j._cols.includes(JF.fc)) return false;
+  if(JF.oa&&!j.oa) return false;
+  return true; });
+ const down=x=>jfReported(x.j)?1:0;
+ out=out.map((x,i)=>[x,i]).sort((a,b)=>{ const A=a[0],B=b[0];
+  return down(A)-down(B) || B.tier-A.tier
+   || (JF.sort==='q'?jfMerit(A.j)-jfMerit(B.j):JF.sort==='c'?(B.j.cs||0)-(A.j.cs||0):0)
+   || B.rel-A.rel || (B.past||0)-(A.past||0) || a[1]-b[1]; }).map(p=>p[0]);
+ return out;
+}
+function jfTopic(){ return JF.spec.trim()||(JF_P&&JF_P.groups[0]?JF_P.groups[0].label:''); }
+const jfN=(n)=>n===1?'بحثًا واحدًا':n===2?'بحثين':n<=10?n+' بحوث':n+' بحثًا';
+function jfWhy(x){
+ const c=x.e.close.length, r=x.e.rel.length, t=esc(jfTopic()), out=[]; const tq=JF_P.type==='tahqiq';
+ if(c) out.push(`عثرنا فيها على ${jfN(c)} على الأقل منذ 2020 تطابق «${t}»${tq?' وتتضمن تحقيقًا أو دراسة مخطوط':''}${r?`، و${jfN(r)} أخرى بصلة جزئية`:''}.`);
+ else if(r) out.push(`فيها ${jfN(r)} بصلة جزئية بـ«${t}»${tq&&!x.e.rel.some(w=>w.meth)?'، دون ما يدل على تحقيق مخطوط':''}.`);
+ if(x.hit==='exact') out.push('واسمها متخصص في موضوعك.');
+ else if(x.hit) out.push(c||r?'واسمها في التخصص نفسه.':'اسمها يدل على التخصص نفسه.');
+ if(!x.tier) out.push(`تشترك معك في المجال العام${JFC.FIELD_AR[JF_P.field]?' ('+JFC.FIELD_AR[JF_P.field]+')':''} فقط، وليس هذا دليلًا على قبولها موضوعك.`);
+ if(x.past>0.35) out.push('وهي قريبة من موضوعات بحوثك السابقة.');
+ return out.join(' ');
+}
+function jfLangText(x){
+ const l=x.lang||{k:'unknown'}, n=JF_LANGS[JF_P?JF_P.lang:JF.lang]||'';
+ const doc=jfFv(x.j,'lang');
+ if(doc) return `${esc(String(doc.v).split(/[,،\s]+/).filter(Boolean).map(k=>JF_LANGS[k]||k).join('، '))} <span class="muted small">(موثقة)</span>`;
+ if(l.k==='seen') return `تنشر ب${n} <span class="muted small">(نحو ${Math.round(l.p*100)}% من بحوثها المنشورة)</span>`;
+ if(l.k==='none') return `لم نعثر على بحوث ب${n} تُذكر <span class="muted small">(من المنشور)</span>`;
+ if(l.k==='few') return `بحوث قليلة ب${n} <span class="muted small">— يحتاج تحققًا</span>`;
+ return '<span class="jf-need">يحتاج تحققًا</span>';
+}
+function jfTypeText(x){
+ const doc=jfFv(x.j,'types'); const P=JF_P||{type:JF.type};
+ if(doc) return `${esc(doc.v)} <span class="muted small">(موثقة)</span>`;
+ const w=[...x.e.close,...x.e.rel];
+ if(P.type==='original'){ if(w.some(w=>w.type==='article')) return 'تنشر مقالات بحثية <span class="muted small">(من المنشور)</span>'; }
+ else if(w.some(w=>w.meth)) return `نشرت ${P.type==='tahqiq'?'تحقيقًا أو دراسة مخطوط':P.type==='review'?'مراجعة علمية':'دراسة حالة'} <span class="muted small">(من المنشور)</span>`;
+ return '<span class="jf-need">يحتاج تحققًا</span>';
+}
+function jfFeeText(x){
+ const f=x.fee||JFC.feeStatus(jfFacts(x.j),x.apc);
+ if(f.k==='free') return 'دون رسوم <span class="muted small">(موثقة)</span>';
+ if(f.k==='paid') return `${Number(f.usd).toLocaleString('en-US')} $ <span class="muted small">(${f.src==='doc'?'موثقة':'بحسب OpenAlex'})</span>`;
+ return '<span class="jf-need">غير متوفر</span>';
+}
+const jfOaText=j=>j.oa?'نعم <span class="muted small">(ملف القائمة)</span>':'غير محدد في ملف القائمة';
+function jfDbList(j,a,b){ const p=[]; if(j[a]) p.push('Scopus'+(j.qS?' '+j.qS:'')); if(j[b]) p.push('Web of Science'+(j.qW?' '+j.qW:'')); return p.join(' · '); }
+const jfPromo=j=>j.approved===false?'غير مدرجة':'مدرجة'+(jfDbList(j,'pS','pW')?` <span class="muted small">(${jfDbList(j,'pS','pW')})</span>`:'');
+const jfReward=j=>!j.award?'غير مدرجة':'مدرجة'+(j.code?` — الفئة ${catAr(j.code)}`:'');
+function jfMissing(x){
+ const m=[];
+ if(!jfFv(x.j,'lang')&&(!x.lang||x.lang.k==='unknown'||x.lang.k==='few')) m.push('لغة النشر');
+ if(!jfFv(x.j,'types')) m.push(`قبول نوع العمل (${JFC.TYPES[JF_P?JF_P.type:JF.type].ar})`);
+ if(!x.fee||x.fee.k==='unknown') m.push('رسوم النشر');
+ if(!jfFv(x.j,'guide')) m.push('تعليمات المؤلفين');
+ return m;
+}
+function jfWorks(x){
+ const all=[...x.e.close,...x.e.rel]; if(!all.length) return '<div class="jf-works muted small">لم نعثر على بحوث مطابقة ضمن البيانات المتاحة.</div>';
+ all.sort((a,b)=> JF_EX==='cited'?b.cites-a.cites : b.lv-a.lv||(b.inT?1:0)-(a.inT?1:0)||b.year-a.year);
+ return `<div class="jf-works"><ul>${all.slice(0,3).map(w=>`<li dir="auto">${jfLink(w.url,esc(w.title))||esc(w.title)} <span class="muted small">(${w.year}${JF_EX==='cited'?` · استشهادات ${w.cites}`:''}${w.lv<2?' · صلة جزئية':''})</span></li>`).join('')}</ul></div>`;
+}
+function jfSite(x){ const d=jfFv(x.j,'site'); const u=d?d.v:x.home;
+ return jfSafe(u)?jfLink(u,'الموقع الرسمي','btn g sm'):jfLink('https://www.google.com/search?q='+encodeURIComponent(x.j.name+' journal '+(JFC.issnsOf(x.j)[0]||'')),'ابحث عن موقعها','btn g sm'); }
+function jfActs(j){
+ return `<button class="btn g sm" type="button" data-cmp="${j.id}" onclick="toggleCmp('${j.id}')">${cmp.has(j.id)?ICK('ok')+'في المقارنة':'قارن'}</button>
+  <button class="btn g sm" type="button" onclick="toggleSave('${j.id}',this)">${jfSavedBtn(j.id)}</button>`;
+}
+function jfCard(x){
+ const j=x.j, miss=jfMissing(x);
+ return `<article class="card jfc">
+  <div class="jfc-h"><div><h3 dir="auto"><a class="jname" href="javascript:void 0" onclick="openJournal('${j.id}')">${esc(j.name)}</a></h3><div class="muted small" dir="auto">${esc(j.pub||'الناشر غير متوفر')}</div></div>
+   <span class="tag jf-t${x.tier}">${JFC.TIERS[x.tier]}</span></div>
+  <p class="why">${jfWhy(x)}</p>
+  <dl class="jfc-facts">
+   <div><dt>قائمة الترقية</dt><dd>${jfPromo(j)}</dd></div><div><dt>قائمة المكافأة</dt><dd>${jfReward(j)}</dd></div>
+   <div><dt>لغة النشر</dt><dd>${jfLangText(x)}</dd></div><div><dt>نوع العمل</dt><dd>${jfTypeText(x)}</dd></div>
+   <div><dt>رسوم النشر</dt><dd>${jfFeeText(x)}</dd></div><div><dt>الوصول المفتوح</dt><dd>${jfOaText(j)}</dd></div>
+  </dl>
+  ${jfWorks(x)}
+  ${miss.length?`<div class="jf-miss">${ICK('wr')}<span>تحقّق قبل الإرسال من: ${miss.join('، ')}.</span></div>`:''}
+  <div class="acts"><button class="btn p sm" type="button" onclick="openJournal('${j.id}')">التفاصيل</button>${jfActs(j)}${jfSite(x)}
+   <button class="btn g sm" type="button" onclick="jfReady('${j.id}')">قائمة الإرسال</button>
+   <button class="btn lnk sm" type="button" style="margin-inline-start:auto" onclick="jfReport('${j.id}')">${jfReported(j)?'أُبلغ عنها':'ترشيح غير مناسب؟'}</button></div>
+ </article>`;
+}
+function jfEmptyWhy(R){
+ const why=[];
+ if(R.otherLang.length) why.push(`${R.otherLang.length} مجلة مطابقة لغتها المنشورة تختلف عن لغة بحثك`);
+ if(R.overFee.length) why.push(`${R.overFee.length} مجلة رسومها تتجاوز شرطك`);
+ if(R.ranked.length&&(JF.fq.length||JF.fi||JF.fc||JF.oa)) why.push('عوامل الفرز المتقدمة حجبت النتائج');
+ if(!R.ranked.length) why.push(JF_P.goal==='explore'?'لم نعثر على بحوث مطابقة ضمن البيانات المتاحة':`لم نعثر على مجلة في قائمة ${JF_P.goal==='reward'?'المكافأة':'الترقية'} فيها ما يطابق موضوعك ضمن البيانات المتاحة`);
+ return why.join('، و')+'.';
+}
+function jfResults(){
+ const R=JF_R, box=$('#res'); if(!box) return; if(!R){ return; }
+ const P=JF_P, list=jfFiltered(R.main), shown=list.slice(0,JF_SHOWN);
+ const notes=[];
+ if(R.offline) notes.push(JF.local?'المطابقة هنا بأسماء المجلات وتصنيفها فقط، لأنك طلبت ألا يُرسل شيء خارج المتصفح. لا توجد نتيجة تُعد «صلة مباشرة».'
+   : window.OA_OFF?'هذه الصفحة لا تتصل بمواقع خارجية، فالمطابقة بأسماء المجلات وتصنيفها فقط دون التحقق من البحوث المنشورة.'
+   : (R.err&&/429/.test(R.err.message))?'بلغ مصدر البحوث المنشورة حدّ الاستخدام اليومي، فالمطابقة الآن بأسماء المجلات فقط. أعد البحث غدًا.'
+   : 'تعذّر الوصول إلى مصدر البحوث المنشورة، فالمطابقة الآن بأسماء المجلات فقط.');
+ else if(R.partial) notes.push('تعذّر جزء من فحص البحوث المنشورة، فقد تكون النتائج ناقصة. أعد البحث لاحقًا.');
+ const direct=list.filter(x=>x.tier===3).length;
+ if(!R.offline&&list.length&&!direct) notes.push('لم نعثر على مجلة بصلة مباشرة بموضوعك ضمن البيانات المتاحة؛ ما يلي أقرب ما وجدناه.');
+ $('#und').innerHTML=notes.map(n=>`<div class="oa-note"><svg class="ico s"><use href="#i-info"/></svg><span>${n}</span></div>`).join('');
+ const group=(arr,title)=>arr.length?`<details class="card jf-other"><summary>${title} (${arr.length})</summary>${arr.slice(0,8).map(x=>`<div class="jf-row"><a href="javascript:void 0" onclick="openJournal('${x.j.id}')" dir="auto">${esc(x.j.name)}</a><span class="small muted">${JFC.TIERS[x.tier]}</span></div>`).join('')}</details>`:'';
+ const outside=R.outside.length?`<details class="card jf-other"><summary>مجلات نشرت في موضوعك وهي خارج قوائم الجامعة (${R.outside.length})</summary><span class="hint">للاطلاع والاستشهاد؛ النشر فيها لا يدخل ضمن القوائم.</span>${R.outside.slice(0,8).map(o=>`<div class="jf-row"><span dir="auto">${esc(o.name)}</span><span class="small muted">${jfN(o.n)}</span></div>`).join('')}</details>`:'';
+ const how=`<details class="jf-how"><summary class="small">كيف رتّبنا النتائج؟</summary><ul class="small">
+   <li><b>صلة مباشرة:</b> بحثان على الأقل في المجلة يطابقان موضوعك الدقيق وطريقته، أو بحث واحد مع اسم متخصص.</li>
+   <li><b>صلة جزئية:</b> بحث مطابق واحد، أو أكثر من بحث يلامس الموضوع.</li>
+   <li><b>قريبة من تخصصك:</b> اسمها في التخصص، أو بحث واحد يلامس الموضوع.</li>
+   <li>التصنيف والمكافأة يُستعملان للمفاضلة بين المتساويات في الصلة فقط.</li>
+   <li>هذا الوصف لا يمثل احتمال قبول بحثك. والمفحوص عيّنة من البحوث منذ 2020 في OpenAlex، لا كل ما نُشر.</li></ul></details>`;
+ box.innerHTML=(list.length?`<div class="jf-head"><span>${list.length>5?`أفضل ${Math.min(JF_SHOWN,list.length)} من ${list.length}`:`${list.length} نتيجة`}${R.scanned?` <span class="muted small">· البحوث المفحوصة: ${R.scanned.toLocaleString('en-US')}</span>`:''}</span>
+    <span class="chips" role="group" aria-label="ترتيب أمثلة البحوث"><span class="small muted">الأمثلة:</span><button type="button" class="chip ${JF_EX==='near'?'on':''}" onclick="jfEx('near')">الأقرب للموضوع</button><button type="button" class="chip ${JF_EX==='cited'?'on':''}" onclick="jfEx('cited')">الأكثر استشهادًا</button></span></div>`
+   +how+shown.map(jfCard).join('')+(list.length>JF_SHOWN?'<button class="btn g jf-go" type="button" id="jf-more-btn" onclick="jfMore()">عرض المزيد</button>':'')
+  :`<div class="card jf-idle"><h3>لا توجد نتيجة مناسبة بهذه الشروط</h3><p class="muted">${jfEmptyWhy(R)}</p><div class="acts" style="justify-content:center">
+     <button class="btn p" type="button" onclick="jfEdit()">عدّل شروطك</button>
+     ${!JF.expand?'<button class="btn g" type="button" onclick="jfWiden()">وسّع إلى التخصصات المجاورة</button>':''}
+     ${R.otherLang.length&&!JF.tr?'<button class="btn g" type="button" onclick="jfTranslate()">أقبل ترجمة البحث</button>':''}
+     <button class="btn g" type="button" onclick="jfDir()">تصفح دليل المجلات</button></div></div>`)
+   +group(R.otherLang,'مجلات لغتها المنشورة تختلف عن لغة بحثك')+group(R.overFee,'مجلات رسومها تتجاوز شرطك')+outside;
+}
+function jfEx(k){ JF_EX=k; jfResults(); }
+async function jfMore(){
+ const b=$('#jf-more-btn'); if(b){ b.disabled=true; b.textContent='جارٍ التحميل…'; }
+ JF_SHOWN+=5;
+ if(!JF_R.offline){ const next=jfFiltered(JF_R.main).slice(0,JF_SHOWN); try{ await JFC.enrich(JF_P,next,oa,jfFacts); }catch(e){} Object.assign(JF_R,JFC.split(JF_P,JF_R.ranked)); }
+ jfResults();
+}
+function jfWiden(){ JF.expand=true; $('#jf-expand').checked=true; jfSave(); jfSearch(); }
+function jfTranslate(){ JF.tr=true; $('#jf-tr').checked=true; jfSave(); jfResplit(); }
+function render(){ if(JF_R) jfResults(); else if(JF_DIR) jfDir(true); }
+
+/* ---------- دليل المجلات (تصفح دون ترشيح) ---------- */
+function jfDir(keep){
+ if(!keep||!JF_DIR) JF_DIR=JF_DIR||{q:'',list:'',q4:'',page:1};
+ JF_R=null; const D=JF_DIR, box=$('#res'); if(!box) return; $('#jf-sum').innerHTML=''; $('#und').innerHTML='';
+ box.innerHTML=`<div class="card"><h3 style="margin-top:0">دليل المجلات</h3><div class="jf-4">
+   <div style="grid-column:span 2"><label class="f" for="jd-q" style="margin-top:0">ابحث بالاسم أو الناشر أو ISSN أو التصنيف</label><input type="text" id="jd-q" value="${esc(D.q)}"></div>
+   <div><label class="f" for="jd-l" style="margin-top:0">القائمة</label><select id="jd-l">${jfOpt({'':'الكل',p:'الترقية',r:'المكافأة'},D.list)}</select></div>
+   <div><label class="f" for="jd-r" style="margin-top:0">الربع</label><select id="jd-r">${jfOpt({'':'الكل',Q1:'Q1',Q2:'Q2',Q3:'Q3',Q4:'Q4'},D.q4)}</select></div></div>
+  <div id="jd-res"></div></div>`;
+ const up=()=>{ D.q=$('#jd-q').value; D.list=$('#jd-l').value; D.q4=$('#jd-r').value; D.page=1; jfDirList(); };
+ $('#jd-q').oninput=up; $('#jd-l').onchange=up; $('#jd-r').onchange=up; jfDirList();
+}
+function jfDirList(){
+ const D=JF_DIR, q=D.q.trim().toLowerCase();
+ const list=JOURNALS.filter(j=>(!D.list||(D.list==='p'?j.approved!==false:j.award))&&(!D.q4||j.q===D.q4)&&(!q||[j.name,j.pub,j.issn,j.eissn,j.subjects].join(' ').toLowerCase().includes(q)));
+ const PER=20, pages=Math.max(1,Math.ceil(list.length/PER)); D.page=Math.min(D.page,pages);
+ $('#jd-res').innerHTML=`<div class="small muted" style="margin:10px 0">${list.length.toLocaleString('en-US')} مجلة</div>`+list.slice((D.page-1)*PER,D.page*PER).map(j=>`<div class="jf-row"><span><a href="javascript:void 0" onclick="openJournal('${j.id}')" dir="auto">${esc(j.name)}</a><span class="muted small" dir="auto"> ${esc(j.pub||'')}</span></span><span class="jf-rowacts">${dbTags(j)}${jfActs(j)}</span></div>`).join('')
+  +(pages>1?`<div class="acts" style="justify-content:center;margin-top:12px"><button class="btn g sm" type="button" ${D.page<=1?'disabled':''} onclick="JF_DIR.page--;jfDirList()">السابق</button><span class="small muted">${D.page} / ${pages}</span><button class="btn g sm" type="button" ${D.page>=pages?'disabled':''} onclick="JF_DIR.page++;jfDirList()">التالي</button></div>`:'');
+}
+
+/* ---------- المقارنة ---------- */
+const jfItem=id=>(JF_R&&JF_R.ranked.find(x=>x.j.id===id))||{j:byId(id),e:{close:[],rel:[]},tier:null,hit:null,lang:null,fee:JFC.feeStatus(jfFacts(byId(id)),byId(id).apc)};
+function jfSyncCmp(){ $$('[data-cmp]').forEach(b=>b.innerHTML=cmp.has(b.dataset.cmp)?ICK('ok')+'في المقارنة':'قارن'); }
+function toggleCmp(id){ cmp.has(id)?cmp.delete(id):(cmp.size<3?cmp.add(id):toast(T('يمكن مقارنة ثلاث مجلات بحد أقصى'))); renderCmp(); jfSyncCmp(); }
+function openCmp(){
+ const xs=[...cmp].filter(byId).map(jfItem); if(!xs.length) return;
+ const row=(t,f)=>`<tr><th>${t}</th>${xs.map(x=>`<td>${f(x)}</td>`).join('')}</tr>`;
+ $('#mbody').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">مقارنة المجلات</h3><button class="btn g sm" onclick="$('#modal').classList.remove('on')">إغلاق</button></div>
+ <div style="overflow-x:auto"><table class="t" style="margin-top:10px">
+  ${row('المجلة',x=>`<b dir="auto">${esc(x.j.name)}</b>`)}
+  ${row('الصلة بموضوعك',x=>x.tier==null?'<span class="muted">ابحث أولًا</span>':`${JFC.TIERS[x.tier]}<span class="hint">${x.e.close.length} مطابقة · ${x.e.rel.length} جزئية</span>`)}
+  ${row('لغة النشر',jfLangText)}${row('نوع العمل',jfTypeText)}${row('رسوم النشر',jfFeeText)}${row('الوصول المفتوح',x=>jfOaText(x.j))}
+  ${row('قائمة الترقية',x=>jfPromo(x.j))}${row('قائمة المكافأة',x=>jfReward(x.j))}
+  ${row('Scopus',x=>x.j.qS?qtag(x.j.qS):'—')}${row('Web of Science',x=>x.j.qW?qtag(x.j.qW):'—')}
+  ${row('CiteScore 2024',x=>x.j.cs||'غير متوفر')}${row('JIF 2024',x=>x.j.jif||'غير متوفر')}
+ </table></div>`;
+ $('#modal').classList.add('on');
+}
+
+/* ---------- الحفظ: المجلة مرتبطة ببحث وملاحظة ---------- */
+let JF_SV=store.get('mnf_saved2',[]);
+const jfSvSave=()=>{ store.set('mnf_saved2',JF_SV); saved.clear(); JF_SV.forEach(s=>{ const j=jfByKey(s.key); if(j) saved.add(j.id); }); store.set('mnf_saved',[...saved]); jfSvCount(); };
+function jfSvCount(){ const e=$('#savedN'); if(e) e.textContent=JF_SV.length?`(${JF_SV.length})`:''; }
+function jfSvAdopt(){ // محفوظات النسخة السابقة
+ if(!JOURNALS.length) return;
+ let added=0; saved.forEach(id=>{ const j=byId(id); if(j&&!JF_SV.some(s=>s.key===jfKey(j))){ JF_SV.push({key:jfKey(j),name:j.name,research:'',note:'',at:''}); added++; } });
+ if(added) jfSvSave(); else { saved.clear(); JF_SV.forEach(s=>{ const j=jfByKey(s.key); if(j) saved.add(j.id); }); }
+}
+const jfSavedBtn=id=>saved.has(id)?'<svg class="ico s"><use href="#i-bookmark-on"/></svg>'+T('محفوظة'):'<svg class="ico s"><use href="#i-bookmark"/></svg>'+T('احفظ');
+function toggleSave(id,b){
+ const j=byId(id); if(!j) return; const key=jfKey(j), research=JF.title.trim();
+ const has=JF_SV.find(s=>s.key===key&&(s.research===research||!research));
+ if(has){ JF_SV=JF_SV.filter(s=>s!==has); jfSvSave(); toast('أُزيلت من قائمتك.'); }
+ else { JF_SV.push({key,name:j.name,research,note:'',at:new Date().toISOString().slice(0,10)}); jfSvSave(); toast(research?'حُفظت مع بحثك الحالي. أضف ملاحظتك في «قائمتي».':'حُفظت في «قائمتي».'); }
+ if(b) b.innerHTML=jfSavedBtn(id);
+}
+function renderSaved(){
+ const box=$('#t-saved'); if(!box) return; jfSvCount();
+ if(!JF_SV.length){ box.innerHTML='<div class="card empty">لم تحفظ مجلات بعد. احفظ المجلة من نتيجة الترشيح أو من دليل المجلات، فترتبط ببحثك.</div>'; return; }
+ const groups=new Map(); JF_SV.forEach((s,i)=>{ const k=s.research||''; if(!groups.has(k)) groups.set(k,[]); groups.get(k).push([s,i]); });
+ box.innerHTML=[...groups].map(([research,arr])=>`<div class="card" style="margin-bottom:12px"><h3 style="margin-top:0" dir="auto">${research?esc(research):'دون بحث محدد'}</h3>
+  ${arr.map(([s,i])=>{ const j=jfByKey(s.key); return `<div class="jf-sv"><div class="jf-row"><span dir="auto">${j?`<a href="javascript:void 0" onclick="openJournal('${j.id}')">${esc(j.name)}</a>`:esc(s.name)+' <span class="tag wr">لم تعد في القوائم</span>'}</span>
+     <span class="jf-rowacts">${j?`<button class="btn g sm" type="button" data-cmp="${j.id}" onclick="toggleCmp('${j.id}')">${cmp.has(j.id)?ICK('ok')+'في المقارنة':'قارن'}</button><button class="btn p sm" type="button" onclick="jfReady('${j.id}',${i})">قائمة الإرسال</button>`:''}<button class="btn g sm" type="button" onclick="jfSvDel(${i})">إزالة</button></span></div>
+     ${research?'':`<input type="text" placeholder="اكتب عنوان البحث الذي تحفظها له" onchange="jfSvSet(${i},'research',this.value)">`}
+     <textarea rows="2" placeholder="ملاحظتك على هذه المجلة" onchange="jfSvSet(${i},'note',this.value)">${esc(s.note)}</textarea></div>`; }).join('')}</div>`).join('');
+}
+function jfSvDel(i){ JF_SV.splice(i,1); jfSvSave(); renderSaved(); }
+function jfSvSet(i,k,v){ if(!JF_SV[i]) return; JF_SV[i][k]=v; jfSvSave(); if(k==='research') renderSaved(); else toast('حُفظت الملاحظة.'); }
+
+/* ---------- قائمة الاستعداد للإرسال، ثم «أبحاثي تحت التحكيم» ---------- */
+let JF_CHK=store.get('jf_checks',{});
+function jfReady(id,svi){
+ const j=byId(id); if(!j) return; const s=svi!=null?JF_SV[svi]:null;
+ const title=(s&&s.research)||JF.title.trim(); const key=jfKey(j)+'|'+title;
+ const doc=jfFv(j,'checklist'), guide=jfFv(j,'guide'), site=jfFv(j,'site');
+ const x=jfItem(id); const field=JF_P?JF_P.field:''; const type=JF_P?JF_P.type:JF.type;
+ const items=doc?String(doc.v).split('\n').map(t=>t.trim()).filter(Boolean):[
+  'قرأت نطاق المجلة وأهدافها، وبحثي داخل نطاقها.',
+  'المجلة ما زالت في قائمة الجامعة الحالية.',
+  'لغة البحث والملخص مطابقة لما تشترطه.',
+  'عدد الكلمات ونظام التوثيق مطابقان لتعليمات المؤلفين.',
+  'أعددت نسخة خالية من اسمي إن كان التحكيم معمّى.',
+  'عرفت رسوم النشر ووقت دفعها.',
+  ...(type==='tahqiq'?['أرفقت وصف النسخ الخطية ونماذج منها إن طلبتها المجلة.']:[]),
+  ...(['medicine','dentistry','nursing','ams','pharmacy','ph'].includes(field)?['لديّ الموافقة الأخلاقية ورقمها إن كان البحث على أشخاص.']:[]),
+  'فحصت التشابه (الاستلال) قبل الإرسال.'];
+ const done=JF_CHK[key]||[];
+ $('#mbody').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h3 style="margin:0">قائمة الاستعداد للإرسال</h3><div class="muted small" dir="auto">${esc(j.name)}</div></div><button class="btn g sm" onclick="$('#modal').classList.remove('on')">إغلاق</button></div>
+  <div class="oa-note" style="margin-top:10px"><svg class="ico s"><use href="#i-info"/></svg><span>${doc?`من تعليمات المجلة${jfSafe(doc.src)?' — '+jfLink(doc.src,'المصدر'):doc.src?' — '+esc(doc.src):''}${doc.d?' — حُدّثت '+esc(doc.d):''}.`:'لم تُوثَّق تعليمات هذه المجلة في المنصة بعد. القائمة التالية <b>عامة</b> وليست تعليماتها؛ افتح تعليمات المؤلفين في موقعها.'}</span></div>
+  ${items.map((t,i)=>`<label class="chk"><input type="checkbox" data-k="${i}" ${done.includes(i)?'checked':''}><span>${esc(t)}</span></label>`).join('')}
+  <div class="acts">${guide?jfLink(guide.v,'تعليمات المؤلفين','btn g sm'):''}${jfSite(x)}</div>
+  <div class="ib" style="margin-top:12px"><h4>أرسلت البحث؟ انقله إلى «أبحاثي تحت التحكيم»</h4>
+   <label class="f" for="jr-t" style="margin-top:0">عنوان البحث</label><input type="text" id="jr-t" value="${esc(title)}">
+   <div class="jf-2"><div><label class="f" for="jr-a">التأليف</label><select id="jr-a">${Object.entries(RV_AUTH).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
+   <div><label class="f" for="jr-d">تاريخ الإرسال</label><input type="date" id="jr-d" value="${new Date().toISOString().slice(0,10)}"></div></div>
+   <div class="acts"><button class="btn p sm" type="button" id="jr-go">أرسلته، تابعه</button></div></div>`;
+ $$('#mbody input[data-k]').forEach(c=>c.onchange=()=>{ JF_CHK[key]=$$('#mbody input[data-k]').filter(x=>x.checked).map(x=>+x.dataset.k); store.set('jf_checks',JF_CHK); });
+ $('#jr-go').onclick=()=>{
+  const t=$('#jr-t').value.trim(); if(!t){ toast('اكتب عنوان البحث.'); return; }
+  const old=RV.find(r=>r.title.trim()===t&&r.journal===j.name), d=$('#jr-d').value;
+  if(old){ Object.assign(old,{st:'sub',sub:d,auth:$('#jr-a').value}); } else RV.push({title:t,journal:j.name,auth:$('#jr-a').value,st:'sub',sub:d,due:''});
+  rvSave(); $('#modal').classList.remove('on'); toast(old?'حُدّث البحث في «أبحاثي تحت التحكيم».':'نُقل البحث إلى «أبحاثي تحت التحكيم».');
+  const tab=document.querySelector('.tab[data-t=review]'); if(tab) tab.click();
+ };
+ $('#modal').classList.add('on');
+}
+
+/* ---------- الإبلاغ عن ترشيح غير مناسب ---------- */
+let JF_REP=store.get('jf_reports',[]);
+const jfReported=j=>JF_REP.some(r=>r.key===jfKey(j)&&r.research===JF.title.trim());
+function jfReport(id){
+ const j=byId(id); if(!j) return; const live=!!(window.RT_API&&window.RT_API.report);
+ $('#mbody').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">ترشيح غير مناسب</h3><button class="btn g sm" onclick="$('#modal').classList.remove('on')">إغلاق</button></div>
+  <p class="muted small" dir="auto">${esc(j.name)}</p>
+  <label class="f" for="jp-r">السبب</label><select id="jp-r"><option>خارج نطاق موضوعي</option><option>لغة النشر لا توافق بحثي</option><option>لا تقبل نوع العمل</option><option>بيانات المجلة غير صحيحة</option><option>سبب آخر</option></select>
+  <label class="f" for="jp-n">توضيح <span class="muted small">(اختياري)</span></label><textarea id="jp-n" rows="3"></textarea>
+  <span class="hint">${live?'يصل البلاغ إلى أمانة المجلس مع عنوان بحثك الحالي، لمراجعة الترشيح.':'في هذه النسخة يُحفظ البلاغ في متصفحك فقط ولا يصل إلى أحد. تُؤخَّر المجلة في نتائجك لهذا البحث.'}</span>
+  <div class="acts"><button class="btn p sm" type="button" id="jp-go">${live?'أرسل البلاغ':'احفظ'}</button></div>`;
+ $('#jp-go').onclick=async()=>{
+  const rec={key:jfKey(j),research:JF.title.trim()}, btn=$('#jp-go'); btn.disabled=true;
+  if(live){ try{ await window.RT_API.report({journal:j.name,issn:JFC.issnsOf(j)[0]||'',research:rec.research,reason:$('#jp-r').value,note:$('#jp-n').value}); }catch(e){ btn.disabled=false; toast('تعذّر إرسال البلاغ. أعد المحاولة.'); return; } }
+  JF_REP.push(rec); store.set('jf_reports',JF_REP.slice(-200)); $('#modal').classList.remove('on'); toast(live?'أُرسل البلاغ. شكرًا لك.':'حُفظ في متصفحك.'); jfResults();
+ };
+ $('#modal').classList.add('on');
+}
+
+/* ---------- صفحة المجلة: كل معلومة بمصدرها وتاريخها ---------- */
+function jfDocTable(j){
+ const list='قوائم الجامعة 2027', nd='<span class="jf-need">غير متوفر</span>';
+ const row=(k,v,src,d)=>`<tr><th>${k}</th><td>${v||nd}</td><td class="small muted">${src||'—'}</td><td class="small muted">${d||'—'}</td></tr>`;
+ const fx=(k,label,fmt)=>{ const f=jfFv(j,k); if(!f) return row(label,'','',''); const src=jfSafe(f.src)?jfLink(f.src,'رابط المصدر'):esc(f.src||'أدخله المشرف'); return row(label,fmt?fmt(f.v,f):esc(f.v),src,esc(f.d||'')); };
+ const dS=!!(j.qS||j.pS||j.rS), dW=!!(j.qW||j.pW||j.rW);
+ const cats=dS&&dW?`${esc(j.subjects)}<span class="hint">المجلة في القاعدتين، وفئاتهما مدمجة في الملف المستورد.</span>`:`${esc(j.subjects)}<span class="hint">فئات ${dS?'Scopus':'Web of Science'}.</span>`;
+ const hasSite=jfFv(j,'site'), hasFee=jfFv(j,'fee');
+ return `<div class="ib" style="margin-top:10px;overflow-x:auto"><h4>البيانات ومصادرها</h4><table class="t jf-doc"><tr><th>المعلومة</th><th>القيمة</th><th>المصدر</th><th>التحديث</th></tr>
+  ${row('قائمة الترقية',jfPromo(j),list,'2027')}${row('قائمة المكافأة',jfReward(j),list,'2027')}
+  ${row('Scopus',j.qS?j.qS+(j.cs?` · CiteScore ${j.cs}`:''):dS?'مدرجة دون ربع':'ليست في قوائم Scopus',list,'مؤشرات 2024')}
+  ${row('Web of Science',j.qW?j.qW+(j.jif?` · JIF ${j.jif}`:''):dW?'مدرجة دون ربع':'ليست في قوائم WoS',list,'مؤشرات 2024')}
+  ${row('الفئة الموضوعية',cats,list,'2027')}
+  ${fx('lang','لغة النشر',v=>esc(String(v).split(/[,،\s]+/).filter(Boolean).map(k=>JF_LANGS[k]||k).join('، ')))}
+  ${fx('types','أنواع الأعمال المقبولة')}
+  ${row('الوصول المفتوح',j.oa?'نعم':'غير محدد',list,'2027')}
+  ${hasFee?fx('fee','رسوم النشر',v=>+v===0?'دون رسوم':Number(v).toLocaleString('en-US')+' $'):`<tr><th>رسوم النشر</th><td id="jd-fee">${nd}</td><td class="small muted" id="jd-fee-s">—</td><td class="small muted" id="jd-fee-d">—</td></tr>`}
+  ${hasSite?fx('site','الموقع الرسمي',v=>jfLink(v,'افتح الموقع')):`<tr><th>الموقع الرسمي</th><td id="jd-site">${nd}</td><td class="small muted" id="jd-site-s">—</td><td class="small muted" id="jd-site-d">—</td></tr>`}
+  ${fx('guide','تعليمات المؤلفين',v=>jfLink(v,'افتح التعليمات'))}
+  ${fx('review','مدة التحكيم',(v,f)=>esc(v)+` <span class="tag">${f.kind==='researchers'?'من تجارب الباحثين':'المدة المعلنة من المجلة'}</span>`)}
+  </table></div>`;
+}
+function jfDocOA(s){ // يكمّل الرسوم والموقع من OpenAlex حين لا توجد قيمة موثقة
+ const today=new Date().toISOString().slice(0,10);
+ const set=(id,v)=>{ const a=$('#'+id); if(!a) return; a.innerHTML=v; $('#'+id+'-s').textContent='OpenAlex'; $('#'+id+'-d').textContent='جُلبت '+today; };
+ if(s.apc_usd>0) set('jd-fee',Number(s.apc_usd).toLocaleString('en-US')+' $');
+ if(jfSafe(s.homepage_url)) set('jd-site',jfLink(s.homepage_url,'افتح الموقع'));
+}
+
+/* ---------- التشغيل ---------- */
+jfSvAdopt(); jfForm(); jfSvCount();
+
 /* ===================== ملف الترقية الجاهز، والاستيراد من ORCID ===================== */
 Object.assign(EN,{'استيراد من ORCID':'Import from ORCID','رقم ORCID':'ORCID iD','جلب البحوث':'Fetch works','جهّز ملف الترقية':'Prepare promotion file',
  'تُجلب بحوثك المنشورة من سجلك العام في ORCID، ثم تراجع نوع كل عمل وتأليفه قبل الاعتماد عليه.':'Your published works are fetched from your public ORCID record; then review each work\'s type and authorship before relying on it.',
@@ -7098,7 +7730,7 @@ function evalReady(){
 /* ---------- بدء ---------- */
 loadJournals(decodeCouncil(COUNCIL_RAW),false); loadEnrichCache(); bindPlanner(); bindReward(); bindLeave(); bindRegs(); bindAbout(); bindAdmin(); bindPromoFile(); bindBook(); bindFaq(); bindReview(); bindMe(); bindExtras(); bindPubs(); setTimeout(doorHints,300); bindGS(); applyRole(); renderHomeReq(); if((location.hash||'')==='#track') renderTrack(); if((location.hash||'')==='#today') renderToday();
 const d2=$('#drop2'), f2=$('#file2'); d2.onclick=()=>f2.click(); d2.ondragover=e=>{e.preventDefault();d2.classList.add('hover')}; d2.ondragleave=()=>d2.classList.remove('hover'); d2.ondrop=e=>{e.preventDefault();d2.classList.remove('hover');readPrevFiles([...e.dataTransfer.files]);}; f2.onchange=()=>readPrevFiles([...f2.files]);
- $('#savedN').textContent=saved.size?`(${saved.size})`:''; evalReady(); route(); if(store.get('lang','ar')==='en') setLang('en');
+ jfSvCount(); evalReady(); route(); if(store.get('lang','ar')==='en') setLang('en');
 </script>
 </body>
 </html>

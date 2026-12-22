@@ -32,12 +32,12 @@ const opts=(o,v,all)=>(all?`<option value="">${all}</option>`:'')+Object.entries
 const pager=(p,total,per,fn)=>{ const n=Math.max(1,Math.ceil(total/per)); return n>1?`<div class="pager"><span>صفحة ${p} من ${n}</span>${p>1?`<a href="#" onclick="${fn}(${p-1});return false">السابقة</a>`:''}${p<n?`<a href="#" onclick="${fn}(${p+1});return false">التالية</a>`:''}</div>`:''; };
 const reqRows=rows=>rows.length?`<div style="overflow-x:auto"><table><tr><th>رقم الطلب</th><th>الطلب</th><th>مقدم الطلب</th><th>الكلية والقسم</th><th>تاريخ الإرسال</th><th>المرحلة</th><th>آخر تحديث</th><th></th></tr>${rows.map(x=>`<tr><td>${e(x.number||'—')}</td><td>${e(FM[x.form_key]||x.form_key)}</td><td>${e(x.name)}</td><td class="small">${e(x.college)}<br><span class="muted">${e(x.department)}</span></td><td class="small">${e(x.sent_at)}</td><td><span class="tag">${e(ST[x.status])}</span>${x.status==='done'?`<div class="small">${e(x.res)}</div>`:''}</td><td class="small">${e(x.upd)}</td><td><a href="index.html?view=${x.id}" target="_blank">عرض الطلب</a></td></tr>`).join('')}</table></div>`:'<p class="muted small">لا توجد طلبات.</p>';
 
-function nav(){ const t=[['dash','لوحة الإدارة'],['req','الطلبات'],['jr','إدارة المجلات']].concat(ME.isAdmin?[['regs','اللوائح'],['users','المستخدمون'],['codes','رموز الدخول'],['mail','التنبيهات']]:[]);
+function nav(){ const t=[['dash','لوحة الإدارة'],['req','الطلبات'],['jr','إدارة المجلات'],['rep','بلاغات الترشيح'],['dups','السجلات المكررة']].concat(ME.isAdmin?[['regs','اللوائح'],['users','المستخدمون'],['codes','رموز الدخول'],['mail','التنبيهات']]:[]);
  $('#nav').innerHTML='<a href="index.html">المنصة</a>'+t.map(([k,l])=>`<a href="#${k}" class="${TAB===k?'on':''}">${l}</a>`).join(''); }
 addEventListener('hashchange',()=>{ TAB=location.hash.slice(1)||'dash'; $('#msg').innerHTML=''; show(); });
 $('#out').onclick=ev=>{ ev.preventDefault(); RT.logout(); };
 
-function show(){ nav(); ({dash,req,jr,regs,users,codes,mail}[TAB]||dash)(); }
+function show(){ nav(); ({dash,req,jr,rep,dups,regs,users,codes,mail}[TAB]||dash)(); }
 
 /* ---------- لوحة الإدارة ---------- */
 function dash(){ call('rt_admin_stats').then(S=>{ ME=S.user; nav(); const b=S.byStatus, open=(b.sent||0)+(b.fwd||0)+(b.cmt||0)+(b.council||0), max=Math.max(1,open+(b.done||0)+(b.ret||0));
@@ -88,7 +88,7 @@ function jr(p){ if(p) JR.p=p; if(!$('#jrf')) V.innerHTML=`<h1>إدارة الم�
  const f=$('#jrf'); f.onsubmit=ev=>{ ev.preventDefault(); JR.p=1; jr(); };
  call('rt_journals_list',{p_q:f.q.value,p_quartile:f.qq.value?+f.qq.value:null,p_fee:f.fee.value,p_status:f.st.value,p_page:JR.p}).then(d=>{ JROWS={}; d.rows.forEach(j=>JROWS[j.id]=j);
   const best=j=>{ const q=[j.q_scopus,j.q_wos].filter(Boolean); return q.length?'Q'+Math.min(...q):'غير مصنفة'; };
-  $('#jro').innerHTML=`<p class="small muted" style="margin-top:0">عدد النتائج: ${d.total.toLocaleString('en')}</p><div style="overflow-x:auto"><table><tr><th>المجلة</th><th>ISSN</th><th>Scopus</th><th>WoS</th><th>الأفضل</th><th>الرسوم</th><th>الحالة</th><th></th></tr>${d.rows.map(j=>`<tr><td>${e(j.title)}<div class="small muted">${e(j.publisher)}</div></td><td class="small">${e(j.issn)}<br>${e(j.eissn)}</td><td>${j.q_scopus?'Q'+j.q_scopus:'—'}</td><td>${j.q_wos?'Q'+j.q_wos:'—'}</td><td><span class="tag">${best(j)}</span></td><td>${FEES[j.fee]}</td><td>${JST[j.status]}</td><td style="white-space:nowrap"><a href="#" onclick="jEdit(${j.id});return false">تعديل</a> · <a href="#" style="color:var(--fail)" onclick="jDel(${j.id});return false">حذف</a></td></tr>`).join('')}</table></div>${pager(JR.p,d.total,50,'jr')}`; }).catch(x=>bad(x.message)); }
+  $('#jro').innerHTML=`<p class="small muted" style="margin-top:0">عدد النتائج: ${d.total.toLocaleString('en')}</p><div style="overflow-x:auto"><table><tr><th>المجلة</th><th>ISSN</th><th>Scopus</th><th>WoS</th><th>الأفضل</th><th>الرسوم</th><th>الحالة</th><th></th></tr>${d.rows.map(j=>`<tr><td>${e(j.title)}<div class="small muted">${e(j.publisher)}</div></td><td class="small">${e(j.issn)}<br>${e(j.eissn)}</td><td>${j.q_scopus?'Q'+j.q_scopus:'—'}</td><td>${j.q_wos?'Q'+j.q_wos:'—'}</td><td><span class="tag">${best(j)}</span></td><td>${FEES[j.fee]}</td><td>${JST[j.status]}</td><td style="white-space:nowrap"><a href="#" onclick="jEdit(${j.id});return false">تعديل</a> · <a href="#" onclick="jDocs(${j.id});return false">توثيق${Object.keys(j.facts||{}).length?' ✓':''}</a> · <a href="#" style="color:var(--fail)" onclick="jDel(${j.id});return false">حذف</a></td></tr>`).join('')}</table></div>${pager(JR.p,d.total,50,'jr')}`; }).catch(x=>bad(x.message)); }
 function jEdit(id){ const j=id?JROWS[id]:{status:'approved',fee:'unknown',q_scopus:0,q_wos:0}; const q=n=>[0,1,2,3,4].map(i=>`<option value="${i}" ${j[n]==i?'selected':''}>${i?'Q'+i:'غير مصنفة'}</option>`).join('');
  $('#jed').innerHTML=`<form class="card" id="jef"><h2>${id?'تعديل مجلة':'إضافة مجلة'}</h2>
  <div class="row"><div style="flex:2"><label>اسم المجلة</label><input name="title" value="${e(j.title)}" required></div><div><label>ISSN</label><input name="issn" value="${e(j.issn)}"></div><div><label>E-ISSN</label><input name="eissn" value="${e(j.eissn)}"></div></div><br>
@@ -192,6 +192,48 @@ function mail(){ V.innerHTML='<h1>التنبيهات البريدية</h1><p cla
    $('#mst').value=MSCRIPT; $('#mcp').onclick=()=>{ const t=$('#mst'); const done=()=>$('#mcm').textContent='نُسخ.'; const sel=()=>{ t.focus(); t.select(); $('#mcm').textContent=document.execCommand('copy')?'نُسخ.':'حدّد النص وانسخه.'; }; navigator.clipboard?navigator.clipboard.writeText(MSCRIPT).then(done,sel):sel(); };
   }).catch(x=>bad(x.message)); };
  }).catch(x=>bad(x.message)); }
+
+/* ---------- توثيق بيانات المجلة: كل معلومة بمصدرها ---------- */
+const LANGS={ar:'العربية',en:'الإنجليزية',fr:'الفرنسية',de:'الألمانية',es:'الإسبانية',id:'الإندونيسية',ms:'الملاوية',tr:'التركية',fa:'الفارسية',ur:'الأردية',zh:'الصينية',ru:'الروسية',pt:'البرتغالية'};
+const FACTS=[['lang','لغات النشر','lang'],['types','أنواع الأعمال المقبولة','text','مثل: بحث أصيل، مراجعة علمية، تحقيق نص'],['fee','رسوم النشر بالدولار','num','اكتب 0 إن كانت دون رسوم'],['site','الموقع الرسمي','url','https://'],['guide','تعليمات المؤلفين','url','https://'],['review','مدة التحكيم','text','مثل: من 8 إلى 12 أسبوعًا'],['checklist','قائمة الاستعداد للإرسال (كل شرط في سطر)','area','انقلها من تعليمات المجلة نفسها']];
+function jDocs(id){ const j=JROWS[id], F=j.facts||{};
+ const val=(k,t,ph)=>{ const v=(F[k]&&F[k].v)||'';
+  if(t==='lang') return `<div class="row">${Object.entries(LANGS).map(([c,n])=>`<label style="display:flex;gap:5px;color:var(--ink);flex:0;white-space:nowrap"><input type="checkbox" data-lang="${c}" style="width:auto" ${v.split(',').includes(c)?'checked':''}> ${n}</label>`).join('')}</div>`;
+  if(t==='area') return `<textarea name="${k}_v" rows="4" placeholder="${e(ph)}">${e(v)}</textarea>`;
+  return `<input name="${k}_v" value="${e(v)}" placeholder="${e(ph||'')}" ${t==='url'||t==='num'?'dir="ltr"':''}>`; };
+ $('#jed').innerHTML=`<form class="card" id="jdf"><h2>توثيق بيانات: ${e(j.title)}</h2><p class="small muted">املأ ما تحققت منه فقط، واكتب مصدره (رابط الصفحة أفضل). يظهر المصدر وتاريخ التحديث للباحث. امسح القيمة لحذف المعلومة.</p>
+ ${FACTS.map(([k,l,t,ph])=>`<div style="border-top:1px solid var(--line);padding:10px 0"><label><b>${l}</b>${F[k]?` <span class="small muted">حُدّثت ${e(F[k].d)}</span>`:''}</label>${val(k,t,ph)}
+  <div class="row" style="margin-top:6px"><div style="flex:2"><input name="${k}_src" value="${e(F[k]&&F[k].src||'')}" placeholder="المصدر: رابط أو اسم الوثيقة"></div>${k==='review'?`<div><select name="review_kind"><option value="declared">المدة المعلنة من المجلة</option><option value="researchers" ${F.review&&F.review.kind==='researchers'?'selected':''}>من تجارب الباحثين</option></select></div>`:''}</div></div>`).join('')}
+ <button class="btn">حفظ التوثيق</button> <button type="button" class="btn g" onclick="$('#jed').innerHTML=''">إلغاء</button></form>`;
+ const f=$('#jdf'); f.scrollIntoView({block:'start'});
+ f.onsubmit=ev=>{ ev.preventDefault(); const p={};
+  FACTS.forEach(([k,,t])=>{ const v=t==='lang'?[...f.querySelectorAll('[data-lang]:checked')].map(x=>x.dataset.lang).join(','):f.elements[k+'_v'].value.trim(); if(v) p[k]={v,src:f.elements[k+'_src'].value.trim()}; });
+  if(p.review) p.review.kind=f.elements.review_kind.value;
+  call('rt_journal_facts_save',{p_id:id,p_facts:p}).then(()=>{ $('#jed').innerHTML=''; ok('حُفظ التوثيق.'); jr(); }).catch(x=>bad(x.message)); }; }
+
+/* ---------- بلاغات الترشيح غير المناسب ---------- */
+let REPS='open';
+function rep(){ V.innerHTML=`<h1>بلاغات الترشيح</h1><p class="muted small">يرسلها الباحثون من بطاقة المجلة. صحّح بيانات المجلة إن لزم، ثم أغلق البلاغ.</p>
+ <div class="card row"><div style="max-width:260px"><label>الحالة</label><select id="rps">${opts({open:'جديدة',fixed:'صُحّحت',dismissed:'أُغلقت دون تغيير'},REPS,'الكل')}</select></div></div><div id="rpo"></div>`;
+ $('#rps').onchange=ev=>{ REPS=ev.target.value; rep(); };
+ const S={open:'جديد',fixed:'صُحّح',dismissed:'أُغلق دون تغيير'};
+ call('rt_reports_list',{p_status:REPS}).then(d=>{ $('#rpo').innerHTML=d.rows.length?d.rows.map(r=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b dir="auto">${e(r.journal)}</b><span class="tag">${S[r.status]}</span></div>
+  <div class="small muted">${e(r.d)} · ${e(r.name)}${r.department?' · '+e(r.department):''} · <span dir="ltr">${e(r.issn)}</span></div>
+  <p style="margin:6px 0"><b>السبب:</b> ${e(r.reason)}${r.note?' — '+e(r.note):''}</p><p class="small muted" style="margin:0 0 8px">بحثه: ${e(r.research||'—')}</p>
+  ${r.reply?`<p class="small">ملاحظة الأمانة: ${e(r.reply)}</p>`:''}
+  <div class="row"><div style="flex:3"><input id="rr${r.id}" placeholder="ملاحظة الأمانة (اختياري)"></div>
+  <div style="flex:1 1 100%;display:flex;gap:6px;flex-wrap:wrap">${r.status==='open'?`<button class="btn" onclick="rClose(${r.id},'fixed')">صُحّحت البيانات</button> <button class="btn g" onclick="rClose(${r.id},'dismissed')">إغلاق دون تغيير</button>`:`<button class="btn g" onclick="rClose(${r.id},'open')">إعادة فتح</button>`}
+  <a class="btn g" href="#jr" onclick="jFind('${e(r.issn)}')">فتح المجلة</a></div></div></div>`).join(''):'<div class="card"><p class="muted small">لا توجد بلاغات.</p></div>'; }).catch(x=>bad(x.message)); }
+function rClose(id,st){ const n=$('#rr'+id); call('rt_report_close',{p_id:id,p_status:st,p_reply:n?n.value:''}).then(()=>{ ok('حُدّث البلاغ.'); rep(); }).catch(x=>bad(x.message)); }
+function jFind(q){ setTimeout(()=>{ const f=$('#jrf'); if(f){ f.q.value=q; JR.p=1; jr(); } },60); }
+
+/* ---------- السجلات المكررة ---------- */
+function dups(){ V.innerHTML=`<h1>السجلات المكررة</h1><p class="muted small">سجلان أو أكثر يشتركان في ISSN أو في الاسم. تأكد من الموقعين أنها مجلة واحدة قبل الدمج. عند الدمج تنتقل قوائم الترقية والمكافأة والمعرّفات إلى السجل الباقي، وتُحفظ نسخة من السجل المحذوف.${ME.isAdmin?'':' الدمج لمدير النظام فقط.'}</p><div id="dpo">…</div>`;
+ call('rt_journal_dups').then(d=>{ $('#dpo').innerHTML=d.length?d.map(g=>`<div class="card"><p class="small" style="margin-top:0">${g.sameIssn?'تشترك في ISSN':'تشترك في الاسم وتختلف في ISSN، فقد تكون مجلتين مختلفتين'}</p>${g.rows.map(r=>`<div style="border-top:1px solid var(--line);padding:10px 0"><b dir="auto">${e(r.title)}</b>
+   <div class="small muted">${e(r.publisher)} · <span dir="ltr">${e([r.issn,r.eissn].filter(Boolean).join(' / '))}</span></div>
+   <div class="small">Scopus: ${r.q_scopus?'Q'+r.q_scopus:'—'} · WoS: ${r.q_wos?'Q'+r.q_wos:'—'} · الترقية: ${r.promo?'نعم':'لا'} · المكافأة: ${e(r.reward||'—')}</div>
+   ${ME.isAdmin?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${g.rows.filter(o=>o.id!==r.id).map(o=>`<button class="btn g" onclick="jMerge(${r.id},${o.id})">أبقِ هذا وادمج ${g.rows.length>2?'رقم '+o.id:'الآخر'}</button>`).join('')}</div>`:''}</div>`).join('')}</div>`).join(''):'<div class="card"><p class="muted small">لا توجد سجلات مكررة.</p></div>'; }).catch(x=>bad(x.message)); }
+function jMerge(keep,drop){ if(!confirm('دمج السجلين في سجل واحد؟ يُحذف السجل الآخر من القوائم.')) return; call('rt_journal_merge',{p_keep:keep,p_drop:drop}).then(()=>{ ok('دُمج السجلان.'); dups(); }).catch(x=>bad(x.message)); }
 
 /* ---------- رموز الدخول ---------- */
 function codes(){ V.innerHTML=`<h1>رموز الدخول</h1><p class="muted small">لكل دور رمز واحد. اكتب رمزًا جديدًا للدور الذي تريد تغييره، واترك البقية فارغة. الرمز لا يقل عن 8 أحرف، ولا يظهر بعد حفظه، فاحفظه عندك.</p>

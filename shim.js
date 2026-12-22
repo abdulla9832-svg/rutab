@@ -12,6 +12,9 @@
  /* المجلات واللوائح من قاعدة البيانات */
  window.RT_LOAD=function(what){ const x=RT.callSync('rt_static',{p_what:what}); if(!x.ok) return what==='journals'?{cats:[],pubs:[],j:[]}:[]; try{ return typeof x.data==='string'?JSON.parse(x.data):x.data; }catch(e){ return what==='journals'?{cats:[],pubs:[],j:[]}:[]; } };
 
+ /* بلاغ «ترشيح غير مناسب» يصل إلى أمانة المجلس */
+ window.RT_API={report:d=>RT.call('rt_journal_report',{p_token:tok,p:d})};
+
  const st=B.state||{}, clone=v=>v===undefined?v:JSON.parse(JSON.stringify(v)), timers={};
  window.RT_STORE={
   get(k,d){ if(k==='forms') return clone(B.forms||{}); return (k in st)?clone(st[k]):d; },
