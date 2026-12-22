@@ -7407,6 +7407,7 @@ function jfResults(){
  else if(R.partial) notes.push('تعذّر جزء من فحص البحوث المنشورة، فقد تكون النتائج ناقصة. '+jfAgain);
  const direct=list.filter(x=>x.tier===3).length;
  if(!R.offline&&list.length&&!direct) notes.push('لم نعثر على مجلة بصلة مباشرة بموضوعك ضمن البيانات المتاحة؛ ما يلي أقرب ما وجدناه.');
+ if(!JF.tr&&list.length<5&&R.otherLang.length>list.length) notes.push(`أغلب المجلات القريبة من موضوعك تنشر بلغة غير لغة بحثك (${R.otherLang.length}). <button class="btn g sm" type="button" onclick="jfTranslate()">أنا مستعد للترجمة</button>`);
  $('#und').innerHTML=notes.map(n=>`<div class="oa-note"><svg class="ico s"><use href="#i-info"/></svg><span>${n}</span></div>`).join('');
  const group=(arr,title)=>arr.length?`<details class="card jf-other"><summary>${title} (${arr.length})</summary>${arr.slice(0,8).map(x=>`<div class="jf-row"><a href="javascript:void 0" onclick="openJournal('${x.j.id}')" dir="auto">${esc(x.j.name)}</a><span class="small muted">${JFC.TIERS[x.tier]}</span></div>`).join('')}</details>`:'';
  const outside=R.outside.length?`<details class="card jf-other"><summary>مجلات نشرت في موضوعك وهي خارج قوائم الجامعة (${R.outside.length})</summary><span class="hint">للاطلاع والاستشهاد؛ النشر فيها لا يدخل ضمن القوائم.</span>${R.outside.slice(0,8).map(o=>`<div class="jf-row"><span dir="auto">${esc(o.name)}</span><span class="small muted">${jfN(o.n)}</span></div>`).join('')}</details>`:'';
