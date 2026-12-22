@@ -6537,6 +6537,7 @@ Object.assign(EN,{});
   ['phar','الصيدلة',j=>/Pharmacology/.test(j.areas)],
   ['nurs','التمريض',j=>/Nursing/.test(j.areas)],
   ['ams','العلوم الطبية التطبيقية والصحة العامة',j=>/Health Professions/.test(j.areas)||/Public, Environmental|Rehabilitation|Nutrition|Physical Therapy|Health Policy|Epidemiology/.test(C(j))]];
+ window.V_FIELDS=F;
  const best=j=>Math.min(...[j.qSn,j.qWn].filter(Boolean),9), code=j=>[j.rS,j.rW].filter(Boolean).sort()[0]||'';
  window.vMyField=function(){ const sec=$('#p-manafidh'); if(!sec||typeof JOURNALS==='undefined'||!JOURNALS.length) return; let el=$('#vmf');
   if(!el){ el=document.createElement('div'); el.id='vmf'; el.className='card'; el.style.margin='4px 0 14px'; const ph=sec.querySelector('.ph'); if(ph) ph.after(el); else sec.prepend(el); }
@@ -6747,6 +6748,128 @@ try{ const g=SUBNAV.find(x=>x.some(i=>i[0]==='manafidh')); if(g&&!g.some(i=>i[0]
 function sqRoute(){ if((location.hash||'').slice(1)==='simchk'){ renderSimchk(); document.querySelectorAll('.page').forEach(e=>e.classList.toggle('on',e.id==='p-simchk')); window.scrollTo(0,0); } }
 addEventListener('hashchange',()=>setTimeout(sqRoute,0)); addEventListener('DOMContentLoaded',()=>{ sqPage(); setTimeout(sqRoute,50); });
 if(document.readyState!=='loading'){ sqPage(); setTimeout(sqRoute,50); }
+})();
+
+/* ================== ساعدني في خطة النشر العلمي ================== */
+(function(){
+const PP_K='pplan';
+/* أسر التخصصات: مدد تقريبية بالأشهر (إعداد، كتابة، تحكيم حتى القبول) وأنواع الإنتاج المناسبة */
+const FAM={
+ hum:{n:'الشريعة واللغة والعلوم الإنسانية',prep:2,write:4,rev:8,eth:0,types:['دراسة تأصيلية أو مقارنة','دراسة تطبيقية في نازلة معاصرة','تحقيق مخطوط قصير','بحث مستل من الرسالة العلمية'],tip:'قسّم رسالتك العلمية إلى بحثين أو ثلاثة: الفصل المنهجي، والفصل التطبيقي، ومخطوط جديد وقفت عليه.'},
+ soc:{n:'العلوم الاجتماعية والتربوية والإدارية والقانون',prep:2,write:3,rev:6,eth:1.5,types:['دراسة ميدانية','دراسة مقارنة','دراسة حالة','بناء مقياس أو تقنينه'],tip:'البيانات الواحدة تعطي بحثين: النموذج الرئيس، ثم تحليل لفئة فرعية أو متغير معدِّل.'},
+ stem:{n:'العلوم والهندسة والحاسب',prep:1.5,write:2.5,rev:5,eth:0,types:['بحث تجريبي أو حسابي','ورقة مؤتمر محكَّم تتوسع لاحقًا','مراجعة علمية','ورقة بيانات أو برمجيات'],tip:'ابدأ بورقة مؤتمر، ثم وسّعها إلى بحث مجلة بإضافة لا تقل عن 30%.'},
+ health:{n:'العلوم الصحية والطبية',prep:2,write:2.5,rev:4.5,eth:1.5,types:['مراجعة منهجية أو تحليل بعدي','دراسة مقطعية أو استرجاعية','سلسلة حالات','تدقيق سريري'],tip:'سجّل المراجعة المنهجية في PROSPERO أولًا؛ فهي تكشف الفجوة التي تبني عليها دراستك الأصلية.'}};
+const FAM_OF={isl:'hum',lang:'hum',hum:'hum',arch:'stem',law:'soc',soc:'soc',edu:'soc',bus:'soc',cs:'stem',eng:'stem',sci:'stem',agr:'stem',med:'health',dent:'health',phar:'health',nurs:'health',ams:'health'};
+const RANKS=[['asst','أستاذ مساعد'],['assoc','أستاذ مشارك']];
+const GOALS=[['promo','الترقية العلمية'],['reward','مكافأة النشر'],['excel','التميز البحثي']];
+const HOR=[12,18,24,36];
+const PREF=[['both','منفرد ومشترك'],['solo','منفرد أكثر'],['joint','مشترك أكثر']];
+const LANGS=[['ar','العربية'],['en','الإنجليزية'],['both','الاثنتان']];
+/* شروط الترقية من القواعد المعمول بها في المنصة (rules.js): الحد الأدنى والمنفرد */
+const PROMO={asst:{min:4,solo:2,to:'أستاذ مشارك'},assoc:{min:6,solo:3,to:'أستاذ'}};
+const MON=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+const addM=(d,m)=>{ const x=new Date(d); x.setDate(x.getDate()+Math.round(m*30.4)); return x; };
+const dG=d=>{ try{ return d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{month:'short',year:'numeric'}); }catch(e){ return d.toISOString().slice(0,7); } };
+const dH=d=>{ try{ return d.toLocaleDateString('ar-SA-u-ca-islamic-umalqura-nu-latn',{month:'long',year:'numeric'}); }catch(e){ return ''; } };
+const qOf=(start,d)=>Math.floor(((d-start)/864e5)/91.3);
+const best=j=>Math.min(...[j.qSn,j.qWn].filter(Boolean),9), rcode=j=>[j.rS,j.rW].filter(Boolean).sort()[0]||'';
+const AR=/[\u0600-\u06FF]|arab|majall|\bal-/i;
+
+function ppJournals(fk,o){ if(typeof JOURNALS==='undefined'||!JOURNALS.length||!window.V_FIELDS) return null; const f=V_FIELDS.find(x=>x[0]===fk); if(!f) return null;
+ let L=JOURNALS.filter(j=>{ try{ return f[2](j); }catch(e){ return false; } }).filter(j=>rcode(j)||best(j)<9);
+ if(o.free) L=L.filter(j=>!j.oa);
+ if(o.lang==='ar'){ const a=L.filter(j=>AR.test(j.name)); if(a.length>=6) L=a.concat(L.filter(j=>!AR.test(j.name))); }
+ const sc=j=>(best(j)*10)+(rcode(j)?0:5)-(j.cs||0)/100;
+ L.sort((a,b)=>sc(a)-sc(b));
+ return {reach:L.filter(j=>best(j)===1&&rcode(j)), match:L.filter(j=>best(j)===2||(best(j)===1&&!rcode(j))), safe:L.filter(j=>best(j)>=3&&best(j)<9), all:L.length};
+}
+function ppBuild(o){ const fam=FAM[FAM_OF[o.field]||'hum'], fl=(window.V_FIELDS||[]).find(x=>x[0]===o.field), today=new Date(); today.setDate(1);
+ const P=PROMO[o.rank]||PROMO.asst, have=Math.max(0,+o.have||0), inprog=Math.max(0,+o.inprog||0), H=+o.hor||12;
+ let need, soloNeed=0;
+ if(o.goal==='promo'){ need=Math.max(0,P.min-have); soloNeed=Math.min(need,Math.max(0,P.solo-Math.min(have,P.solo))); need=need+(need?1:0); }
+ else need=Math.max(1,Math.round(H/12*(o.goal==='excel'?3:2)));
+ const totalNew=Math.max(need-inprog,0), J=ppJournals(o.field,o), cyc=fam.prep+fam.write+1+fam.eth;
+ const papers=[];
+ for(let i=0;i<inprog;i++){ const s=today, sub=addM(s,0.5+i*0.5); papers.push({n:i+1,old:1,type:'بحث قيد العمل لديك',solo:i<soloNeed,steps:[['استكمال ومراجعة',s],['فحص الاستلال',addM(sub,-0.25)],['الإرسال',sub],['الرد المتوقع',addM(sub,fam.rev*0.4)],['القبول المتوقع',addM(sub,fam.rev)]]}); }
+ const gap=totalNew>1?Math.max(1,(H-cyc-fam.rev*0.5)/(totalNew-1)):0;
+ for(let i=0;i<totalNew;i++){ const s=addM(today,i*Math.min(gap,4)+(inprog?1:0)), a=addM(s,fam.prep), e=fam.eth?addM(a,fam.eth):a, w=addM(e,fam.write), r=addM(w,0.5), sub=addM(w,1);
+  const solo=o.pref==='joint'?(papers.filter(p=>p.solo).length<soloNeed):o.pref==='solo'?true:(papers.filter(p=>p.solo).length<Math.max(soloNeed,Math.ceil((inprog+totalNew)*0.4)));
+  const st=[['الفكرة والمراجعة الأدبية',s]]; if(fam.eth) st.push(['موافقة لجنة الأخلاقيات',a]); st.push(['الكتابة',e],['التحكيم الداخلي وفحص الاستلال',w],['الإرسال',sub],['الرد المتوقع',addM(sub,fam.rev*0.4)],['القبول المتوقع',addM(sub,fam.rev)]);
+  papers.push({n:papers.length+1,type:fam.types[i%fam.types.length],solo,steps:st}); }
+ // المجلات: ثلاث لكل بحث، دون تكرار الناشر داخل البحث الواحد
+ const pickAt=(arr,i)=>arr&&arr.length?arr[i%arr.length]:null;
+ papers.forEach((p,i)=>{ if(!J){ p.js=[]; return; } const used=new Set(), out=[];
+  for(const [k,lab,mk] of [['reach','طموح','▲'],['match','مناسب','●'],['safe','آمن','■']]){ let j=null, arr=J[k]&&J[k].length?J[k]:(k==='safe'?J.match.slice().reverse():k==='match'?J.reach.slice(3):J.match); for(let t=0;t<(arr||[]).length&&t<40;t++){ const c=pickAt(arr,i*3+t); if(c&&!used.has(c.pub||c.name)){ j=c; break; } } if(j){ used.add(j.pub||j.name); out.push({tier:lab,mk,name:j.name,q:best(j)<9?'Q'+best(j):'',r:rcode(j),oa:!!j.oa}); } }
+  p.js=out; });
+ const end=papers.reduce((m,p)=>Math.max(m,p.steps[p.steps.length-1][1]),today), solos=papers.filter(p=>p.solo).length;
+ const units=o.goal==='promo'?{have,need:P.min,solo:P.solo,plan:papers.reduce((a,p)=>a+(p.solo?1:0.5),0)}:null;
+ return {o,fam,field:fl?fl[1]:'',start:today,end:new Date(end),papers,J:J?{n:J.all,r:J.reach.length}:null,units,solos,at:new Date().toISOString(),P};
+}
+function ppQuarters(R){ const Q={}; R.papers.forEach(p=>p.steps.forEach(([lab,d])=>{ const q=Math.max(0,qOf(R.start,d)); (Q[q]=Q[q]||[]).push({p,lab,d}); })); return Object.keys(Q).map(Number).sort((a,b)=>a-b).map(q=>({q,from:addM(R.start,q*3),to:addM(R.start,q*3+3),items:Q[q].sort((a,b)=>a.d-b.d)})); }
+function ppMilestones(R){ const m=[['اعتماد الموضوعات وقائمة المجلات المستهدفة',addM(R.start,0.5)]]; if(R.fam.eth) m.push(['الحصول على موافقة لجنة أخلاقيات البحث',addM(R.start,R.fam.prep+R.fam.eth)]);
+ const subs=R.papers.map(p=>p.steps.find(s=>s[0]==='الإرسال')[1]).sort((a,b)=>a-b); if(subs[0]) m.push(['إرسال أول بحث',subs[0]]); if(subs[1]) m.push(['إرسال البحث الثاني',subs[1]]);
+ m.push(['مراجعة الخطة وموازنة الوحدات بعد كل ربع',addM(R.start,3)]); if(R.o.goal==='promo') m.push([`اكتمال متطلبات الترقية إلى ${R.P.to} (تقديرًا)`,R.end]); else m.push(['آخر قبول متوقع في الخطة',R.end]); return m; }
+const REMIND=['تأكد أن المجلة في قائمة المجلس المعتمدة لعام 2027 قبل الإرسال، وأن موقعها ورقمها المعياري يطابقان قاعدة Scopus أو WoS.','افحص البحث عن الاستلال قبل الإرسال (نسبة لا تتجاوز 20%)، ويمكنك طلب الفحص من خدمة «فحص الاستلال» في رتب.','لا ترسل البحث إلى مجلتين في وقت واحد، ولا تجزئ الدراسة الواحدة إلى بحوث صغيرة.','اتفق مع شركائك على ترتيب الأسماء والإسهامات كتابيًا قبل الإرسال.','اكتب الانتماء باسم الجامعة الرسمي: Imam Abdulrahman Bin Faisal University، وأضف معرّف ORCID.','بعض المجلات مفتوحة الوصول تتطلب رسوم نشر، فتحقق منها قبل الإرسال.'];
+
+const sel=(name,opts,v)=>`<div class="pp-seg" role="radiogroup">${opts.map(o=>`<label><input type="radio" name="${name}" value="${o[0]}" ${String(o[0])===String(v)?'checked':''}><span>${o[1]}</span></label>`).join('')}</div>`;
+function ppPage(){ let p=document.getElementById('p-pplan'); if(p) return p; p=document.createElement('section'); p.className='page'; p.id='p-pplan'; (document.querySelector('main')||document.body).appendChild(p); return p; }
+const CSS=`#p-pplan .pp-blk{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}#p-pplan .pp-blk>b{display:block;color:#4A1F3D;margin-bottom:8px}
+#p-pplan .pp-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){#p-pplan .pp-row{grid-template-columns:1fr}}
+#p-pplan .fl{display:flex;flex-direction:column;gap:6px;font-size:14px}#p-pplan select,#p-pplan input[type=number]{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font:inherit;background:#fff;width:100%;box-sizing:border-box}
+.pp-seg{display:flex;flex-wrap:wrap;gap:6px}.pp-seg label{cursor:pointer}.pp-seg input{position:absolute;opacity:0}.pp-seg span{display:inline-block;min-height:40px;line-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:14px}.pp-seg input:checked+span{background:#4A1F3D;color:#fff;border-color:#4A1F3D}.pp-seg input:focus-visible+span{outline:2px solid #C69A45}
+#p-pplan .pp-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:700px){#p-pplan .pp-kpi{grid-template-columns:1fr 1fr}}#p-pplan .pp-kpi div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}#p-pplan .pp-kpi b{display:block;font-size:24px;color:#4A1F3D}#p-pplan .pp-kpi span{font-size:12.5px;color:#6b5a63}
+#p-pplan details.pp-q{background:#fff;border:1px solid var(--line);border-radius:14px;margin:10px 0}#p-pplan details.pp-q>summary{cursor:pointer;padding:12px 16px;font-weight:700;color:#4A1F3D;list-style:none;display:flex;justify-content:space-between;gap:10px}#p-pplan details.pp-q>summary::after{content:'▾'}#p-pplan details[open].pp-q>summary::after{content:'▴'}
+#p-pplan .pp-ev{display:flex;gap:10px;padding:8px 16px;border-top:1px solid var(--line);font-size:14px;align-items:center}#p-pplan .pp-ev i{font-style:normal;color:#6b5a63;min-width:90px;font-size:12.5px}
+#p-pplan .pp-pc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;break-inside:avoid}#p-pplan .pp-st{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:12.5px;color:#6b5a63;margin:8px 0}#p-pplan .pp-st span::after{content:' ←';color:#C69A45}#p-pplan .pp-st span:last-child::after{content:''}
+#p-pplan .pp-j{display:flex;gap:8px;font-size:13px;padding:4px 0;align-items:baseline}#p-pplan .pp-j em{font-style:normal;min-width:54px;color:#4A1F3D;font-weight:700}
+#pp-bar{position:sticky;bottom:0;background:rgba(250,246,243,.96);border-top:1px solid var(--line);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;z-index:5}#pp-bar .btn{min-height:44px}`;
+
+window.renderPplan=function(edit){ const p=ppPage(), saved=store.get(PP_K,null), o=(saved&&saved.o)||{field:store.get('my_field','')||'',rank:'asst',goal:'promo',hor:12,have:0,inprog:0,pref:'both',lang:'ar',free:false};
+ const fieldOpts=(window.V_FIELDS||[]).map(x=>`<option value="${x[0]}" ${x[0]===o.field?'selected':''}>${esc(x[1])}</option>`).join('');
+ const form=`<form id="pp-f" class="card" style="max-width:780px;margin:0 auto" onsubmit="return ppGo(event)">
+  <div class="pp-blk" style="border:0;margin:0;padding:0"><b>عنك</b><div class="pp-row"><label class="fl">تخصصك <span class="muted" style="font-size:12px">(مطلوب)</span><select name="field" required><option value="">اختر تخصصك</option>${fieldOpts}</select></label><div class="fl">رتبتك الحالية${sel('rank',RANKS,o.rank)}</div></div></div>
+  <div class="pp-blk"><b>هدفك</b><div class="fl">${sel('goal',GOALS,o.goal)}<span class="hint">مثال: الترقية إلى أستاذ مشارك، أو مكافأة النشر هذا العام.</span></div><div class="fl" style="margin-top:10px">مدة الخطة${sel('hor',HOR.map(h=>[h,h+' شهرًا']),o.hor)}</div></div>
+  <div class="pp-blk"><b>وضعك الحالي وتفضيلاتك</b><div class="pp-row"><label class="fl">وحدات منشورة أو مقبولة بعد رتبتك الحالية<input type="number" name="have" min="0" max="20" step="0.5" value="${o.have}"></label><label class="fl">بحوث بدأت العمل عليها<input type="number" name="inprog" min="0" max="6" value="${o.inprog}"></label></div>
+   <div class="pp-row" style="margin-top:10px"><div class="fl">نوع العمل${sel('pref',PREF,o.pref)}</div><div class="fl">لغة النشر${sel('lang',LANGS,o.lang)}</div></div>
+   <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input type="checkbox" name="free" ${o.free?'checked':''}> المجلات التي لا تتطلب رسوم نشر فقط</label></div>
+  <div style="display:flex;gap:8px;margin-top:16px"><button class="btn" type="submit">${saved?'أعد إنشاء الخطة':'أنشئ خطتي'}</button>${saved?'<button class="btn g" type="button" onclick="renderPplan()">إلغاء</button>':''}</div></form>`;
+ const head=`<style>${CSS}</style><div class="ph"><h2>ساعدني في خطة النشر العلمي</h2><p>أدخل تخصصك وهدفك، فترتّب لك رتب خطة نشر مرحلية: كم بحثًا تحتاج، ومتى تبدأ كل بحث وترسله، وثلاث مجلات معتمدة مقترحة لكل بحث. ويمكنك طباعتها.</p><span class="hint">الخطة استرشادية، والمدد تقريبية بحسب المعتاد في كل تخصص، والمرجع عند الاختلاف قواعد المجلس العلمي المعتمدة.</span></div>`;
+ if(!saved||edit){ p.innerHTML=head+form+(saved?'':`<p class="muted" style="text-align:center;margin-top:14px">لم تُنشئ خطة بعد. أدخل تخصصك واضغط «أنشئ خطتي».</p>`); return; }
+ const R=ppBuild(saved.o); p.innerHTML=head+`<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px"><span style="flex:1;min-width:220px"><b>${esc(R.field)}</b> · ${esc((RANKS.find(x=>x[0]===R.o.rank)||[])[1]||'')} · ${esc((GOALS.find(x=>x[0]===R.o.goal)||[])[1]||'')} · ${R.o.hor} شهرًا</span><button class="btn g sm" type="button" onclick="renderPplan(1)">تعديل البيانات</button></div>`+ppBody(R,false)+`<div id="pp-bar"><button class="btn" type="button" onclick="ppPrint()">اطبع الخطة / PDF</button><button class="btn g" type="button" onclick="ppSave()">احفظ الخطة</button><button class="btn g" type="button" onclick="renderPplan(1)">أعد إنشاء الخطة</button></div>`;
+};
+function ppBody(R,pr){ const Q=ppQuarters(R), cur=0, n=R.papers.length, sub=R.papers.map(p=>p.steps.find(s=>s[0]==='الإرسال')[1]).filter(d=>d>=new Date()).sort((a,b)=>a-b)[0];
+ const kpi=`<div class="pp-kpi" style="margin:14px 0"><div><b>${n}</b><span>بحثًا في الخطة (${R.solos} منفرد)</span></div><div><b>${Math.max(1,Math.round((R.end-R.start)/864e5/30.4))}</b><span>شهرًا حتى آخر قبول متوقع</span></div><div><b>${R.J?R.J.n.toLocaleString('en'):'—'}</b><span>مجلة معتمدة في تخصصك</span></div><div><b style="font-size:17px">${sub?dG(sub):'—'}</b><span>موعد أقرب إرسال</span></div></div>`;
+ const units=R.units?`<div class="callout" style="margin:0 0 12px">${R.units.have>=R.units.need?`لديك ${R.units.have} وحدات، وهي تكفي الحد الأدنى للترقية إلى ${R.P.to} (${R.units.need} وحدات)، فركّز الخطة على الجودة والأعمال المنفردة (${R.units.solo} على الأقل).`:`تحتاج للترقية إلى ${R.P.to} ${R.units.need} وحدات على الأقل، منها ${R.units.solo} منفردة. لديك ${R.units.have}، والخطة تضيف نحو ${R.units.plan} وحدة مع بحث احتياطي تحسبًا لرفض أحد البحوث.`}</div>`:'';
+ const tip=`<div class="callout" style="margin:0 0 12px"><b>نصيحة لتخصصك:</b> ${esc(R.fam.tip)}</div>`;
+ const cards=`<h3 style="margin:18px 0 8px">البحوث المقترحة</h3><div class="grid g2">${R.papers.map(p=>`<div class="pp-pc"><b>البحث ${p.n}: ${esc(p.type)}</b> <span class="muted" style="font-size:12.5px">· ${p.solo?'منفرد':'مشترك'}</span>
+  <div class="pp-st">${p.steps.map(s=>`<span>${esc(s[0])} (${dG(s[1])})</span>`).join('')}</div>
+  ${p.js&&p.js.length?p.js.map(j=>`<div class="pp-j"><em>${j.mk} ${j.tier}</em><span dir="ltr" style="flex:1;text-align:left">${esc(j.name)}</span><b style="font-size:12px;white-space:nowrap">${j.q}${j.r?' · مكافأة '+j.r:''}${j.oa?' · قد تتطلب رسومًا':''}</b></div>`).join(''):'<div class="muted" style="font-size:12.5px">تظهر المجلات المقترحة بعد تحميل قائمة المجلات المعتمدة.</div>'}</div>`).join('')}</div>
+  <p class="hint">أرسل إلى المجلة «الطموح» أولًا، فإن لم يُقبل فإلى «المناسب»، ثم «الآمن». العلامات ▲ ● ■ تميّزها في النسخة المطبوعة.</p>`;
+ const tl=`<h3 style="margin:18px 0 8px">الجدول الزمني بالأرباع</h3>${Q.map((q,i)=>`<details class="pp-q" ${pr||i===cur?'open':''}><summary><span>الربع ${i+1}</span><span class="muted" style="font-weight:400;font-size:13px">${dG(q.from)} – ${dG(q.to)} · ${dH(q.from)}</span></summary>${q.items.map(e=>`<div class="pp-ev"><i>${dG(e.d)}</i><span>${pr?'☐ ':''}البحث ${e.p.n}: ${esc(e.lab)}</span></div>`).join('')}</details>`).join('')}`;
+ const ms=ppMilestones(R), side=`<div class="grid g2" style="margin-top:14px;align-items:start"><div class="card"><h3 style="margin-top:0">المحطات الرئيسة</h3>${ms.map(m=>`<div class="pp-ev" style="padding-inline:0"><i>${dG(m[1])}</i><span>☐ ${esc(m[0])}</span></div>`).join('')}</div><div class="card"><h3 style="margin-top:0">تذكيرات مهمة</h3><ul style="margin:0;padding-inline-start:18px;font-size:14px;line-height:1.9">${REMIND.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div></div>`;
+ return kpi+units+tip+tl+cards+side; }
+window.ppGo=function(e){ e.preventDefault(); const f=e.target, g=n=>(f.querySelector(`[name="${n}"]:checked`)||f[n]||{}).value;
+ const o={field:f.field.value,rank:g('rank'),goal:g('goal'),hor:+g('hor'),have:+f.have.value||0,inprog:+f.inprog.value||0,pref:g('pref'),lang:g('lang'),free:f.free.checked};
+ if(!o.field){ f.field.focus(); return false; } store.set(PP_K,{o,at:new Date().toISOString()}); store.set('my_field',o.field); renderPplan(); window.scrollTo(0,0); if(typeof toast==='function') toast('أُنشئت خطتك'); return false; };
+window.ppSave=function(){ const s=store.get(PP_K,null); if(!s) return; s.saved=new Date().toISOString(); store.set(PP_K,s); if(typeof toast==='function') toast('حُفظت الخطة، وتجدها هنا متى عدت'); };
+window.ppPrint=function(){ const s=store.get(PP_K,null); if(!s) return; const R=ppBuild(s.o); let nm=''; try{ nm=(window.RT_BOOT&&RT_BOOT.user&&RT_BOOT.user.name)||(fCom().v||{}).name||''; }catch(e){}
+ const w=window.open('','_blank'); if(!w){ alert('اسمح بفتح النوافذ لطباعة الخطة.'); return; }
+ const css=`@page{size:A4 portrait;margin:15mm}body{font-family:Tahoma,Arial,sans-serif;color:#111;font-size:11.5pt;line-height:1.7;margin:0}h1{font-size:17pt;margin:0}h3{font-size:13pt;margin:14px 0 6px;border-bottom:.5pt solid #555;padding-bottom:3px}.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1pt solid #111;padding-bottom:6px;margin-bottom:10px}.muted{color:#444}
+  .pp-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:.5pt solid #555}.pp-kpi div{padding:6px 8px;border-inline-start:.5pt solid #555}.pp-kpi b{display:block;font-size:14pt}.pp-kpi span{font-size:9.5pt}
+  .callout{border:.5pt solid #555;padding:6px 10px;margin:8px 0;font-size:10.5pt}details{border:.5pt solid #555;margin:6px 0;break-inside:avoid}summary{font-weight:700;padding:4px 8px;background:#eee;list-style:none;display:flex;justify-content:space-between}summary::-webkit-details-marker{display:none}.pp-ev{display:flex;gap:8px;padding:3px 8px;border-top:.5pt solid #bbb;font-size:10.5pt}.pp-ev i{font-style:normal;min-width:80px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pp-pc,.card{border:.5pt solid #555;padding:8px;break-inside:avoid}.pp-st{font-size:9.5pt;margin:4px 0}.pp-st span::after{content:' ←'}.pp-st span:last-child::after{content:''}.pp-j{display:flex;gap:6px;font-size:9.5pt}.pp-j em{font-style:normal;font-weight:700;min-width:48px}.hint{font-size:9.5pt}ul{margin:0;padding-inline-start:16px;font-size:10pt}
+  .notes{border:.5pt solid #555;height:70px;margin-top:8px}.foot{margin-top:12px;font-size:9pt;text-align:center;color:#444}button{display:none}@media print{.noprint{display:none}}`;
+ w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>خطة النشر العلمي</title><style>${css}</style></head><body>
+ <div class="top"><div><div class="muted" style="font-size:10pt">منصة رُتَب · المجلس العلمي</div><h1>خطة النشر العلمي</h1><div>${esc(nm||'')}${nm?' · ':''}${esc(R.field)} · ${esc((RANKS.find(x=>x[0]===R.o.rank)||[])[1]||'')} · ${esc((GOALS.find(x=>x[0]===R.o.goal)||[])[1]||'')}</div></div><div class="muted" style="font-size:10pt;text-align:left">${esc(dH(new Date()))}<br>${esc(new Date().toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'long',year:'numeric'}))}</div></div>
+ ${ppBody(R,true)}<h3>ملاحظات</h3><div class="notes"></div><div class="foot">خطة استرشادية أُعدّت في منصة رُتَب، والمرجع عند الاختلاف قواعد المجلس العلمي المعتمدة.</div>
+ <p class="noprint" style="text-align:center"><a href="#" onclick="print();return false">طباعة</a></p><script>setTimeout(()=>print(),400)<\/script></body></html>`); w.document.close(); };
+
+/* الربط بالتنقل */
+try{ const g=NAV_GROUPS.find(x=>x[1].some(i=>i[0]==='manafidh')); if(g&&!g[1].some(i=>i[0]==='pplan')) g[1].unshift(['pplan','خطة النشر العلمي','Publication plan','ساعدني في خطة نشر بحسب تخصصي','Plan my publishing by specialty']); }catch(e){}
+try{ const g=SUBNAV.find(x=>x.some(i=>i[0]==='manafidh')); if(g&&!g.some(i=>i[0]==='pplan')) g.unshift(['pplan','خطة النشر','i-target']); }catch(e){}
+function ppRoute(){ if((location.hash||'').slice(1)==='pplan'){ renderPplan(); document.querySelectorAll('.page').forEach(e=>e.classList.toggle('on',e.id==='p-pplan')); window.scrollTo(0,0); } }
+addEventListener('hashchange',()=>setTimeout(ppRoute,0)); addEventListener('DOMContentLoaded',()=>{ ppPage(); setTimeout(ppRoute,60); });
+if(document.readyState!=='loading'){ ppPage(); setTimeout(ppRoute,60); }
 })();
 
 /* ===================== ملف الترقية الجاهز، والاستيراد من ORCID ===================== */
