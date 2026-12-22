@@ -6316,6 +6316,19 @@ function fAlerts(){ let A={}; try{ A=fAll(); }catch(e){ return; } const ret=Obje
 addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(h.startsWith('f-')){ const k=h.slice(2); try{ const A=fAll(); if(A[k]&&A[k].status==='done'){ const L=store.get('dec_seen',[])||[]; const id=k+':'+(A[k].id||''); if(!L.includes(id)){ L.push(id); store.set('dec_seen',L); } } }catch(e){} } setTimeout(fAlerts,50); });
 addEventListener('DOMContentLoaded',()=>setTimeout(fAlerts,300));
 
+/* ================== فحص الاستلال (التشابه) ================== */
+const SIM_MAX=20; // نسبة التشابه المعتمدة في سياسة الجامعة، وتُعدَّل هنا
+const SIM_FORMS={promo:'البحوث المقدمة للترقية',pub:'المصنَّف',rpub:'البحث المنشور',prod:'الإنتاج العلمي'};
+const SIM_STEP=(what)=>({t:'فحص الاستلال',hint:`افحص ${what} ببرنامج الجامعة المعتمد لكشف الاستلال (iThenticate أو Turnitin) مع استبعاد المراجع والاقتباسات الموثقة، ثم أرفق التقرير. نسبة التشابه المعتمدة لا تتجاوز ${SIM_MAX}%.`,
+ f:[FQ('simTool','برنامج الفحص','s',1,['iThenticate','Turnitin','برنامج آخر معتمد من الجامعة']),FQ('simDate','تاريخ الفحص','d',1),FQ('simPct','نسبة التشابه الكلية (%)','n',1),FQ('simMax1','أعلى نسبة تشابه مع مصدر واحد (%)','n'),FQ('simExcl','جرى الفحص مع استثناء المراجع والاقتباسات الموثقة','c',1),FQ('simRep','تقرير الفحص (PDF)','f',1)]});
+Object.keys(SIM_FORMS).forEach(k=>{ const F=FORMS[k]; if(!F||!F.s||F.s.some(s=>s.t==='فحص الاستلال')) return; F.s.splice(Math.max(1,F.s.length-1),0,SIM_STEP(SIM_FORMS[k])); });
+function simState(V){ const p=parseFloat(String((V||{}).simPct||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('،','.')); if(isNaN(p)) return null; const m=parseFloat((V||{}).simMax1); return {p,m:isNaN(m)?null:m,ok:p<=SIM_MAX&&(isNaN(m)||m<=Math.min(SIM_MAX,10)),near:p>SIM_MAX*0.75&&p<=SIM_MAX}; }
+function simDupes(key,S){ try{ const A=fAll(), t=String(((S||{}).v||{}).wTitle||((S||{}).v||{}).title||'').trim(); if(t.length<12) return []; return Object.keys(A).filter(k=>k!==key&&A[k]&&A[k].v&&String(A[k].v.wTitle||A[k].v.title||'').trim()===t); }catch(e){ return []; } }
+function simBadge(key,S){ if(!SIM_FORMS[key]) return ''; const s=simState((S||{}).v); const d=simDupes(key,S);
+ const col=!s?'#8a7a82':s.ok?(s.near?'#a6701c':'#2d7a4f'):'#9b2c4a', bg=!s?'#f4f0f2':s.ok?(s.near?'#fbf3e4':'#e8f4ec'):'#fbe9ee';
+ const txt=!s?'لم تُدخل نتيجة فحص الاستلال بعد':s.ok?(s.near?`نسبة التشابه ${s.p}% ضمن الحد المعتمد (${SIM_MAX}%) وقريبة منه`:`نسبة التشابه ${s.p}% ضمن الحد المعتمد (${SIM_MAX}%)`):`نسبة التشابه ${s.p}%${s.m!=null&&s.m>10?` (ومع مصدر واحد ${s.m}%)`:''} تتجاوز الحد المعتمد، فتُراجع قبل الرفع`;
+ return `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px;padding:10px 14px;border-radius:12px;background:${bg};border:1px solid ${col}33"><span style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:${col};font-size:13px">${s?s.p+'%':'—'}</span><span style="flex:1;min-width:200px"><b style="color:${col}">فحص الاستلال</b><br><span style="font-size:13px">${txt}${s&&S.v.simTool?' · '+esc(S.v.simTool):''}</span></span>${d.length?`<span style="font-size:12.5px;color:#9b2c4a">العنوان نفسه مقدَّم في طلب آخر في رتب</span>`:`<span style="font-size:12.5px;color:#2d7a4f">لم يُقدَّم هذا العنوان في طلب سابق في رتب</span>`}</div>`; }
+
 /* ============ معاينة قبل الطباعة ============
    يفتح كل تقرير أو ملخص للطباعة في نافذة معاينة أولًا، ثم يطبعه أو يحفظه ملفًا عند الضغط. */
 function doPrint(name){
@@ -6637,6 +6650,7 @@ window.vReport=function(){ if(typeof NUM_BASE==='undefined') return; const Ys=Ob
 
 /* سطر التعريف (الكلية والعميد) يأتي أولًا تحت عنوان اللوحة */
 (function(){ ['renderDean','renderHead'].forEach(f=>{ if(typeof window[f]!=='function') return; const o=window[f]; window[f]=function(){ const h=o.apply(this,arguments); const m=h.match(/<div class="small muted" style="margin-bottom:8px">[\s\S]*?<\/div>/); return m&&h.indexOf(m[0])>0?m[0]+h.replace(m[0],''):h; }; }); })();
+(function(){ const o=vFormHead; vFormHead=function(key,S,pct){ return o(key,S,pct)+(typeof simBadge==='function'?simBadge(key,S):''); }; })();
 
 /* ===================== ملف الترقية الجاهز، والاستيراد من ORCID ===================== */
 Object.assign(EN,{'استيراد من ORCID':'Import from ORCID','رقم ORCID':'ORCID iD','جلب البحوث':'Fetch works','جهّز ملف الترقية':'Prepare promotion file',
