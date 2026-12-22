@@ -2219,8 +2219,13 @@ const OA_STATS={calls:0,cached:0,cost:0,staleAt:'',why:''}; // عداد هذه �
 let OA_BUDGET_UNTIL=0; // بعد نفاد ميزانية اليوم في الاتصال المباشر لا نرسل طلبات جديدة حتى تتجدد
 let OA_DIRECT_UNTIL=0; // حين لا يكون مفتاح المصدر مفعلًا على الخادم نتصل مباشرة كما كان، ونعيد السؤال بعد خمس دقائق
 function oaErr(kind,retry,reset){ const st=kind==='notfound'?404:kind==='busy'||kind==='budget'||kind==='user_limit'?429:502; const e=new Error(String(st)); e.status=st; e.kind=kind; e.retry=retry||0; e.reset=reset||''; OA_STATS.why=kind; return e; }
+/* المصدر يقيّد البحث الواسع (أكثر من خمسة روابط منطقية) بطلب واحد في الثانية دون مفتاح، واثنين بالمفتاح المجاني؛ فنرسلها متتابعة */
+let OA_TURN=Promise.resolve(), OA_TURN_AT=0;
+function oaBroad(path){ try{ return (decodeURIComponent(path).match(/ (OR|AND|NOT) /g)||[]).length>5; }catch(e){ return false; } }
+function oaSpace(gap){ const turn=OA_TURN.then(async()=>{ const wait=OA_TURN_AT+gap-Date.now(); if(wait>0) await new Promise(r=>setTimeout(r,wait)); OA_TURN_AT=Date.now(); }); OA_TURN=turn.catch(()=>{}); return turn; }
 async function oaFetch(path){
  const api=window.RT_API&&window.RT_API.scholar;
+ if(oaBroad(path)) await oaSpace(api&&Date.now()>OA_DIRECT_UNTIL?600:1100);
  if(api&&Date.now()>OA_DIRECT_UNTIL){
   let x; try{ x=await api({path}); }catch(e){ throw oaErr('upstream'); }
   if(x&&x.ok){ if(x.cached) OA_STATS.cached++; else { OA_STATS.calls++; OA_STATS.cost+=x.cost||0; }
