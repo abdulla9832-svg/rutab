@@ -6724,14 +6724,15 @@ window.sqDone=function(id){ const L=sqAll()||[], x=L.find(y=>y.id===id); if(!x) 
 window.sqUse=function(id,key){ if(!key) return; const x=(sqAll()||[]).find(y=>y.id===id); if(!x||!x.res) return; const S=fGet(key);
  Object.assign(S.v,{simTool:x.res.tool,simDate:x.res.date,simPct:String(x.res.pct),simMax1:String(x.res.max1),simExcl:true,simRep:'تقرير-الاستلال-'+x.id+'.pdf'}); ['simTool','simDate','simPct','simMax1','simExcl','simRep'].forEach(k=>delete S.pre[k]);
  if(!S.v.wTitle&&key==='pub') S.v.wTitle=x.title; fPut(key,S); if(typeof toast==='function') toast('أُضيفت نتيجة الفحص إلى طلب '+FORMS[key].t); location.hash='#f-'+key; };
-window.sqReport=function(id){ const x=(sqAll()||[]).find(y=>y.id===id); if(!x||!x.res) return; const r=x.res, w=window.open('','_blank'); if(!w){ alert('اسمح بفتح النوافذ لعرض التقرير.'); return; }
- w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير فحص الاستلال ${esc(x.id)}</title><style>body{font-family:Tahoma,Arial;max-width:760px;margin:30px auto;color:#24161f;line-height:1.8;padding:0 18px}h1{color:#4A1F3D;font-size:22px;margin:0}table{width:100%;border-collapse:collapse;margin:14px 0}td,th{border:1px solid #e6dcd6;padding:8px;text-align:right}th{background:#f6f0f3}.big{font-size:40px;font-weight:800;color:${sqCol(r.pct)}}.note{font-size:12.5px;color:#6b5a63}@media print{button{display:none}}</style></head><body>
+window.sqReport=function(id){ const x=(sqAll()||[]).find(y=>y.id===id); if(!x||!x.res) return; const r=x.res;
+ document.getElementById('print-report').innerHTML=`<style>#sq-rep{font-family:Tahoma,Arial,sans-serif;direction:rtl;text-align:right;color:#24161f;line-height:1.8;background:#fff}#sq-rep h1{color:#4A1F3D;font-size:20px;margin:0}#sq-rep table{width:100%;border-collapse:collapse;margin:14px 0}#sq-rep td,#sq-rep th{border:1px solid #ddd;padding:7px 9px;text-align:right}#sq-rep .big{font-size:34px;font-weight:700;color:#4A1F3D}#sq-rep .note{color:#555;font-size:13px}</style><div id="sq-rep">
  <h1>رُتَب · المجلس العلمي</h1><div class="note">ملخص نتيجة فحص الاستلال · رقم الطلب ${esc(x.id)}</div><hr>
  <p><b>العنوان:</b> ${esc(x.title)}<br><b>نوع العمل:</b> ${esc(x.type)}<br><b>البرنامج:</b> ${esc(r.tool)} · <b>تاريخ الفحص:</b> ${esc(r.date)}</p>
  <div class="big">${r.pct}%</div><p><b>${sqVerdict(r)}</b></p>
  <table><tr><th>المصدر</th><th>نسبة التشابه</th></tr>${r.src.map(s=>`<tr><td>${esc(s[0])}</td><td>${s[1]}%</td></tr>`).join('')}</table>
  <p><b>إعدادات الفحص:</b> ${x.ex.ref?'استثناء المراجع، ':''}${x.ex.quo?'استثناء الاقتباسات، ':''}${x.ex.small?'استثناء التطابقات القصيرة':''}</p>
- <p class="note">يرفق التقرير التفصيلي الصادر من البرنامج في النسخة المعتمدة. نسبة التشابه المعتمدة لا تتجاوز ${SIM_MAX}%.</p><button onclick="print()">طباعة</button></body></html>`); w.document.close(); };
+ <p class="note">يرفق التقرير التفصيلي الصادر من البرنامج في النسخة المعتمدة. نسبة التشابه المعتمدة لا تتجاوز ${SIM_MAX}%.</p></div>`;
+ doPrint('تقرير-الاستلال-'+x.id); };
 window.sqQuick=function(){ const t=(document.getElementById('sq-t').value||'').trim(), o=document.getElementById('sq-qr'); if(t.length<40){ o.innerHTML='<p class="muted">الصق نصًّا أطول قليلًا لتظهر النتيجة.</p>'; return; }
  const words=t.split(/\s+/).filter(Boolean).length, quoted=(t.match(/[«"“][^»"”]{3,}[»"”]|﴿[^﴾]+﴾/g)||[]).join(' ').split(/\s+/).filter(Boolean).length;
  const sents=t.split(/[.!؟?\n،;؛]+/).map(s=>s.trim()).filter(s=>s.split(/\s+/).length>=6), seen={}, rep=[]; sents.forEach(s=>{ const k=s.replace(/[\u064B-\u0652]/g,''); if(seen[k]) rep.push(s); seen[k]=1; });
@@ -6775,16 +6776,24 @@ const famOf=s=>FAM_OF[s.field]||'hum';
 const toast_=m=>{ if(typeof toast==='function') toast(m); };
 const chkList=s=>CHK_ALL.concat(CHK_FAM[famOf(s)]||[]);
 
-function gap(s){ const P=s.rank==='assoc', min=P?6:4, rs=P?3:2, to=P?'أستاذ':'أستاذ مشارك';
- let it=[]; try{ it=(store.get('rd_items',[])||[]).filter(x=>x.type!=='excluded'&&(x.status==='published'||x.status==='accepted')); }catch(e){}
- const u=x=>(typeof rawUnits==='function'?rawUnits(x):(W[x.auth]||0))||0;
- const have=+it.reduce((a,x)=>a+u(x),0).toFixed(2), solo=+it.filter(x=>x.auth==='solo').reduce((a,x)=>a+u(x),0).toFixed(2);
+const norm=t=>String(t||'').replace(/\s+/g,' ').trim();
+const readyItems=()=>{ try{ return typeof ITEMS!=='undefined'?ITEMS:(store.get('rd_items',[])||[]); }catch(e){ return []; } };
+const findRank=n=>typeof JOURNALS!=='undefined'?JOURNALS.find(y=>y.name===n):null;
+function asItem(x){ const jn=(x.ladder||[])[x.cur||0]||'', J=findRank(jn); return {pid:x.id,title:x.title,type:'original',auth:x.auth,status:'accepted',year:new Date().getFullYear(),journal:jn,outlet:J?(best(J)<9?'Q'+best(J):(J.uniSA?'uniSA':'uniOut')):'',iau:true,accDate:today()}; }
+function gap(s){ const P=s.rank==='assoc'; let min=P?6:4, rs=P?3:2; const to=P?'أستاذ':'أستاذ مشارك';
+ const rd=readyItems(), seen=new Set(rd.map(y=>norm(y.title)));
+ const it=rd.concat(s.papers.filter(p=>p.st==='acc'&&!seen.has(norm(p.title))).map(asItem));
+ let have=0, solo=0, out=0;
+ try{ const base=typeof prof==='function'?prof():{}; const r=evaluate(Object.assign({},base,{rank:P?'prof':'assoc',track:base.track||'general'}),it);
+   r.rows.forEach(w=>{ have+=w.units; if(w.it.auth==='solo') solo+=w.units; if(w.raw>0&&!w.units) out++; }); min=r.cfg.min; rs=r.cfg.solo; }
+ catch(e){ it.forEach(x=>{ const u=W[x.auth]||0; have+=u; if(x.auth==='solo') solo+=u; }); }
+ have=+have.toFixed(2); solo=+solo.toFixed(2);
  const pipe=+s.papers.filter(p=>p.st!=='acc').reduce((a,p)=>a+(W[p.auth]||0),0).toFixed(2);
- return {min,rs,to,have,solo,pipe,items:it.length,miss:Math.max(0,+(min-have).toFixed(2)),missSolo:Math.max(0,+(rs-solo).toFixed(2))}; }
+ return {min,rs,to,have,solo,pipe,out,items:it.length,miss:Math.max(0,+(min-have).toFixed(2)),missSolo:Math.max(0,+(rs-solo).toFixed(2))}; }
 
 function fieldJ(s){ if(typeof JOURNALS==='undefined'||!window.V_FIELDS) return []; const f=V_FIELDS.find(x=>x[0]===s.field); if(!f) return JOURNALS; return JOURNALS.filter(j=>{ try{ return f[2](j); }catch(e){ return false; } }); }
 const words=k=>(k||'').toLowerCase().split(/[،,;\s]+/).filter(w=>w.length>2);
-function fit(j,kw){ const ws=words(kw); if(!ws.length) return null; const t=(j.name+' '+C(j)).toLowerCase(), h=ws.filter(w=>t.includes(w)).length, r=h/ws.length; return {lv:r>=.5?'عالية':r>0?'متوسطة':'منخفضة',c:r>=.5?'#2d7a4f':r>0?'#a6701c':'#9b2c4a',h,n:ws.length}; }
+function fit(j,kw){ const ws=words(kw); if(!ws.length) return null; const t=(j.name+' '+C(j)).toLowerCase(), h=ws.filter(w=>t.includes(w)).length, r=h/ws.length; return {lv:r>=.5?'عالية':r>0?'متوسطة':'منخفضة',c:r>=.5?'#2d7a4f':r>0?'#7a5470':'#9b2c4a',h,n:ws.length}; }
 function findJ(s,q){ let L=fieldJ(s); const ws=words(q.kw);
  if(q.q) L=L.filter(j=>best(j)<=+q.q); if(q.rw) L=L.filter(j=>rc(j)); if(q.free) L=L.filter(j=>!j.oa); if(q.ar) L=L.filter(j=>AR.test(j.name));
  const base=(a,b)=>(best(a)-best(b))||((rc(a)?0:1)-(rc(b)?0:1))||((b.cs||0)-(a.cs||0));
@@ -6797,14 +6806,16 @@ function next(p,s){ const j=(p.ladder||[])[p.cur||0];
   case 'write': return {t:'أكمل المسودة، ثم راجعها بقائمة «جاهز للإرسال؟»',b:'جاهز للإرسال؟',go:`ppTab('${p.id}','check')`};
   case 'sim': return {t:'افحص البحث عن الاستلال قبل الإرسال',b:'اطلب فحص الاستلال',go:`location.hash='#simchk'`};
   case 'sub': return j?{t:`أرسل البحث إلى ${j}، ومعه خطاب التقديم`,b:'خطاب التقديم',go:`ppTab('${p.id}','letter')`}:{t:'اختر ثلاث مجلات بالترتيب: طموحة، ثم مناسبة، ثم آمنة',b:'ابحث عن مجلة',go:`ppTab('${p.id}','find')`};
-  case 'rev': return {t:`البحث لدى ${j||'المجلة'}. المدة المعتادة في تخصصك ${REV[famOf(s)]}، وإن طُلب تعديل فأنجزه خلال شهر.`,b:'سجّل رد المجلة',go:`ppTab('${p.id}','reply')`};
-  case 'acc': return p.done?{t:'أُضيف إلى بحوثك. قدّم طلب مكافأة النشر إن كانت المجلة مستحقة',b:'طلب مكافأة النشر',go:`location.hash='#f-rpub'`}:{t:'مبارك القبول. أضفه إلى بحوثك ليُحتسب في الترقية',b:'أضفه إلى بحوثي',go:`ppToReady('${p.id}')`};
+  case 'rev': return {t:p.minor?`طلبت المجلة تعديلًا. أنجزه وأرسله خلال شهر، ثم سجّل ردها.`:`البحث لدى ${j||'المجلة'}. المدة المعتادة في تخصصك ${REV[famOf(s)]}، وإن طُلب تعديل فأنجزه خلال شهر.`,b:'سجّل رد المجلة',go:`ppTab('${p.id}','reply')`};
+  case 'acc': return p.done?{t:'أُضيف إلى «جاهزية الترقية». قدّم طلب مكافأة النشر إن كانت المجلة مستحقة',b:'طلب مكافأة النشر',go:`location.hash='#f-rpub'`}:{t:'مبارك القبول، وقد احتُسب في فجوتك. أضفه إلى «جاهزية الترقية» ليدخل في فحص الشروط',b:'أضفه إلى جاهزية الترقية',go:`ppToReady('${p.id}')`};
  } return {t:'',b:'',go:''}; }
 
 function ppPage(){ let p=document.getElementById('p-pplan'); if(p) return p; p=document.createElement('section'); p.className='page'; p.id='p-pplan'; (document.querySelector('main')||document.body).appendChild(p); return p; }
-const CSS=`#p-pplan .pp-top{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}@media(max-width:800px){#p-pplan .pp-top{grid-template-columns:1fr}}
+const CSS=`#p-pplan .ph h2::before,#p-pplan .ph::before{background:#4A1F3D}
+#p-pplan .pp-top{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}@media(max-width:800px){#p-pplan .pp-top{grid-template-columns:1fr}}
 #p-pplan .pp-g{height:14px;border-radius:9px;background:#efe7eb;overflow:hidden;display:flex}#p-pplan .pp-g i{display:block;height:100%}
-#p-pplan .pp-next{background:#4A1F3D;color:#fff;border-radius:16px;padding:16px 18px}#p-pplan .pp-next .btn{background:#C69A45;color:#24161f;border:0}#p-pplan .pp-next .btn.g{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
+#p-pplan .pp-next{background:#4A1F3D;color:#fff;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;justify-content:center}
+#p-pplan .callout{background:#f5eff3;border-color:#e2d3dd;color:#3d1a33}#p-pplan .pp-next .btn{background:#fff;color:#4A1F3D;border:1px solid #fff}#p-pplan .pp-next .btn.g{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
 #p-pplan .pp-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}#p-pplan .pp-mini{display:flex;gap:10px;align-items:center;width:100%;text-align:start;font:inherit;cursor:pointer;color:inherit}#p-pplan .pp-mini b{flex:1;min-width:0}
 #p-pplan .pp-card.on{border-color:#4A1F3D;box-shadow:0 0 0 2px #4A1F3D22}
 #p-pplan .pp-steps{display:flex;gap:4px;margin:10px 0;flex-wrap:wrap}#p-pplan .pp-steps button{flex:1;min-width:74px;min-height:36px;border:1px solid var(--line);background:#fff;border-radius:9px;font:inherit;font-size:12px;cursor:pointer;color:#6b5a63}#p-pplan .pp-steps button.d{background:#efe7eb;color:#4A1F3D}#p-pplan .pp-steps button.c{background:#4A1F3D;color:#fff;border-color:#4A1F3D;font-weight:700}
@@ -6814,11 +6825,13 @@ const CSS=`#p-pplan .pp-top{display:grid;grid-template-columns:1.1fr 1fr;gap:14p
 #p-pplan .pp-ck{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line);font-size:14px}#p-pplan .pp-lad{display:flex;gap:6px;flex-wrap:wrap;font-size:12.5px;margin-top:6px;align-items:center}#p-pplan .pp-lad span{padding:3px 10px;border-radius:999px;border:1px dashed #c9b8c1}#p-pplan .pp-lad span.c{border-style:solid;border-color:#4A1F3D;color:#4A1F3D;font-weight:700}
 #p-pplan .pp-add{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}#p-pplan .pp-fq{display:grid;grid-template-columns:2fr repeat(4,auto);gap:8px;align-items:center}@media(max-width:700px){#p-pplan .pp-add,#p-pplan .pp-fq{grid-template-columns:1fr}}`;
 
-let TAB={}, JQ={kw:'',q:'',rw:1,free:0,ar:0}, JN=15;
+let TAB={}, JQ={}, DRAFT={}, JN=15;
+const qOf=x=>JQ[x.id]||(JQ[x.id]={kw:x.kw||'',q:'',rw:1,free:0,ar:0});
 window.renderPplan=function(){ const s=S(), p=ppPage(), g=gap(s), fam=famOf(s);
  const fOpts=(window.V_FIELDS||[]).map(x=>`<option value="${x[0]}" ${x[0]===s.field?'selected':''}>${esc(x[1])}</option>`).join('');
  const act=s.papers.find(x=>x.id===s.act)||s.papers.find(x=>x.st!=='acc')||s.papers[0], nx=act?next(act,s):null;
  const pc=Math.min(100,g.have/g.min*100), pp=Math.min(100-pc,g.pipe/g.min*100);
+ const fo=p.querySelector('form'); if(fo) DRAFT={t:fo.t.value,kw:fo.kw.value,a:fo.a.value,st:fo.st.value};
  p.innerHTML=`<style>${CSS}</style><div class="ph"><h2>ساعدني في خطة النشر العلمي</h2><p>ابدأ من بحوثك الحقيقية: اعرف كم ينقصك للترقية، وما خطوتك التالية في كل بحث، وأي مجلة تناسبه، وهل هو جاهز للإرسال.</p></div>
  <div class="card" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:10px 14px;margin-bottom:14px"><b style="color:#4A1F3D">بياناتك</b>
   <select style="max-width:300px;width:auto" onchange="ppSet('field',this.value)" aria-label="التخصص"><option value="">اختر تخصصك</option>${fOpts}</select>
@@ -6827,13 +6840,14 @@ window.renderPplan=function(){ const s=S(), p=ppPage(), g=gap(s), fam=famOf(s);
  <div class="pp-top">
   <div class="card" style="margin:0"><h3 style="margin:0 0 6px">فجوة الترقية إلى ${g.to}</h3>
    <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:6px"><span>لديك <b>${g.have}</b> من <b>${g.min}</b> وحدات</span><span>${g.miss?`ينقصك <b style="color:#9b2c4a">${g.miss}</b> وحدة`:'<b style="color:#2d7a4f">استوفيت الحد الأدنى</b>'}</span></div>
-   <div class="pp-g" role="img" aria-label="لديك ${g.have} من ${g.min} وحدات"><i style="width:${pc}%;background:#4A1F3D"></i><i style="width:${pp}%;background:repeating-linear-gradient(45deg,#C69A45 0 6px,#e8d3a6 6px 12px)"></i></div>
-   <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin-top:8px"><span><i style="display:inline-block;width:10px;height:10px;background:#4A1F3D;border-radius:2px"></i> منشور أو مقبول</span><span><i style="display:inline-block;width:10px;height:10px;background:#C69A45;border-radius:2px"></i> قيد العمل هنا (${g.pipe})</span></div>
+   <div class="pp-g" role="img" aria-label="لديك ${g.have} من ${g.min} وحدات"><i style="width:${pc}%;background:#4A1F3D"></i><i style="width:${pp}%;background:repeating-linear-gradient(45deg,#a97c9a 0 6px,#d9c5d2 6px 12px)"></i></div>
+   <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin-top:8px"><span><i style="display:inline-block;width:10px;height:10px;background:#4A1F3D;border-radius:2px"></i> منشور أو مقبول (${g.have})</span><span><i style="display:inline-block;width:10px;height:10px;background:#a97c9a;border-radius:2px"></i> قيد العمل هنا (${g.pipe})</span></div>
    <div style="font-size:13.5px;margin-top:8px">الأعمال المنفردة: ${g.solo} من ${g.rs} ${g.missSolo?`· <b style="color:#9b2c4a">ينقصك ${g.missSolo} منفرد</b>`:'<b style="color:#2d7a4f">✓</b>'}</div>
+   ${g.out?`<div style="font-size:13px;margin-top:6px" class="muted">في بحوثك ${g.out} لا يُحتسب بحسب الشروط، وسببه موضّح في <a href="#ready">جاهزية الترقية</a>.</div>`:''}
    ${g.items?'':`<div class="callout" style="margin:10px 0 0">أدخل بحوثك المنشورة مرة واحدة في <a href="#ready">جاهزية الترقية</a>، فتُحسب هنا تلقائيًا.</div>`}
    ${!g.miss&&!g.missSolo&&g.items?`<div class="callout" style="margin:10px 0 0;background:#e8f4ec">تستوفي الوحدات بحسب بياناتك. <a href="#ready">افحص بقية الشروط</a> ثم <a href="#f-promo">قدّم طلب الترقية</a>.</div>`:''}</div>
   <div class="pp-next"><div style="font-size:12.5px;opacity:.85">خطوتك التالية${act?' · '+esc(act.title):''}</div>
-   ${nx?`<div style="font-size:17px;font-weight:700;margin:6px 0 12px;line-height:1.6">${esc(nx.t)}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" onclick="${nx.go}">${esc(nx.b)}</button>${act.st!=='acc'?`<button class="btn g" type="button" onclick="ppAdv('${act.id}')">أنجزتها، انتقل للمرحلة التالية</button>`:''}<button class="btn g" type="button" onclick="ppIcs('${act.id}')">ذكّرني بعد أسبوع</button></div>`
+   ${nx?`<div style="font-size:17px;font-weight:700;margin:6px 0 12px;line-height:1.6">${esc(nx.t)}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" onclick="${nx.go}">${esc(nx.b)}</button>${stI(act.st)<stI('rev')&&!(act.st==='sub'&&!(act.ladder||[]).length)?`<button class="btn g" type="button" onclick="ppAdv('${act.id}')">${act.st==='sub'?'أرسلته إلى المجلة':'أنجزتها، انتقل للمرحلة التالية'}</button>`:''}${act.st!=='acc'?`<button class="btn g" type="button" onclick="ppIcs('${act.id}')">ذكّرني بعد أسبوع</button>`:''}</div>`
    :`<div style="font-size:17px;font-weight:700;margin:6px 0 12px">أضف أول بحث تعمل عليه أو تنوي كتابته</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" onclick="document.getElementById('pp-t').focus()">أضف بحثًا</button><button class="btn g" type="button" onclick="ppDemo()">جرّب بمثال من تخصصك</button></div>`}</div>
  </div>
  <h3 style="margin:18px 0 8px">بحوثي قيد العمل (${s.papers.length})</h3>
@@ -6843,29 +6857,31 @@ window.renderPplan=function(){ const s=S(), p=ppPage(), g=gap(s), fam=famOf(s);
   <input name="kw" placeholder="كلمات مفتاحية بالإنجليزية تساعد في اختيار المجلة، مثل: usul, maqasid, fatwa" style="margin-top:8px" aria-label="كلمات مفتاحية">
   <details style="margin-top:8px"><summary class="muted" style="cursor:pointer;font-size:13px">ليس لديك موضوع؟ من أين تبدأ في تخصصك</summary><ul style="margin:6px 0 0;padding-inline-start:18px;font-size:13.5px;line-height:1.9">${START[fam].map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>
   <button class="btn p" style="margin-top:10px">أضف</button></form>
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn p" type="button" onclick="ppPrint()">ملخص لرئيس القسم (صفحة واحدة)</button>${s.papers.length?`<button class="btn g" type="button" onclick="ppReset()">ابدأ من جديد</button>`:''}</div>`;
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn p" type="button" onclick="ppPrint()">ملخص لرئيس القسم (صفحة واحدة)</button>${s.papers.length?`<button class="btn g" type="button" onclick="ppReset(this)">ابدأ من جديد</button>`:''}</div>`;
+ const f=p.querySelector('form'); if(f) Object.keys(DRAFT).forEach(k=>{ if(DRAFT[k]) f[k].value=DRAFT[k]; });
 };
 function card(x,s,on){ const i=stI(x.st), tab=TAB[x.id]||'', w=W[x.auth]||0, j=(x.ladder||[])[x.cur||0], J=j&&typeof JOURNALS!=='undefined'?JOURNALS.find(y=>y.name===j):null;
- const tags=`${x.demo?'<span class="tag" style="background:#fbf3e4;color:#a6701c">مثال توضيحي</span>':''}<span class="tag">${(AUTH.find(a=>a[0]===x.auth)||[,''])[1]} · ${w} وحدة</span>${J?`<span class="tag" style="background:#e8f4ec;color:#2d7a4f">${best(J)<9?'Q'+best(J):'مصنفة'}${rc(J)?' · مكافأة '+rc(J):''} · في القائمة المعتمدة</span>`:''}`;
+ const tags=`${x.demo?'<span class="tag" style="background:#f1eef0;color:#5d4f57">مثال توضيحي</span>':''}<span class="tag">${(AUTH.find(a=>a[0]===x.auth)||[,''])[1]} · ${w} وحدة</span>${J?`<span class="tag" style="background:#e8f4ec;color:#2d7a4f">${best(J)<9?'Q'+best(J):'مصنفة'}${rc(J)?' · مكافأة '+rc(J):''} · في القائمة المعتمدة</span>`:''}`;
  if(!on) return `<button type="button" class="pp-card pp-mini" onclick="ppAct('${x.id}')"><b>${esc(x.title)}</b><span class="tag">${stN(x.st)}</span><span aria-hidden="true">‹</span></button>`;
- return `<div class="pp-card on"><div style="display:flex;gap:8px;align-items:flex-start"><b style="flex:1">${esc(x.title)}</b><button class="btn g sm" type="button" onclick="ppDel('${x.id}')">حذف</button></div>
+ return `<div class="pp-card on"><div style="display:flex;gap:8px;align-items:flex-start"><b style="flex:1">${esc(x.title)}</b><button class="btn g sm" type="button" onclick="ppDel('${x.id}',this)">حذف</button></div>
   <div style="margin-top:4px">${tags}</div>
   <div class="pp-steps" role="group" aria-label="مرحلة البحث">${ST.map((t,k)=>`<button type="button" class="${k<i?'d':k===i?'c':''}" aria-pressed="${k===i}" onclick="ppSetSt('${x.id}','${t[0]}')">${k<i?'✓ ':''}${t[1]}</button>`).join('')}</div>
   ${(x.ladder||[]).length?`<div class="pp-lad"><span style="border:0;padding:0">سلّم المجلات:</span>${x.ladder.map((n,k)=>`<span class="${k===(x.cur||0)?'c':''}" dir="ltr">${k===0?'▲':k===1?'●':'■'} ${esc(n)}</span>`).join('')}</div>`:''}
   <div class="pp-tabs">${[['find','اختيار المجلة'],['check','جاهز للإرسال؟'],['contrib','عبارة الإسهام'],['letter','خطاب التقديم'],['reply','رد المجلة']].map(t=>`<button type="button" class="${tab===t[0]?'on':''}" aria-expanded="${tab===t[0]}" onclick="ppTab('${x.id}','${t[0]}')">${t[1]}</button>`).join('')}</div>
   ${tab?`<div>${panel(x,s,tab)}</div>`:''}</div>`; }
 function panel(x,s,t){
- if(t==='find'){ const q=Object.assign({},JQ,{kw:JQ.kw||x.kw||''}), L=findJ(s,q);
-  return `<div class="pp-fq"><input id="pp-kw-${x.id}" value="${esc(q.kw)}" placeholder="كلمات مفتاحية بالإنجليزية" onkeydown="if(event.key==='Enter'){event.preventDefault();ppQ('kw',this.value)}" aria-label="كلمات البحث عن مجلة">
-   <select onchange="ppQ('q',this.value)" style="width:auto"><option value="">كل الأرباع</option><option value="1" ${q.q==1?'selected':''}>Q1 فقط</option><option value="2" ${q.q==2?'selected':''}>Q1–Q2</option><option value="3" ${q.q==3?'selected':''}>Q1–Q3</option></select>
-   <label style="font-size:13px;white-space:nowrap"><input type="checkbox" ${q.rw?'checked':''} onchange="ppQ('rw',this.checked?1:0)"> لها مكافأة</label><label style="font-size:13px;white-space:nowrap"><input type="checkbox" ${q.free?'checked':''} onchange="ppQ('free',this.checked?1:0)"> بلا رسوم</label><label style="font-size:13px;white-space:nowrap"><input type="checkbox" ${q.ar?'checked':''} onchange="ppQ('ar',this.checked?1:0)"> عربية</label></div>
-   <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0;font-size:12.5px" class="muted"><span>${L.length.toLocaleString('en')} مجلة معتمدة لعام 2027 ${s.field?'في تخصصك':'(اختر تخصصك أعلاه لتضييق النتائج)'}</span><button type="button" class="btn g sm" onclick="ppQ('kw',document.getElementById('pp-kw-${x.id}').value)">ابحث</button></div>
-   ${L.slice(0,JN).map(j=>{ const f=fit(j,q.kw), inL=(x.ladder||[]).includes(j.name); return `<div class="pp-jr"><div class="nm"><div dir="ltr" style="text-align:left;font-weight:600">${esc(j.name)}</div><div style="margin-top:2px"><span class="tag">${best(j)<9?'Q'+best(j):'مصنفة'}</span>${rc(j)?`<span class="tag">مكافأة ${rc(j)}</span>`:''}${j.oa?'<span class="tag" style="background:#fbf3e4;color:#a6701c">قد تتطلب رسوم نشر</span>':''}${f?`<span class="tag" style="background:#fff;border:1px solid ${f.c};color:${f.c}">الملاءمة ${f.lv}</span>`:''}</div></div>
+ if(t==='find'){ const q=qOf(x), L=findJ(s,q);
+  return `<div class="pp-fq"><input id="pp-kw-${x.id}" value="${esc(q.kw)}" placeholder="كلمات مفتاحية بالإنجليزية" onchange="ppQ('${x.id}','kw',this.value)" aria-label="كلمات البحث عن مجلة">
+   <select onchange="ppQ('${x.id}','q',this.value)" style="width:auto"><option value="">كل الأرباع</option><option value="1" ${q.q==1?'selected':''}>Q1 فقط</option><option value="2" ${q.q==2?'selected':''}>Q1–Q2</option><option value="3" ${q.q==3?'selected':''}>Q1–Q3</option></select>
+   <label style="font-size:13px;white-space:nowrap"><input type="checkbox" ${q.rw?'checked':''} onchange="ppQ('${x.id}','rw',this.checked?1:0)"> لها مكافأة</label><label style="font-size:13px;white-space:nowrap"><input type="checkbox" ${q.free?'checked':''} onchange="ppQ('${x.id}','free',this.checked?1:0)"> بلا رسوم</label><label style="font-size:13px;white-space:nowrap"><input type="checkbox" ${q.ar?'checked':''} onchange="ppQ('${x.id}','ar',this.checked?1:0)"> عربية</label></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0;font-size:12.5px" class="muted"><span>نتيجة البحث: ${L.length.toLocaleString('en')} من المجلات المعتمدة لعام 2027 ${s.field?'في تخصصك':'(اختر تخصصك أعلاه لتضييق النتائج)'}</span><button type="button" class="btn g sm" onclick="ppQ('${x.id}','kw',document.getElementById('pp-kw-${x.id}').value)">ابحث</button></div>
+   ${L.length?'':'<p class="muted" style="font-size:13.5px">لا توجد نتيجة بهذه الخيارات. ألغِ «لها مكافأة» أو «عربية» أو غيّر الكلمات.</p>'}
+   ${L.slice(0,JN).map(j=>{ const f=fit(j,q.kw), inL=(x.ladder||[]).includes(j.name); return `<div class="pp-jr"><div class="nm"><div dir="ltr" style="text-align:left;font-weight:600">${esc(j.name)}</div><div style="margin-top:2px"><span class="tag">${best(j)<9?'Q'+best(j):'مصنفة'}</span>${rc(j)?`<span class="tag">مكافأة ${rc(j)}</span>`:''}${j.oa?'<span class="tag" style="background:#f1eef0;color:#5d4f57">قد تتطلب رسوم نشر</span>':''}${(x.rejected||[]).includes(j.name)?'<span class="tag">لم يُقبل فيها سابقًا</span>':''}${f?`<span class="tag" style="background:#fff;border:1px solid ${f.c};color:${f.c}">الملاءمة ${f.lv}</span>`:''}</div></div>
     <button class="btn ${inL?'p':'g'} sm" type="button" data-j="${esc(j.name)}" onclick="ppPin('${x.id}',this.dataset.j)">${inL?'في السلّم ✓':'أضف للسلّم'}</button></div>`; }).join('')}
    ${L.length>JN?`<button type="button" class="btn g sm" style="margin-top:8px" onclick="ppMore()">عرض المزيد</button>`:''}
    <p class="hint" style="margin-top:8px">اختر ثلاثًا بالترتيب: طموحة ثم مناسبة ثم آمنة. الملاءمة تقارن كلماتك المفتاحية بمجالات المجلة، فاقرأ نطاقها قبل الإرسال.</p>`; }
  if(t==='check'){ const L=chkList(s), c=x.chk||{}, done=L.filter(k=>c[k[0]]).length, pc=Math.round(done/L.length*100);
-  return `<div style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><b style="font-size:20px;color:${pc===100?'#2d7a4f':pc>=60?'#a6701c':'#9b2c4a'}">${pc}%</b><span class="muted" style="font-size:13px">${done} من ${L.length}. هذه أكثر أسباب الرد المكتبي عند محرري المجلات.</span></div>
+  return `<div style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><b style="font-size:20px;color:${pc===100?'#2d7a4f':pc>=60?'#7a5470':'#9b2c4a'}">${pc}%</b><span class="muted" style="font-size:13px">${done} من ${L.length}. هذه أكثر أسباب الرد المكتبي عند محرري المجلات.</span></div>
    ${L.map(k=>`<label class="pp-ck"><input type="checkbox" ${c[k[0]]?'checked':''} onchange="ppChk('${x.id}','${k[0]}',this.checked)"><span>${esc(k[1])}${k[0]==='sim'?' · <a href="#simchk">اطلب الفحص</a>':''}</span></label>`).join('')}`; }
  if(t==='contrib'){ const c=x.ct||{};
   return `<p class="muted" style="margin:0 0 8px;font-size:13.5px">ثلاث جمل تكتبها مرة واحدة، وتستعملها في المقدمة والملخص وخطاب التقديم.</p>
@@ -6874,6 +6890,7 @@ function panel(x,s,t){
   const ar=`سعادة رئيس تحرير ${j} المحترم،\nالسلام عليكم ورحمة الله وبركاته، وبعد:\nفيسرني أن أتقدم إليكم ببحث بعنوان «${x.title}» للنظر في نشره في مجلتكم الموقرة.\n${c.gap?c.gap+'\n':''}${c.add?c.add+'\n':''}${c.why?c.why+'\n':''}وأقر بأن البحث أصيل لم يُنشر ولم يُقدَّم للنشر في جهة أخرى، وأن نسبة الاستلال فيه ضمن المعتمد.\nوتقبلوا خالص التحية والتقدير،\n${nm}\nجامعة الإمام عبدالرحمن بن فيصل`;
   const en=`Dear Editor-in-Chief of ${j},\n\nPlease find attached our manuscript entitled "${x.title}" for consideration in your journal.\n${c.gap?c.gap+'\n':''}${c.add?c.add+'\n':''}\nWe confirm that this work is original, has not been published, and is not under consideration elsewhere. All authors approved the submission and declare no conflict of interest.\n\nSincerely,\n${nm}\nImam Abdulrahman Bin Faisal University, Dammam, Saudi Arabia`;
   return `<div class="grid g2" style="gap:10px"><div><b style="font-size:13.5px">بالعربية</b><textarea id="pp-la-${x.id}" rows="9">${esc(ar)}</textarea><button type="button" class="btn g sm" style="margin-top:6px" onclick="ppCopy('pp-la-${x.id}')">انسخ</button></div><div><b style="font-size:13.5px">بالإنجليزية</b><textarea id="pp-le-${x.id}" rows="9" dir="ltr">${esc(en)}</textarea><button type="button" class="btn g sm" style="margin-top:6px" onclick="ppCopy('pp-le-${x.id}')">انسخ</button></div></div><p class="hint">يمتلئ الخطاب من عنوان البحث وعبارة الإسهام والمجلة الحالية في السلّم.</p>`; }
+ if(t==='reply'&&stI(x.st)<stI('sub')) return '<p class="muted" style="font-size:13.5px">يظهر تسجيل الرد بعد أن يصير البحث «جاهزًا للإرسال» أو «لدى المجلة».</p>';
  if(t==='reply'){ const j=(x.ladder||[])[x.cur||0], nx=(x.ladder||[])[(x.cur||0)+1];
   return `<p style="margin:0 0 10px;font-size:14px">${j?`المجلة الحالية: <b dir="ltr">${esc(j)}</b>`:'لم تختر مجلة بعد.'}</p><div style="display:flex;gap:8px;flex-wrap:wrap">
    <button class="btn p sm" type="button" onclick="ppReply('${x.id}','acc')">قُبل البحث</button><button class="btn g sm" type="button" onclick="ppReply('${x.id}','minor')">طُلب تعديل</button><button class="btn g sm" type="button" onclick="ppReply('${x.id}','rej')">لم يُقبل${nx?'، انقله إلى المجلة التالية':''}</button></div>
@@ -6884,39 +6901,46 @@ const upd=(id,fn)=>{ const s=S(), x=s.papers.find(p=>p.id===id); if(!x) return; 
 window.ppSet=(k,v)=>{ const s=S(); s[k]=v; if(k==='field') store.set('my_field',v); save(s); renderPplan(); };
 window.ppAct=id=>{ const s=S(); s.act=id; save(s); renderPplan(); };
 window.ppTab=(id,t)=>{ TAB[id]=TAB[id]===t?'':t; JN=15; const s=S(); s.act=id; save(s); renderPplan(); setTimeout(()=>{ const c=document.querySelector('#p-pplan .pp-card.on .pp-tabs'); if(c) c.scrollIntoView({behavior:'smooth',block:'start'}); },30); };
-window.ppQ=(k,v)=>{ JQ[k]=v; JN=15; renderPplan(); };
+window.ppQ=(id,k,v)=>{ const x=S().papers.find(p=>p.id===id); if(!x) return; const q=qOf(x); if(String(q[k])===String(v)) return; q[k]=v; JN=15; setTimeout(renderPplan,0); };
 window.ppMore=()=>{ JN+=15; renderPplan(); };
-window.ppReset=()=>{ if(!confirm('مسح كل البحوث من هذه الصفحة؟')) return; const s=S(); s.papers=[]; s.act=''; save(s); renderPplan(); };
-window.ppAdd=e=>{ e.preventDefault(); const f=e.target, s=S(), id='p'+Date.now().toString(36); s.papers.push({id,title:f.t.value.trim(),auth:f.a.value,st:f.st.value,kw:f.kw.value.trim(),ladder:[],cur:0,log:[[stN(f.st.value),today()]],chk:{},ct:{}}); s.act=id; save(s); TAB[id]=f.st.value==='sub'?'find':''; renderPplan(); toast_('أُضيف البحث'); return false; };
-window.ppDel=id=>{ if(!confirm('حذف هذا البحث من الخطة؟')) return; const s=S(); s.papers=s.papers.filter(p=>p.id!==id); if(s.act===id) s.act=''; save(s); renderPplan(); };
-window.ppSetSt=(id,st)=>upd(id,x=>{ x.st=st; (x.log=x.log||[]).push([stN(st),today()]); });
+const sure=b=>{ if(b.dataset.c==='1') return true; const t=b.textContent; b.dataset.c='1'; b.textContent='اضغط مرة أخرى للتأكيد'; setTimeout(()=>{ b.dataset.c=''; b.textContent=t; },3500); return false; };
+window.ppReset=b=>{ if(!sure(b)) return; const s=S(); s.papers=[]; s.act=''; save(s); renderPplan(); };
+window.ppAdd=e=>{ e.preventDefault(); const f=e.target, s=S(), id='p'+Date.now().toString(36); DRAFT={}; s.papers.push({id,title:f.t.value.trim(),auth:f.a.value,st:f.st.value,kw:f.kw.value.trim(),ladder:[],cur:0,log:[[stN(f.st.value),today()]],chk:{},ct:{}}); s.act=id; save(s); TAB[id]=f.st.value==='sub'?'find':''; f.reset(); renderPplan(); toast_('أُضيف البحث'); return false; };
+window.ppDel=(id,b)=>{ if(!sure(b)) return; const s=S(); s.papers=s.papers.filter(p=>p.id!==id); if(s.act===id) s.act=''; save(s); renderPplan(); };
+const unready=x=>{ const it=readyItems(), k=it.findIndex(y=>y.pid===x.id); if(k<0) return; it.splice(k,1); store.set('rd_items',it); x.done=0; if(typeof evalReady==='function') try{ evalReady(); }catch(e){} };
+window.ppSetSt=(id,st)=>upd(id,x=>{ if(st!=='acc') unready(x); if(st!=='rev') x.minor=0; x.st=st; (x.log=x.log||[]).push([stN(st),today()]); });
 window.ppAdv=id=>upd(id,x=>{ const i=Math.min(ST.length-1,stI(x.st)+1); x.st=ST[i][0]; (x.log=x.log||[]).push([stN(x.st),today()]); TAB[id]=x.st==='sub'&&!(x.ladder||[]).length?'find':x.st==='write'?'check':''; });
-window.ppPin=(id,name)=>upd(id,x=>{ x.ladder=x.ladder||[]; const k=x.ladder.indexOf(name); if(k>=0){ x.ladder.splice(k,1); if((x.cur||0)>=x.ladder.length) x.cur=0; } else if(x.ladder.length<3) x.ladder.push(name); else alert('السلّم ثلاث مجلات. احذف واحدة أولًا بالضغط على «في السلّم ✓».'); });
+window.ppPin=(id,name)=>upd(id,x=>{ x.ladder=x.ladder||[]; const k=x.ladder.indexOf(name); if(k>=0){ x.ladder.splice(k,1); if((x.cur||0)>=x.ladder.length) x.cur=0; } else if(x.ladder.length<3) x.ladder.push(name); else toast_('السلّم ثلاث مجلات. احذف واحدة أولًا بالضغط على «في السلّم ✓»'); });
 window.ppChk=(id,k,v)=>{ const s=S(), x=s.papers.find(p=>p.id===id); if(!x) return; (x.chk=x.chk||{})[k]=v; save(s); renderPplan(); };
 window.ppCt=(id,k,v)=>{ const s=S(), x=s.papers.find(p=>p.id===id); if(!x) return; (x.ct=x.ct||{})[k]=v.trim(); save(s); };
-window.ppCopy=id=>{ const t=document.getElementById(id); if(!t) return; t.select(); try{ navigator.clipboard.writeText(t.value); }catch(e){ try{ document.execCommand('copy'); }catch(_){} } toast_('نُسخ الخطاب'); };
+window.ppCopy=id=>{ const t=document.getElementById(id); if(!t) return; const old=()=>{ t.focus(); t.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(e){} toast_(ok?'نُسخ الخطاب':'ظلّلت الخطاب، انسخه من لوحة المفاتيح'); };
+ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(()=>toast_('نُسخ الخطاب'),old); else old(); };
 window.ppReply=(id,r)=>upd(id,x=>{ const j=(x.ladder||[])[x.cur||0]||'المجلة'; x.log=x.log||[];
  if(r==='acc'){ x.st='acc'; x.log.push(['قُبل في '+j,today()]); TAB[id]=''; }
- else if(r==='minor'){ x.st='rev'; x.log.push(['تعديل مطلوب من '+j,today()]); }
- else { x.log.push(['لم يُقبل في '+j,today()]); if((x.cur||0)+1<(x.ladder||[]).length){ x.cur=(x.cur||0)+1; x.st='sub'; TAB[id]='letter'; } else { x.st='sub'; TAB[id]='find'; } } });
-window.ppToReady=id=>{ const s=S(), x=s.papers.find(p=>p.id===id); if(!x) return; const jn=(x.ladder||[])[x.cur||0]||'', J=typeof JOURNALS!=='undefined'?JOURNALS.find(y=>y.name===jn):null;
- const live=typeof ITEMS!=='undefined', it=live?ITEMS:(store.get('rd_items',[])||[]); if(!it.some(y=>y.title===x.title)){ it.push({title:x.title,type:'original',auth:x.auth,status:'accepted',year:new Date().getFullYear(),journal:jn,outlet:J&&best(J)<9?'Q'+best(J):'',iau:true,accDate:today()}); store.set('rd_items',it); if(live&&typeof evalReady==='function') try{ evalReady(); }catch(e){} }
- x.done=1; save(s); toast_('أُضيف إلى «بحوثي»، ويُحتسب في فجوة الترقية'); renderPplan(); };
+ else if(r==='minor'){ x.st='rev'; x.minor=1; x.log.push(['تعديل مطلوب من '+j,today()]); TAB[id]=''; toast_('سُجّل طلب التعديل'); }
+ else { x.log.push(['لم يُقبل في '+j,today()]); x.minor=0; x.st='sub'; const L=x.ladder||[]; if(L[x.cur||0]) (x.rejected=x.rejected||[]).push(L[x.cur||0]); if((x.cur||0)+1<L.length){ x.cur=(x.cur||0)+1; TAB[id]='letter'; } else { x.ladder=[]; x.cur=0; TAB[id]='find'; toast_('انتهى السلّم، اختر مجلات جديدة'); } } });
+window.ppToReady=id=>{ const s=S(), x=s.papers.find(p=>p.id===id); if(!x) return; const it=readyItems();
+ if(!it.some(y=>norm(y.title)===norm(x.title))) it.push(asItem(x));
+ store.set('rd_items',it); if(typeof evalReady==='function') try{ evalReady(); }catch(e){}
+ x.done=1; save(s); toast_('أُضيف إلى «جاهزية الترقية»'); renderPplan(); };
 window.ppIcs=id=>{ const s=S(), x=s.papers.find(p=>p.id===id); if(!x) return; const n=next(x,s), d=new Date(); d.setDate(d.getDate()+7); const f=v=>v.toISOString().slice(0,10).replace(/-/g,'');
  const ics=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Rutab//AR\r\nBEGIN:VEVENT\r\nUID:${x.id}-${Date.now()}@rutab\r\nDTSTAMP:${f(new Date())}T000000Z\r\nDTSTART;VALUE=DATE:${f(d)}\r\nSUMMARY:رتب: ${x.title.replace(/[,;]/g,' ')}\r\nDESCRIPTION:${n.t.replace(/[,;\n]/g,' ')}\r\nEND:VEVENT\r\nEND:VCALENDAR`;
- try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})); a.download='rutab-reminder.ics'; document.body.appendChild(a); a.click(); a.remove(); toast_('نُزّل التذكير، افتحه ليُضاف إلى تقويمك'); }catch(e){ toast_('تعذّر إنشاء التذكير في هذا العرض'); } };
+ const host=typeof IN_HOST==='function'&&IN_HOST();
+ const data=host?`تذكير بتاريخ ${d.toISOString().slice(0,10)}\nالبحث: ${x.title}\nالخطوة: ${n.t}`:ics;
+ saveFile(host?'تذكير-رتب.txt':'rutab-reminder.ics',new Blob([data],{type:host?'text/plain':'text/calendar'})).then(ok=>{ if(ok) toast_(host?'حُفظ التذكير ملفًا نصيًّا':'نُزّل التذكير، افتحه ليُضاف إلى تقويمك'); }); };
 window.ppDemo=()=>{ const s=S(), fam=famOf(s);
  const D={hum:[['ضوابط الاستدلال بالمصلحة المرسلة في النوازل المالية المعاصرة','solo','write','islamic, law, finance, maqasid'],['تحقيق رسالة في مسائل الاجتهاد','two_first','sub','islamic, law, manuscript'],['مراعاة المقاصد في فتاوى المجامع الفقهية','solo','idea','islamic, fatwa, maqasid']],soc:[['أثر التعلم المدمج في تحصيل طلاب الجامعة','two_first','write','education, learning, higher'],['واقع الحوكمة في الجامعات السعودية','solo','sub','governance, education, management'],['اتجاهات المعلمين نحو التقويم البديل','many_lead','idea','assessment, teachers, education']],stem:[['Deep learning model for Arabic text classification','two_first','write','learning, language, computer'],['Energy optimization in smart buildings','solo','sub','energy, building, engineering'],['Review of IoT security frameworks','many_lead','idea','security, networks, computer']],health:[['Prevalence of vitamin D deficiency among university students','many_lead','write','nutrition, public, health'],['Systematic review of telemedicine outcomes','two_first','sub','health, informatics, medicine'],['Rare case of pediatric Kawasaki disease','solo','idea','pediatrics, medicine, case']]};
  D[fam].forEach((d,i)=>s.papers.push({id:'d'+i+Date.now().toString(36),title:d[0],auth:d[1],st:d[2],kw:d[3],ladder:[],cur:0,log:[[stN(d[2]),today()]],chk:i===0?{gap:1,scope:1,abs:1}:{},ct:{},demo:1})); s.act=s.papers[s.papers.length-3].id; save(s); renderPplan(); };
-window.ppPrint=function(){ const s=S(), g=gap(s), w=window.open('','_blank'); if(!w){ alert('اسمح بفتح النوافذ لطباعة الملخص.'); return; } let nm=''; try{ nm=(window.RT_BOOT&&RT_BOOT.user&&RT_BOOT.user.name)||(fCom().v||{}).name||''; }catch(e){}
+window.ppPrint=function(){ const s=S(), g=gap(s); let nm=''; try{ nm=(window.RT_BOOT&&RT_BOOT.user&&RT_BOOT.user.name)||(fCom().v||{}).name||''; }catch(e){}
  const fl=((window.V_FIELDS||[]).find(x=>x[0]===s.field)||[,''])[1], dt=new Date(), L=chkList(s);
  const hij=(()=>{ try{ return dt.toLocaleDateString('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'}); }catch(e){ return ''; } })(), gr=dt.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'long',year:'numeric'});
- w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>ملخص خطة النشر العلمي</title><style>@page{size:A4;margin:15mm}body{font-family:Tahoma,Arial;font-size:11pt;line-height:1.7;color:#111;margin:0}h1{font-size:16pt;margin:0}table{width:100%;border-collapse:collapse;margin:8px 0}td,th{border:.5pt solid #555;padding:5px 7px;text-align:right;vertical-align:top;font-size:10pt}th{background:#eee}.top{display:flex;justify-content:space-between;border-bottom:1pt solid #111;padding-bottom:6px;margin-bottom:10px}.bx{border:.5pt solid #555;padding:8px 10px;margin:8px 0}.muted{color:#444;font-size:9.5pt}@media print{.np{display:none}}</style></head><body>
+ document.getElementById('print-report').innerHTML=`<style>#pp-rep{font-family:Tahoma,Arial,sans-serif;font-size:11pt;line-height:1.7;color:#111;direction:rtl;text-align:right;background:#fff}#pp-rep h1{font-size:16pt;margin:0;color:#111}#pp-rep table{width:100%;border-collapse:collapse;margin:8px 0}#pp-rep td,#pp-rep th{border:.5pt solid #555;padding:5px 7px;text-align:right;vertical-align:top;font-size:10pt}#pp-rep th{background:#eee}#pp-rep .top{display:flex;justify-content:space-between;gap:10px;border-bottom:1pt solid #111;padding-bottom:6px;margin-bottom:10px}#pp-rep .bx{border:.5pt solid #555;padding:8px 10px;margin:8px 0}#pp-rep .muted{color:#444;font-size:9.5pt}@page{size:A4;margin:15mm}</style><div id="pp-rep">
  <div class="top"><div><div class="muted">منصة رُتَب · المجلس العلمي</div><h1>ملخص خطة النشر العلمي</h1><div>${esc(nm)}${nm?' · ':''}${esc(fl)} · ${s.rank==='assoc'?'أستاذ مشارك':'أستاذ مساعد'}</div></div><div class="muted" style="text-align:left">${esc(hij)}<br>${esc(gr)}</div></div>
  <div class="bx"><b>فجوة الترقية إلى ${g.to}:</b> ${g.have} من ${g.min} وحدات، والأعمال المنفردة ${g.solo} من ${g.rs}. ${g.miss?'ينقصه '+g.miss+' وحدة':'استوفى الحد الأدنى'}${g.missSolo?'، منها '+g.missSolo+' منفرد':''}. وقيد العمل ${g.pipe} وحدة في ${s.papers.filter(p=>p.st!=='acc').length} بحوث.</div>
  <table><tr><th>#</th><th>البحث</th><th>نوع العمل</th><th>المرحلة</th><th>المجلة الحالية</th><th>الجاهزية للإرسال</th></tr>${s.papers.map((x,i)=>{ const d=L.filter(k=>(x.chk||{})[k[0]]).length; return `<tr><td>${i+1}</td><td>${esc(x.title)}</td><td>${(AUTH.find(a=>a[0]===x.auth)||[,''])[1]}</td><td>${stN(x.st)}</td><td dir="ltr" style="text-align:left">${esc((x.ladder||[])[x.cur||0]||'—')}</td><td>${Math.round(d/L.length*100)}%</td></tr>`; }).join('')||'<tr><td colspan="6">لا بحوث مسجلة.</td></tr>'}</table>
  <div class="bx"><b>الخطوات التالية:</b><ul style="margin:4px 0">${s.papers.filter(p=>p.st!=='acc').map(p=>`<li>${esc(p.title)}: ${esc(next(p,s).t)}</li>`).join('')||'<li>—</li>'}</ul></div>
- <div class="bx" style="height:60px"><b>ملاحظات رئيس القسم:</b></div><p class="muted" style="text-align:center">ملخص استرشادي من منصة رُتَب، والمرجع قواعد المجلس العلمي المعتمدة.</p><p class="np" style="text-align:center"><a href="#" onclick="print();return false">طباعة</a></p><script>setTimeout(()=>print(),400)<\/script></body></html>`); w.document.close(); };
+ <div class="bx" style="height:60px"><b>ملاحظات رئيس القسم:</b></div><p class="muted" style="text-align:center">ملخص استرشادي من منصة رُتَب، والمرجع قواعد المجلس العلمي المعتمدة.</p></div>`;
+ doPrint('ملخص-خطة-النشر'); };
 
 try{ const g=NAV_GROUPS.find(x=>x[1].some(i=>i[0]==='manafidh')); if(g&&!g[1].some(i=>i[0]==='pplan')) g[1].unshift(['pplan','خطة النشر العلمي','Publication plan','بحوثك، وما ينقصك، وخطوتك التالية','Your papers, gap and next step']); }catch(e){}
 try{ const g=SUBNAV.find(x=>x.some(i=>i[0]==='manafidh')); if(g&&!g.some(i=>i[0]==='pplan')) g.unshift(['pplan','خطة النشر','i-target']); }catch(e){}
