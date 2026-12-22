@@ -6326,7 +6326,7 @@ function simState(V){ const p=parseFloat(String((V||{}).simPct||'').replace(/[٠
 function simDupes(key,S){ try{ const A=fAll(), t=String(((S||{}).v||{}).wTitle||((S||{}).v||{}).title||'').trim(); if(t.length<12) return []; return Object.keys(A).filter(k=>k!==key&&A[k]&&A[k].v&&String(A[k].v.wTitle||A[k].v.title||'').trim()===t); }catch(e){ return []; } }
 function simBadge(key,S){ if(!SIM_FORMS[key]) return ''; const s=simState((S||{}).v); const d=simDupes(key,S);
  const col=!s?'#8a7a82':s.ok?(s.near?'#a6701c':'#2d7a4f'):'#9b2c4a', bg=!s?'#f4f0f2':s.ok?(s.near?'#fbf3e4':'#e8f4ec'):'#fbe9ee';
- const txt=!s?'لم تُدخل نتيجة فحص الاستلال بعد':s.ok?(s.near?`نسبة التشابه ${s.p}% ضمن الحد المعتمد (${SIM_MAX}%) وقريبة منه`:`نسبة التشابه ${s.p}% ضمن الحد المعتمد (${SIM_MAX}%)`):`نسبة التشابه ${s.p}%${s.m!=null&&s.m>10?` (ومع مصدر واحد ${s.m}%)`:''} تتجاوز الحد المعتمد، فتُراجع قبل الرفع`;
+ const txt=!s?'لم تُدخل نتيجة فحص الاستلال بعد. <a href="#simchk">اطلب الفحص من خدمة فحص الاستلال</a>':s.ok?(s.near?`نسبة التشابه ${s.p}% ضمن الحد المعتمد (${SIM_MAX}%) وقريبة منه`:`نسبة التشابه ${s.p}% ضمن الحد المعتمد (${SIM_MAX}%)`):`نسبة التشابه ${s.p}%${s.m!=null&&s.m>10?` (ومع مصدر واحد ${s.m}%)`:''} تتجاوز الحد المعتمد، فتُراجع قبل الرفع`;
  return `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px;padding:10px 14px;border-radius:12px;background:${bg};border:1px solid ${col}33"><span style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:${col};font-size:13px">${s?s.p+'%':'—'}</span><span style="flex:1;min-width:200px"><b style="color:${col}">فحص الاستلال</b><br><span style="font-size:13px">${txt}${s&&S.v.simTool?' · '+esc(S.v.simTool):''}</span></span>${d.length?`<span style="font-size:12.5px;color:#9b2c4a">العنوان نفسه مقدَّم في طلب آخر في رتب</span>`:`<span style="font-size:12.5px;color:#2d7a4f">لم يُقدَّم هذا العنوان في طلب سابق في رتب</span>`}</div>`; }
 
 /* ============ معاينة قبل الطباعة ============
@@ -6651,6 +6651,103 @@ window.vReport=function(){ if(typeof NUM_BASE==='undefined') return; const Ys=Ob
 /* سطر التعريف (الكلية والعميد) يأتي أولًا تحت عنوان اللوحة */
 (function(){ ['renderDean','renderHead'].forEach(f=>{ if(typeof window[f]!=='function') return; const o=window[f]; window[f]=function(){ const h=o.apply(this,arguments); const m=h.match(/<div class="small muted" style="margin-bottom:8px">[\s\S]*?<\/div>/); return m&&h.indexOf(m[0])>0?m[0]+h.replace(m[0],''):h; }; }); })();
 (function(){ const o=vFormHead; vFormHead=function(key,S,pct){ return o(key,S,pct)+(typeof simBadge==='function'?simBadge(key,S):''); }; })();
+
+/* ================== خدمة فحص الاستلال للعضو ================== */
+(function(){
+const SQ_K='simq';
+const SQ_TYPES=['بحث علمي','كتاب أو فصل من كتاب','تحقيق','مقترح بحثي','رسالة علمية'];
+const SQ_PURP=[['pub','للنشر في مجلة علمية'],['promo','للترقية العلمية'],['rpub','لمكافأة النشر'],['self','للاطمئنان قبل الإرسال']];
+const SQ_ST={wait:'بانتظار الفحص',doing:'قيد الفحص',done:'اكتمل الفحص'};
+const sqAll=()=>store.get(SQ_K,null);
+function sqSeed(){ if(sqAll()) return; const d=n=>{ const x=new Date(); x.setDate(x.getDate()-n); return x.toISOString().slice(0,10); };
+ store.set(SQ_K,[
+  {id:'SM-1448-0012',title:'أثر القواعد الأصولية في فقه النوازل المعاصرة',type:'بحث علمي',purp:'pub',file:'بحث-القواعد-الأصولية.docx',size:412000,ex:{ref:1,quo:1,small:1},at:d(9),by:'أنت',st:'done',res:{pct:12,max1:3,tool:'iThenticate',date:d(7),src:[['مجلة الجامعة الإسلامية للعلوم الشرعية',3],['المكتبة الشاملة: شرح تنقيح الفصول',2],['رسالة دكتوراه، جامعة أم القرى',2],['مصادر أخرى متفرقة',5]]}},
+  {id:'SM-1448-0019',title:'تحقيق مسائل الاجتهاد في شرح تنقيح الفصول',type:'تحقيق',purp:'promo',file:'تحقيق-مسائل-الاجتهاد.pdf',size:1830000,ex:{ref:1,quo:1,small:0},at:d(1),by:'أنت',st:'wait'}]); }
+const sqSave=L=>store.set(SQ_K,L);
+const sqCol=p=>p<=SIM_MAX*0.75?'#2d7a4f':p<=SIM_MAX?'#a6701c':'#9b2c4a';
+const sqVerdict=r=>r.pct>SIM_MAX?`تتجاوز الحد المعتمد (${SIM_MAX}%)، ويحسن مراجعة المواضع المتشابهة قبل الإرسال`:(r.max1!=null&&r.max1>10?`ضمن الحد الكلي، لكن التشابه مع مصدر واحد ${r.max1}% مرتفع`:`ضمن الحد المعتمد (${SIM_MAX}%)`);
+const fsz=b=>b>1048576?(b/1048576).toFixed(1)+' م.ب':Math.max(1,Math.round(b/1024))+' ك.ب';
+const isStaff=()=>typeof ROLE!=='undefined'&&ROLE==='sec';
+
+function sqPage(){ let p=document.getElementById('p-simchk'); if(p) return p;
+ p=document.createElement('section'); p.className='page'; p.id='p-simchk'; const m=document.querySelector('main')||document.body; m.appendChild(p); return p; }
+
+window.renderSimchk=function(){ sqSeed(); const p=sqPage(), L=sqAll()||[];
+ const mine=L.filter(x=>x.by==='أنت'), q=L.filter(x=>x.st!=='done');
+ p.innerHTML=`<style>#p-simchk .fld{display:flex;flex-direction:column;gap:5px;margin:0 0 12px;font-size:14px}#p-simchk .fld input:not([type=checkbox]),#p-simchk .fld select{width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font:inherit;background:#fff}#p-simchk .fld input[type=file]{padding:9px 12px}</style><div class="ph"><h2>فحص الاستلال</h2><p>أرسل بحثك أو كتابك، فيفحصه المجلس العلمي ببرنامج الجامعة المعتمد (iThenticate)، ويصلك تقرير الفحص ونسبة التشابه خلال يومي عمل. الخدمة مجانية لأعضاء هيئة التدريس.</p>
+  <span class="hint">تستطيع استعمال النتيجة مباشرة في طلب الترقية أو النشر أو المكافأة دون إعادة إدخالها. نسبة التشابه المعتمدة لا تتجاوز ${SIM_MAX}%.</span></div>
+ ${isStaff()?sqStaff(q):''}
+ <div class="grid g2" style="align-items:start">
+  <div class="card"><h3 style="margin-top:0">طلب فحص جديد</h3>
+   <form id="sq-f" onsubmit="return sqSend(event)">
+    <label class="fld"><span>عنوان العمل <b style="color:#9b2c4a">*</b></span><input name="title" required minlength="6" placeholder="مثال: أثر القواعد الأصولية في فقه النوازل"></label>
+    <div class="grid g2" style="gap:10px"><label class="fld"><span>نوع العمل</span><select name="type">${SQ_TYPES.map(t=>`<option>${t}</option>`).join('')}</select></label>
+    <label class="fld"><span>الغرض من الفحص</span><select name="purp">${SQ_PURP.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join('')}</select></label></div>
+    <label class="fld"><span>ملف العمل (Word أو PDF) <b style="color:#9b2c4a">*</b></span><input type="file" name="file" accept=".pdf,.doc,.docx" required></label>
+    <fieldset style="border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0"><legend style="padding:0 6px;font-size:13px">إعدادات الفحص</legend>
+     <label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" name="ref" checked> استثناء قائمة المصادر والمراجع</label>
+     <label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" name="quo" checked> استثناء النصوص المقتبسة بين علامات التنصيص</label>
+     <label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" name="small" checked> استثناء التطابقات القصيرة (أقل من ثماني كلمات)</label>
+     <span class="hint" style="display:block;margin-top:6px">الآيات والأحاديث والمتون المحققة تُعدّ اقتباسًا موثقًا متى ميّزتها بعلامات التنصيص أو بخط مختلف.</span></fieldset>
+    <label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:14px"><input type="checkbox" name="ack" required style="margin-top:4px"> أُقرّ بأن العمل من تأليفي، وأوافق على فحصه دون حفظه في قاعدة بيانات البرنامج.</label>
+    <button class="btn" type="submit">أرسل للفحص</button>
+   </form></div>
+  <div class="card"><h3 style="margin-top:0">فحص أولي فوري</h3>
+   <p class="muted" style="margin-top:0">الصق جزءًا من نصك قبل إرساله، فتعرف نسبة النص المقتبس، والجمل المكررة، وما يطابق أعمالك التي فحصتها سابقًا في رتب.</p>
+   <textarea id="sq-t" rows="9" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit" placeholder="الصق النص هنا…"></textarea>
+   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn g" type="button" onclick="sqQuick()">افحص الآن</button></div>
+   <div id="sq-qr" style="margin-top:10px"></div>
+   <span class="hint">الفحص الأولي للمراجعة الذاتية، والتقرير الرسمي هو المعتمد في الطلبات.</span></div>
+ </div>
+ <section style="margin-top:16px"><h3>طلبات الفحص</h3>${mine.length?`<div class="grid g2">${mine.map(sqCard).join('')}</div>`:'<p class="muted">تظهر هنا طلبات الفحص التي ترسلها ونتائجها.</p>'}</section>`;
+};
+function sqCard(x){ const r=x.res, purp=(SQ_PURP.find(p=>p[0]===x.purp)||[,''])[1];
+ const ring=r?`<span style="width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:${sqCol(r.pct)};font-size:17px;flex-shrink:0">${r.pct}%</span>`:`<span style="width:62px;height:62px;border-radius:50%;display:grid;place-items:center;color:#6b5a63;background:#f4f0f2;font-size:12px;flex-shrink:0;text-align:center;line-height:1.3">${SQ_ST[x.st]}</span>`;
+ return `<div class="card" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:12px;align-items:center">${ring}<div style="min-width:0"><b>${esc(x.title)}</b><div class="muted" style="font-size:12.5px">${esc(x.id)} · ${esc(x.type)} · ${esc(purp)} · أُرسل ${esc(x.at)}</div><div class="muted" style="font-size:12.5px">${esc(x.file)} (${fsz(x.size||0)})</div></div></div>
+  ${r?`<div style="font-size:13.5px;color:${sqCol(r.pct)};font-weight:600">${sqVerdict(r)}</div>
+   <div style="font-size:12.5px">${r.src.map(s=>`<div style="display:flex;gap:8px;align-items:center;margin:3px 0"><span style="flex:1">${esc(s[0])}</span><span style="width:90px;height:6px;border-radius:9px;background:#efe7eb;overflow:hidden"><span style="display:block;height:100%;width:${Math.min(100,s[1]*8)}%;background:${sqCol(r.pct)}"></span></span><b style="width:34px;text-align:left">${s[1]}%</b></div>`).join('')}</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g sm" type="button" onclick="sqReport('${x.id}')">تقرير الفحص</button>
+   <select class="btn g sm" onchange="sqUse('${x.id}',this.value);this.value=''" style="padding-inline:10px"><option value="">استعملها في طلب…</option>${Object.keys(SIM_FORMS).map(k=>`<option value="${k}">${esc(FORMS[k].t)}</option>`).join('')}</select></div>`
+  :`<div class="callout" style="margin:0">يفحصه موظف المجلس العلمي ببرنامج iThenticate، ويصلك إشعار بالنتيجة.</div>`}</div>`; }
+function sqStaff(q){ return `<div class="card" style="margin-bottom:14px;border-color:#c69a45"><h3 style="margin-top:0">طلبات الفحص الواردة إلى الأمانة (${q.length})</h3>${q.length?q.map(x=>`<div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)"><div style="flex:1;min-width:220px"><b>${esc(x.title)}</b><div class="muted" style="font-size:12.5px">${esc(x.id)} · ${esc(x.file)} · ${x.ex.ref?'المراجع مستثناة · ':''}${x.ex.quo?'الاقتباسات مستثناة':''}</div></div>
+  <label class="fld" style="width:120px;margin:0"><span>النسبة الكلية %</span><input id="sp-${x.id}" type="number" min="0" max="100" value="9"></label><label class="fld" style="width:130px;margin:0"><span>أعلى مصدر واحد %</span><input id="sm-${x.id}" type="number" min="0" max="100" value="2"></label>
+  <button class="btn sm" type="button" onclick="sqDone('${x.id}')">إرسال النتيجة للعضو</button></div>`).join(''):'<p class="muted">لا طلبات بانتظار الفحص.</p>'}</div>`; }
+
+window.sqSend=function(e){ e.preventDefault(); const f=e.target, fl=f.file.files[0]; if(!fl) return false;
+ const L=sqAll()||[]; const n=String(20+L.length).padStart(4,'0');
+ L.unshift({id:'SM-1448-'+n,title:f.title.value.trim(),type:f.type.value,purp:f.purp.value,file:fl.name,size:fl.size,ex:{ref:f.ref.checked?1:0,quo:f.quo.checked?1:0,small:f.small.checked?1:0},at:new Date().toISOString().slice(0,10),by:'أنت',st:'wait'});
+ sqSave(L); if(typeof toast==='function') toast('أُرسل طلب الفحص إلى أمانة المجلس العلمي'); renderSimchk(); return false; };
+window.sqDone=function(id){ const L=sqAll()||[], x=L.find(y=>y.id===id); if(!x) return; const pct=Math.max(0,Math.min(100,+document.getElementById('sp-'+id).value||0)), m1=Math.max(0,Math.min(100,+document.getElementById('sm-'+id).value||0));
+ const rest=Math.max(0,pct-m1); x.st='done'; x.res={pct,max1:m1,tool:'iThenticate',date:new Date().toISOString().slice(0,10),src:[['المصدر الأعلى تشابهًا',m1],['مصادر منشورة أخرى',Math.round(rest*0.6)],['مواقع إلكترونية',rest-Math.round(rest*0.6)]].filter(s=>s[1]>0)};
+ sqSave(L); if(typeof toast==='function') toast('أُرسلت النتيجة إلى العضو'); renderSimchk(); };
+window.sqUse=function(id,key){ if(!key) return; const x=(sqAll()||[]).find(y=>y.id===id); if(!x||!x.res) return; const S=fGet(key);
+ Object.assign(S.v,{simTool:x.res.tool,simDate:x.res.date,simPct:String(x.res.pct),simMax1:String(x.res.max1),simExcl:true,simRep:'تقرير-الاستلال-'+x.id+'.pdf'}); ['simTool','simDate','simPct','simMax1','simExcl','simRep'].forEach(k=>delete S.pre[k]);
+ if(!S.v.wTitle&&key==='pub') S.v.wTitle=x.title; fPut(key,S); if(typeof toast==='function') toast('أُضيفت نتيجة الفحص إلى طلب '+FORMS[key].t); location.hash='#f-'+key; };
+window.sqReport=function(id){ const x=(sqAll()||[]).find(y=>y.id===id); if(!x||!x.res) return; const r=x.res, w=window.open('','_blank'); if(!w){ alert('اسمح بفتح النوافذ لعرض التقرير.'); return; }
+ w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير فحص الاستلال ${esc(x.id)}</title><style>body{font-family:Tahoma,Arial;max-width:760px;margin:30px auto;color:#24161f;line-height:1.8;padding:0 18px}h1{color:#4A1F3D;font-size:22px;margin:0}table{width:100%;border-collapse:collapse;margin:14px 0}td,th{border:1px solid #e6dcd6;padding:8px;text-align:right}th{background:#f6f0f3}.big{font-size:40px;font-weight:800;color:${sqCol(r.pct)}}.note{font-size:12.5px;color:#6b5a63}@media print{button{display:none}}</style></head><body>
+ <h1>رُتَب · المجلس العلمي</h1><div class="note">ملخص نتيجة فحص الاستلال · رقم الطلب ${esc(x.id)}</div><hr>
+ <p><b>العنوان:</b> ${esc(x.title)}<br><b>نوع العمل:</b> ${esc(x.type)}<br><b>البرنامج:</b> ${esc(r.tool)} · <b>تاريخ الفحص:</b> ${esc(r.date)}</p>
+ <div class="big">${r.pct}%</div><p><b>${sqVerdict(r)}</b></p>
+ <table><tr><th>المصدر</th><th>نسبة التشابه</th></tr>${r.src.map(s=>`<tr><td>${esc(s[0])}</td><td>${s[1]}%</td></tr>`).join('')}</table>
+ <p><b>إعدادات الفحص:</b> ${x.ex.ref?'استثناء المراجع، ':''}${x.ex.quo?'استثناء الاقتباسات، ':''}${x.ex.small?'استثناء التطابقات القصيرة':''}</p>
+ <p class="note">يرفق التقرير التفصيلي الصادر من البرنامج في النسخة المعتمدة. نسبة التشابه المعتمدة لا تتجاوز ${SIM_MAX}%.</p><button onclick="print()">طباعة</button></body></html>`); w.document.close(); };
+window.sqQuick=function(){ const t=(document.getElementById('sq-t').value||'').trim(), o=document.getElementById('sq-qr'); if(t.length<40){ o.innerHTML='<p class="muted">الصق نصًّا أطول قليلًا لتظهر النتيجة.</p>'; return; }
+ const words=t.split(/\s+/).filter(Boolean).length, quoted=(t.match(/[«"“][^»"”]{3,}[»"”]|﴿[^﴾]+﴾/g)||[]).join(' ').split(/\s+/).filter(Boolean).length;
+ const sents=t.split(/[.!؟?\n،;؛]+/).map(s=>s.trim()).filter(s=>s.split(/\s+/).length>=6), seen={}, rep=[]; sents.forEach(s=>{ const k=s.replace(/[\u064B-\u0652]/g,''); if(seen[k]) rep.push(s); seen[k]=1; });
+ const prev=store.get('sq_texts',[]); const sh=new Set(); prev.forEach(p=>{ const ws=p.split(/\s+/); for(let i=0;i+8<=ws.length;i++) sh.add(ws.slice(i,i+8).join(' ')); });
+ const ws=t.split(/\s+/); let hit=0; for(let i=0;i+8<=ws.length;i++) if(sh.has(ws.slice(i,i+8).join(' '))) hit++;
+ const selfP=ws.length>8?Math.round(hit/(ws.length-7)*100):0, qP=Math.round(quoted/words*100);
+ prev.push(t.slice(0,20000)); store.set('sq_texts',prev.slice(-5));
+ const row=(a,b,c)=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)"><span>${a}</span><b style="color:${c||'inherit'}">${b}</b></div>`;
+ o.innerHTML=row('عدد الكلمات',words)+row('النص المقتبس المميَّز',qP+'%',qP>30?'#a6701c':'#2d7a4f')+row('جمل مكررة داخل النص',rep.length,rep.length?'#a6701c':'#2d7a4f')+row('تطابق مع نصوصك المفحوصة سابقًا',prev.length>1?selfP+'%':'أول فحص لك',selfP>15?'#9b2c4a':'#2d7a4f')+(qP>30?'<p class="muted" style="font-size:12.5px">نسبة الاقتباس مرتفعة؛ يحسن الاختصار والصياغة بأسلوبك مع التوثيق.</p>':''); };
+
+/* الربط بالتنقل */
+try{ const g=NAV_GROUPS.find(x=>x[1].some(i=>i[0]==='manafidh')); if(g&&!g[1].some(i=>i[0]==='simchk')) g[1].splice(1,0,['simchk','فحص الاستلال','Similarity check','افحص بحثك ببرنامج الجامعة قبل إرساله','Check your paper with the university tool']); }catch(e){}
+try{ const g=SUBNAV.find(x=>x.some(i=>i[0]==='manafidh')); if(g&&!g.some(i=>i[0]==='simchk')) g.splice(1,0,['simchk','فحص الاستلال','i-search']); }catch(e){}
+function sqRoute(){ if((location.hash||'').slice(1)==='simchk'){ renderSimchk(); document.querySelectorAll('.page').forEach(e=>e.classList.toggle('on',e.id==='p-simchk')); window.scrollTo(0,0); } }
+addEventListener('hashchange',()=>setTimeout(sqRoute,0)); addEventListener('DOMContentLoaded',()=>{ sqPage(); setTimeout(sqRoute,50); });
+if(document.readyState!=='loading'){ sqPage(); setTimeout(sqRoute,50); }
+})();
 
 /* ===================== ملف الترقية الجاهز، والاستيراد من ORCID ===================== */
 Object.assign(EN,{'استيراد من ORCID':'Import from ORCID','رقم ORCID':'ORCID iD','جلب البحوث':'Fetch works','جهّز ملف الترقية':'Prepare promotion file',
