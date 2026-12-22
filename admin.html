@@ -32,12 +32,12 @@ const opts=(o,v,all)=>(all?`<option value="">${all}</option>`:'')+Object.entries
 const pager=(p,total,per,fn)=>{ const n=Math.max(1,Math.ceil(total/per)); return n>1?`<div class="pager"><span>صفحة ${p} من ${n}</span>${p>1?`<a href="#" onclick="${fn}(${p-1});return false">السابقة</a>`:''}${p<n?`<a href="#" onclick="${fn}(${p+1});return false">التالية</a>`:''}</div>`:''; };
 const reqRows=rows=>rows.length?`<div style="overflow-x:auto"><table><tr><th>رقم الطلب</th><th>الطلب</th><th>مقدم الطلب</th><th>الكلية والقسم</th><th>تاريخ الإرسال</th><th>المرحلة</th><th>آخر تحديث</th><th></th></tr>${rows.map(x=>`<tr><td>${e(x.number||'—')}</td><td>${e(FM[x.form_key]||x.form_key)}</td><td>${e(x.name)}</td><td class="small">${e(x.college)}<br><span class="muted">${e(x.department)}</span></td><td class="small">${e(x.sent_at)}</td><td><span class="tag">${e(ST[x.status])}</span>${x.status==='done'?`<div class="small">${e(x.res)}</div>`:''}</td><td class="small">${e(x.upd)}</td><td><a href="index.html?view=${x.id}" target="_blank">عرض الطلب</a></td></tr>`).join('')}</table></div>`:'<p class="muted small">لا توجد طلبات.</p>';
 
-function nav(){ const t=[['dash','لوحة الإدارة'],['req','الطلبات'],['jr','إدارة المجلات'],['rep','بلاغات الترشيح'],['dups','السجلات المكررة']].concat(ME.isAdmin?[['regs','اللوائح'],['users','المستخدمون'],['codes','رموز الدخول'],['mail','التنبيهات']]:[]);
+function nav(){ const t=[['dash','لوحة الإدارة'],['req','الطلبات'],['jr','إدارة المجلات'],['rep','بلاغات الترشيح'],['dups','السجلات المكررة'],['usage','استهلاك البحوث']].concat(ME.isAdmin?[['regs','اللوائح'],['users','المستخدمون'],['codes','رموز الدخول'],['mail','التنبيهات']]:[]);
  $('#nav').innerHTML='<a href="index.html">المنصة</a>'+t.map(([k,l])=>`<a href="#${k}" class="${TAB===k?'on':''}">${l}</a>`).join(''); }
 addEventListener('hashchange',()=>{ TAB=location.hash.slice(1)||'dash'; $('#msg').innerHTML=''; show(); });
 $('#out').onclick=ev=>{ ev.preventDefault(); RT.logout(); };
 
-function show(){ nav(); ({dash,req,jr,rep,dups,regs,users,codes,mail}[TAB]||dash)(); }
+function show(){ nav(); ({dash,req,jr,rep,dups,usage,regs,users,codes,mail}[TAB]||dash)(); }
 
 /* ---------- لوحة الإدارة ---------- */
 function dash(){ call('rt_admin_stats').then(S=>{ ME=S.user; nav(); const b=S.byStatus, open=(b.sent||0)+(b.fwd||0)+(b.cmt||0)+(b.council||0), max=Math.max(1,open+(b.done||0)+(b.ret||0));
@@ -195,21 +195,43 @@ function mail(){ V.innerHTML='<h1>التنبيهات البريدية</h1><p cla
 
 /* ---------- توثيق بيانات المجلة: كل معلومة بمصدرها ---------- */
 const LANGS={ar:'العربية',en:'الإنجليزية',fr:'الفرنسية',de:'الألمانية',es:'الإسبانية',id:'الإندونيسية',ms:'الملاوية',tr:'التركية',fa:'الفارسية',ur:'الأردية',zh:'الصينية',ru:'الروسية',pt:'البرتغالية'};
-const FACTS=[['lang','لغات النشر','lang'],['types','أنواع الأعمال المقبولة','text','مثل: بحث أصيل، مراجعة علمية، تحقيق نص'],['fee','رسوم النشر بالدولار','num','اكتب 0 إن كانت دون رسوم'],['site','الموقع الرسمي','url','https://'],['guide','تعليمات المؤلفين','url','https://'],['review','مدة التحكيم','text','مثل: من 8 إلى 12 أسبوعًا'],['checklist','قائمة الاستعداد للإرسال (كل شرط في سطر)','area','انقلها من تعليمات المجلة نفسها']];
+const FACTS=[['scope','نطاق المجلة كما ورد في موقعها','area','انقل عبارة النطاق والأهداف من صفحة المجلة'],['lang','لغات يقبلها النشر','lang'],['types','أنواع الأعمال المقبولة','text','مثل: بحث أصيل، مراجعة علمية، تحقيق نص'],['examples','أمثلة منشورة من المجلة (كل مثال في سطر)','area','عنوان البحث | السنة | رابطه'],['fee','رسوم النشر بالدولار','num','اكتب 0 إن كانت دون رسوم'],['site','الموقع الرسمي','url','https://'],['guide','تعليمات المؤلفين','url','https://'],['review','مدة التحكيم','text','مثل: من 8 إلى 12 أسبوعًا'],['checklist','قائمة الاستعداد للإرسال (كل شرط في سطر)','area','انقلها من تعليمات المجلة نفسها']];
 function jDocs(id){ const j=JROWS[id], F=j.facts||{};
  const val=(k,t,ph)=>{ const v=(F[k]&&F[k].v)||'';
   if(t==='lang') return `<div class="row">${Object.entries(LANGS).map(([c,n])=>`<label style="display:flex;gap:5px;color:var(--ink);flex:0;white-space:nowrap"><input type="checkbox" data-lang="${c}" style="width:auto" ${v.split(',').includes(c)?'checked':''}> ${n}</label>`).join('')}</div>`;
-  if(t==='area') return `<textarea name="${k}_v" rows="4" placeholder="${e(ph)}">${e(v)}</textarea>`;
+  if(t==='area') return `<textarea name="${k}_v" rows="4" dir="auto" placeholder="${e(ph)}">${e(v)}</textarea>`;
   return `<input name="${k}_v" value="${e(v)}" placeholder="${e(ph||'')}" ${t==='url'||t==='num'?'dir="ltr"':''}>`; };
- $('#jed').innerHTML=`<form class="card" id="jdf"><h2>توثيق بيانات: ${e(j.title)}</h2><p class="small muted">املأ ما تحققت منه فقط، واكتب مصدره (رابط الصفحة أفضل). يظهر المصدر وتاريخ التحديث للباحث. امسح القيمة لحذف المعلومة.</p>
- ${FACTS.map(([k,l,t,ph])=>`<div style="border-top:1px solid var(--line);padding:10px 0"><label><b>${l}</b>${F[k]?` <span class="small muted">حُدّثت ${e(F[k].d)}</span>`:''}</label>${val(k,t,ph)}
-  <div class="row" style="margin-top:6px"><div style="flex:2"><input name="${k}_src" value="${e(F[k]&&F[k].src||'')}" placeholder="المصدر: رابط أو اسم الوثيقة"></div>${k==='review'?`<div><select name="review_kind"><option value="declared">المدة المعلنة من المجلة</option><option value="researchers" ${F.review&&F.review.kind==='researchers'?'selected':''}>من تجارب الباحثين</option></select></div>`:''}</div></div>`).join('')}
+ $('#jed').innerHTML=`<form class="card" id="jdf"><h2>توثيق بيانات: ${e(j.title)}</h2><p class="small muted">املأ ما تحققت منه فقط، واكتب مصدره. يظهر المصدر وتاريخ التحديث للباحث. امسح القيمة لحذف المعلومة.</p>
+ <p class="small muted">تغطية مصدر البحوث (OpenAlex) ناقصة لكثير من المجلات العربية. غياب أعمال المجلة منه لا يعني أنها لم تنشرها، فوثّق من موقع المجلة نفسها.</p>
+ ${FACTS.map(([k,l,t,ph])=>`<div style="border-top:1px solid var(--line);padding:10px 0"><label><b>${l}</b>${F[k]?` <span class="small muted">حُدّثت ${e(F[k].d)}</span>`:''}</label>${HINTS[k]?`<div class="small muted" style="margin-bottom:6px">${HINTS[k]}</div>`:''}${val(k,t,ph)}
+  <div class="row" style="margin-top:6px"><div style="flex:2"><input name="${k}_src" value="${e(F[k]&&F[k].src||'')}" placeholder="${['scope','lang','types'].includes(k)?'رابط الصفحة من موقع المجلة (يبدأ بـ https)':k==='examples'?'رابط صفحة الأعداد (اختياري)':'المصدر: رابط أو اسم الوثيقة'}" ${['scope','lang','types','examples'].includes(k)?'dir="auto"':''}></div>${k==='lang'||k==='types'?`<div><select name="${k}_kind" aria-label="نوع الصفحة"><option value="guide" ${F[k]&&F[k].kind==='guide'?'selected':''}>المصدر: تعليمات المؤلفين</option><option value="site" ${F[k]&&F[k].kind!=='guide'?'selected':''}>المصدر: صفحة أخرى في موقع المجلة</option></select></div>`:''}${k==='review'?`<div><select name="review_kind"><option value="declared">المدة المعلنة من المجلة</option><option value="researchers" ${F.review&&F.review.kind==='researchers'?'selected':''}>من تجارب الباحثين</option></select></div>`:''}</div></div>`).join('')}
  <button class="btn">حفظ التوثيق</button> <button type="button" class="btn g" onclick="$('#jed').innerHTML=''">إلغاء</button></form>`;
  const f=$('#jdf'); f.scrollIntoView({block:'start'});
  f.onsubmit=ev=>{ ev.preventDefault(); const p={};
   FACTS.forEach(([k,,t])=>{ const v=t==='lang'?[...f.querySelectorAll('[data-lang]:checked')].map(x=>x.dataset.lang).join(','):f.elements[k+'_v'].value.trim(); if(v) p[k]={v,src:f.elements[k+'_src'].value.trim()}; });
   if(p.review) p.review.kind=f.elements.review_kind.value;
+  ['lang','types'].forEach(k=>{ if(p[k]) p[k].kind=f.elements[k+'_kind'].value; });
   call('rt_journal_facts_save',{p_id:id,p_facts:p}).then(()=>{ $('#jed').innerHTML=''; ok('حُفظ التوثيق.'); jr(); }).catch(x=>bad(x.message)); }; }
+
+const HINTS={lang:'ما تنص المجلة على قبوله. وجود أبحاث عربية منشورة فيها لا يكفي لتأكيده.',examples:'مثال: أثر العرف في الأحكام | 2025 | https://…'};
+
+/* ---------- استهلاك مصدر البحوث ---------- */
+function usage(){ V.innerHTML=`<h1>استهلاك مصدر البحوث</h1><p class="muted small">خدمة «المجلات» تسأل مصدرًا خارجيًا اسمه OpenAlex عن البحوث المنشورة. هنا ترى كم استُهلك من ميزانية اليوم. تتجدد الميزانية الساعة 3 فجرًا بتوقيت المملكة.</p><div id="uso">…</div>`;
+ fetch(RT_CFG.url+'/functions/v1/scholar',{method:'POST',headers:{'Content-Type':'application/json',apikey:RT_CFG.key},body:JSON.stringify({token:tok,op:'status'})}).then(r=>r.json()).then(d=>{
+  if(TAB!=='usage') return;
+  if(!d.ok){ if(d.kind==='auth') return RT.expired(); throw new Error('تعذّر جلب حالة الاستهلاك.'); }
+  const usd=x=>x==null?'—':'$'+(+x).toFixed(4), n=x=>(x||0).toLocaleString('en'), when=t=>t?new Date(t).toLocaleString('ar-SA-u-nu-latn-ca-gregory',{timeZone:'Asia/Riyadh',dateStyle:'medium',timeStyle:'short'}):'';
+  const t=d.today||{}, live=d.live&&!d.live.error?d.live:null;
+  const key=!d.configured?'<span class="tag">غير مضبوط</span> تعمل الخدمة الآن مباشرة من متصفح الباحث دون مفتاح، بحد يومي أصغر، ولا يُسجَّل استهلاكها هنا.':d.keyBadAt||(d.live&&d.live.error===401)?'<span class="tag">لا يعمل</span> المصدر رفض المفتاح. تأكد من نسخه كاملًا.':'<span class="tag">مضبوط</span>';
+  const stat=(l,v)=>`<div class="card" style="margin:0"><div class="small muted">${l}</div><div style="font-size:1.5rem;font-weight:700" dir="ltr">${v}</div></div>`;
+  $('#uso').innerHTML=`<div class="card"><p style="margin:0"><b>مفتاح المصدر على الخادم:</b> ${key}</p>${d.blockedUntil?`<p class="err" style="margin-bottom:0">نفدت ميزانية اليوم. يتوقف الطلب من المصدر حتى ${e(when(d.blockedUntil))}، وتُعرض النتائج المحفوظة.</p>`:''}
+   ${live?`<p class="small" style="margin-bottom:0">بحسب المصدر الآن: المستخدم ${usd(live.used)} من ${usd(live.budget)}، والمتبقي ${usd(live.remaining)}.${+live.prepaid>0?' <b>تنبيه:</b> في الحساب رصيد مدفوع '+usd(live.prepaid)+'، والمنصة لا تفعّل الشراء.':''}</p>`:''}</div>
+  <div class="grid g4" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px">${stat('طلبات جديدة للمصدر اليوم',n(t.calls))}${stat('أُجيبت من المخزن (مجانًا)',n(t.hits))}${stat('تكلفة اليوم',usd(t.cost||0))}${stat('باحثون استخدموها',n(t.users))}${stat('طلبات لم تنجح',n(t.errors))}${stat('ردود محفوظة على الخادم',n(d.cached))}</div>
+  <div class="card"><h2>آخر 14 يومًا</h2>${(d.days||[]).length?`<div style="overflow-x:auto"><table><tr><th>اليوم (بتوقيت غرينتش)</th><th>طلبات جديدة</th><th>من المخزن</th><th>لم تنجح</th><th>التكلفة</th><th>باحثون</th></tr>${d.days.map(x=>`<tr><td dir="ltr">${e(x.day)}</td><td>${n(x.calls)}</td><td>${n(x.hits)}</td><td>${n(x.errors)}</td><td dir="ltr">${usd(x.cost)}</td><td>${n(x.users)}</td></tr>`).join('')}</table></div>`:'<p class="muted small">لا يوجد استهلاك مسجل بعد.</p>'}</div>
+  ${d.admin?`<form class="card" id="lmf"><h2>حدود الاستهلاك اليومي</h2><p class="small muted">الحدود بالدولار من ميزانية اليوم المجانية، وهي دولار واحد. تُبقي المنصة هامشًا حتى لا تصل إلى أي رصيد مدفوع.</p>
+   <div class="row">${[['capGlobal','حد المنصة كلها',d.capGlobal,'0.01'],['capUser','حد الباحث الواحد',d.capUser,'0.01'],['capCouncil','حد موظف المجلس',d.capCouncil,'0.01'],['perMinute','طلبات الباحث في الدقيقة',d.perMinute,'1']].map(([k,l,v,st])=>`<div><label>${l}</label><input name="${k}" type="number" step="${st}" min="0" max="${k==='perMinute'?600:0.95}" value="${+v}" dir="ltr"></div>`).join('')}</div><br><button class="btn">حفظ الحدود</button></form>`:''}`;
+  const f=$('#lmf'); if(f) f.onsubmit=ev=>{ ev.preventDefault(); const p={}; ['capGlobal','capUser','capCouncil','perMinute'].forEach(k=>p[k]=f.elements[k].value); call('rt_oa_limits',{p:p}).then(()=>{ ok('حُفظت الحدود.'); usage(); }).catch(x=>bad(x.message)); };
+ }).catch(x=>bad(x.message||'تعذّر الاتصال.')); }
 
 /* ---------- بلاغات الترشيح غير المناسب ---------- */
 let REPS='open';
@@ -228,11 +250,15 @@ function rClose(id,st){ const n=$('#rr'+id); call('rt_report_close',{p_id:id,p_s
 function jFind(q){ setTimeout(()=>{ const f=$('#jrf'); if(f){ f.q.value=q; JR.p=1; jr(); } },60); }
 
 /* ---------- السجلات المكررة ---------- */
-function dups(){ V.innerHTML=`<h1>السجلات المكررة</h1><p class="muted small">سجلان أو أكثر يشتركان في ISSN أو في الاسم. تأكد من الموقعين أنها مجلة واحدة قبل الدمج. عند الدمج تنتقل قوائم الترقية والمكافأة والمعرّفات إلى السجل الباقي، وتُحفظ نسخة من السجل المحذوف.${ME.isAdmin?'':' الدمج لمدير النظام فقط.'}</p><div id="dpo">…</div>`;
+function dups(){ V.innerHTML=`<h1>السجلات المكررة</h1><p class="muted small">سجلان أو أكثر يشتركان في ISSN أو في الاسم. تأكد من الموقعين أنها مجلة واحدة قبل الدمج. عند الدمج تنتقل قوائم الترقية والمكافأة والمعرّفات إلى السجل الباقي، وتُحفظ نسخة من السجل المحذوف.${ME.isAdmin?'':' الدمج لمدير النظام فقط.'}</p><div id="dpo">…</div><div id="mgh"></div>`;
+ mergeLog();
  call('rt_journal_dups').then(d=>{ $('#dpo').innerHTML=d.length?d.map(g=>`<div class="card"><p class="small" style="margin-top:0">${g.sameIssn?'تشترك في ISSN':'تشترك في الاسم وتختلف في ISSN، فقد تكون مجلتين مختلفتين'}</p>${g.rows.map(r=>`<div style="border-top:1px solid var(--line);padding:10px 0"><b dir="auto">${e(r.title)}</b>
    <div class="small muted">${e(r.publisher)} · <span dir="ltr">${e([r.issn,r.eissn].filter(Boolean).join(' / '))}</span></div>
    <div class="small">Scopus: ${r.q_scopus?'Q'+r.q_scopus:'—'} · WoS: ${r.q_wos?'Q'+r.q_wos:'—'} · الترقية: ${r.promo?'نعم':'لا'} · المكافأة: ${e(r.reward||'—')}</div>
    ${ME.isAdmin?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${g.rows.filter(o=>o.id!==r.id).map(o=>`<button class="btn g" onclick="jMerge(${r.id},${o.id})">أبقِ هذا وادمج ${g.rows.length>2?'رقم '+o.id:'الآخر'}</button>`).join('')}</div>`:''}</div>`).join('')}</div>`).join(''):'<div class="card"><p class="muted small">لا توجد سجلات مكررة.</p></div>'; }).catch(x=>bad(x.message)); }
+function mergeLog(){ call('rt_journal_merges_list').then(d=>{ const box=$('#mgh'); if(!box) return;
+  const line=j=>`<span dir="auto">${e(j.title)}</span> <span class="muted" dir="ltr">${e([j.issn,j.eissn].filter(Boolean).join(' / '))}</span> <span class="muted">· Scopus: ${j.q_scopus?'Q'+j.q_scopus:'—'} · WoS: ${j.q_wos?'Q'+j.q_wos:'—'} · الترقية: ${j.promo_scopus||j.promo_wos?'نعم':'لا'} · المكافأة: ${e(j.reward_scopus||j.reward_wos||'—')}</span>`;
+  box.innerHTML=`<div class="card"><h2>سجل الدمج</h2>${d.length?d.map(m=>`<div style="border-top:1px solid var(--line);padding:10px 0" class="small"><div class="muted">${e(m.d)} · ${e(m.by)}</div><div><b>السجل الباقي قبل الدمج:</b> ${line(m.kept)}</div><div><b>السجل المحذوف:</b> ${line(m.dropped)}</div></div>`).join(''):'<p class="muted small">لم يُدمج أي سجل بعد.</p>'}</div>`; }).catch(x=>bad(x.message)); }
 function jMerge(keep,drop){ if(!confirm('دمج السجلين في سجل واحد؟ يُحذف السجل الآخر من القوائم.')) return; call('rt_journal_merge',{p_keep:keep,p_drop:drop}).then(()=>{ ok('دُمج السجلان.'); dups(); }).catch(x=>bad(x.message)); }
 
 /* ---------- رموز الدخول ---------- */

@@ -13,7 +13,10 @@
  window.RT_LOAD=function(what){ const x=RT.callSync('rt_static',{p_what:what}); if(!x.ok) return what==='journals'?{cats:[],pubs:[],j:[]}:[]; try{ return typeof x.data==='string'?JSON.parse(x.data):x.data; }catch(e){ return what==='journals'?{cats:[],pubs:[],j:[]}:[]; } };
 
  /* بلاغ «ترشيح غير مناسب» يصل إلى أمانة المجلس */
- window.RT_API={report:d=>RT.call('rt_journal_report',{p_token:tok,p:d})};
+ window.RT_API={report:d=>RT.call('rt_journal_report',{p_token:tok,p:d}),
+  /* بيانات النشر العالمية تمر عبر وظيفة الخادم «scholar»؛ مفتاح المصدر لا يصل إلى المتصفح */
+  scholar:body=>fetch(window.RT_CFG.url+'/functions/v1/scholar',{method:'POST',headers:{'Content-Type':'application/json',apikey:window.RT_CFG.key},body:JSON.stringify(Object.assign({token:tok},body))})
+   .then(r=>r.json()).then(x=>{ if(x&&x.kind==='auth') RT.expired(); return x; })};
 
  const st=B.state||{}, clone=v=>v===undefined?v:JSON.parse(JSON.stringify(v)), timers={};
  window.RT_STORE={
