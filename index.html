@@ -6548,6 +6548,41 @@ window.fWithdraw=function(key){ let A={}; try{ A=fAll(); }catch(e){} const S=A[k
  if(typeof toast==='function') toast('سُحب الطلب وعاد إلى مسوداتك، فعدّله وارفعه متى شئت.'); location.hash='#f-'+key; window.dispatchEvent(new HashChangeEvent('hashchange')); };
 (function(){ const o=vFormHead; vFormHead=function(key,S,pct){ return o(key,S,pct)+(S.status==='sent'?`<div class="callout" style="margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:200px">طلبك لدى رئيس القسم ولم يُعتمد بعد، فيمكنك سحبه وتعديله ثم رفعه من جديد.</span><button class="btn g sm" onclick="fWithdraw('${key}')">سحب الطلب</button></div>`:''); }; })();
 
+/* ================== توصية اللجنة المختصة، وجدول اجتماع اللجان يوم الاثنين ================== */
+function vNextDow(dow){ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+((dow-d.getDay()+7)%7)); return d; }
+function vDateAr(d){ try{ return d.toLocaleDateString('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'})+' ('+d.toLocaleDateString('ar-SA-u-ca-gregory',{day:'numeric',month:'long'})+')'; }catch(e){ return d.toISOString().slice(0,10); } }
+const V_REC=[['ok','التوصية بالموافقة'],['cond','التوصية بالموافقة بعد استكمال ما يلزم'],['no','التوصية بعدم الموافقة']];
+window.vRecOpen=function(k,title,who){ let o=$('#vrec'); if(o) o.remove(); o=document.createElement('div'); o.id='vrec';
+ o.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(36,22,31,.45);display:flex;align-items:center;justify-content:center;padding:16px';
+ const nd=vNextDow(1), dd=nd.getFullYear()+'-'+String(nd.getMonth()+1).padStart(2,'0')+'-'+String(nd.getDate()).padStart(2,'0');
+ o.innerHTML=`<div class="card" role="dialog" aria-modal="true" aria-labelledby="vrec-h" style="max-width:560px;width:100%;max-height:90vh;overflow:auto">
+  <h3 id="vrec-h" style="margin:0 0 4px">توصية ${esc((typeof F_CMT!=='undefined'&&F_CMT[String(k)])||'اللجنة العلمية المختصة')}</h3>
+  <p class="small muted" style="margin:0 0 12px">${esc(title||'')}${who?' · '+esc(who):''}</p>
+  <label class="f">نوع التوصية</label><select id="vrec-t">${V_REC.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select>
+  <label class="f" style="margin-top:10px">الأسباب والملحوظات</label><textarea id="vrec-w" rows="4" placeholder="مثل: استوفى الطلب الشروط النظامية، وأوصت اللجنة بالموافقة على ..."></textarea>
+  <label class="f" style="margin-top:10px">تاريخ اجتماع اللجنة</label><input id="vrec-d" type="date" value="${dd}">
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn g sm" id="vrec-x">إلغاء</button><button class="btn sm" id="vrec-s">رفع التوصية إلى المجلس العلمي</button></div></div>`;
+ document.body.appendChild(o); $('#vrec-t').focus();
+ o.onclick=e=>{ if(e.target===o) o.remove(); }; $('#vrec-x').onclick=()=>o.remove();
+ $('#vrec-s').onclick=()=>{ const t=$('#vrec-t').value, w=$('#vrec-w').value.trim(), d=$('#vrec-d').value, lab=V_REC.find(x=>x[0]===t)[1];
+  if(t!=='ok'&&!w){ alert('اكتب أسباب التوصية.'); return; }
+  const text=lab+(w?': '+w:'')+(d?' (اجتماع اللجنة '+d+')':''); o.remove();
+  const op=window.prompt; window.prompt=()=>text; try{ window._vRecBypass=1; fAct(k,'council'); } finally{ window.prompt=op; window._vRecBypass=0; }
+  if(!window.RT_BOOT){ try{ const A=fAll(), S=A[k]; if(S){ S.dec=Object.assign(S.dec||{},{rec:text,recType:t,recWhy:w,cmtDate:d}); A[k]=S; fSaveAll(A); } }catch(e){} }
+  if(typeof toast==='function') toast('رُفعت التوصية، وأُدرج الطلب في جدول أعمال الجلسة القادمة.'); };
+};
+(function(){ const _fa=fAct; fAct=function(k,to,res){ if(to==='council'&&!window._vRecBypass){ let t='',who=''; try{ if(window.RT_BOOT){ const r=(RT_BOOT.inbox||[]).find(x=>x.id==k); if(r){ t=(FORMS[r.form_key]||{}).t||''; who=r.name||''; } } else { const S=fAll()[k]; t=(FORMS[k]||{}).t||''; who=S&&S.v&&S.v.name||''; } }catch(e){} return vRecOpen(k,t,who); } return _fa.apply(this,arguments); }; })();
+window.vCmtAgenda=function(){ let L=[];
+ if(window.RT_BOOT) L=(RT_BOOT.inbox||[]).filter(r=>r.status==='cmt'&&FORMS[r.form_key]).map(r=>({k:r.id,form:r.form_key,name:r.name||'',days:r.days||0}));
+ else { try{ const A=fAll(); L=Object.keys(A).filter(k=>FORMS[k]&&A[k].status==='cmt').map(k=>({k,form:k,name:(A[k].v||{}).name||'عضو هيئة التدريس',days:Math.max(0,Math.floor((Date.now()-new Date(fStAt(A[k])))/864e5))})); }catch(e){} }
+ const G={}; L.forEach(x=>{ const c=(typeof F_CMT!=='undefined'&&F_CMT[x.form])||'اللجنة العلمية المختصة'; (G[c]=G[c]||[]).push(x); });
+ const mon=vNextDow(1), tue=vNextDow(2);
+ return `<div class="card" style="margin-bottom:12px"><div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px"><h3 style="margin:0">جدول اجتماع اللجان: يوم الاثنين ${esc(vDateAr(mon))}</h3><span class="small muted">وما تُرفع توصيته يُدرج في جلسة المجلس يوم الثلاثاء ${esc(vDateAr(tue))}</span></div>
+  ${L.length?Object.entries(G).map(([c,xs])=>`<div style="margin-top:10px"><b style="color:var(--plum)">${esc(c)}</b> <span class="v-pill">${fmtN0(xs.length)}</span>
+   <div style="overflow-x:auto"><table class="t" style="margin-top:6px"><tr><th>الطلب</th><th>مقدم الطلب</th><th>لدى اللجنة منذ</th><th></th></tr>${xs.map(x=>`<tr><td>${esc(FORMS[x.form].t)}</td><td>${esc(x.name)}</td><td>${esc(fAgo(new Date(Date.now()-x.days*864e5)))}</td><td><button class="btn sm" onclick="fAct(${typeof x.k==='number'?x.k:`'${x.k}'`},'council')">توصية اللجنة</button></td></tr>`).join('')}</table></div></div>`).join('')
+  :'<p class="small muted" style="margin:0">لا توجد طلبات لدى اللجان الآن. ما يحيله عمداء الكليات يظهر هنا مصنفًا حسب اللجنة المختصة.</p>'}</div>`; };
+(function(){ if(typeof renderSec!=='function') return; const o=renderSec; renderSec=function(){ let h=''; try{ h=vCmtAgenda(); }catch(e){} return h+o.apply(this,arguments); }; })();
+
 /* ===================== ملف الترقية الجاهز، والاستيراد من ORCID ===================== */
 Object.assign(EN,{'استيراد من ORCID':'Import from ORCID','رقم ORCID':'ORCID iD','جلب البحوث':'Fetch works','جهّز ملف الترقية':'Prepare promotion file',
  'تُجلب بحوثك المنشورة من سجلك العام في ORCID، ثم تراجع نوع كل عمل وتأليفه قبل الاعتماد عليه.':'Your published works are fetched from your public ORCID record; then review each work\'s type and authorship before relying on it.',
