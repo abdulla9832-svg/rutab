@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>لوحة الإدارة — رُتَب</title>
 <link rel="stylesheet" href="style.css">
-<script src="config.js"></script><script src="api.js"></script>
+<script src="config.js"></script><script src="api.js"></script><script src="vendor/xlsx.full.min.js"></script>
 </head>
 <body>
 <header>
@@ -32,12 +32,12 @@ const opts=(o,v,all)=>(all?`<option value="">${all}</option>`:'')+Object.entries
 const pager=(p,total,per,fn)=>{ const n=Math.max(1,Math.ceil(total/per)); return n>1?`<div class="pager"><span>صفحة ${p} من ${n}</span>${p>1?`<a href="#" onclick="${fn}(${p-1});return false">السابقة</a>`:''}${p<n?`<a href="#" onclick="${fn}(${p+1});return false">التالية</a>`:''}</div>`:''; };
 const reqRows=rows=>rows.length?`<div style="overflow-x:auto"><table><tr><th>رقم الطلب</th><th>الطلب</th><th>مقدم الطلب</th><th>الكلية والقسم</th><th>تاريخ الإرسال</th><th>المرحلة</th><th>آخر تحديث</th><th></th></tr>${rows.map(x=>`<tr><td>${e(x.number||'—')}</td><td>${e(FM[x.form_key]||x.form_key)}<div style="font-size:11px;color:#4A1F3D;font-weight:600">مثال توضيحي للعرض — لا يمثل معاملة أو قرارًا فعليًا</div></td><td>${e(x.name)}</td><td class="small">${e(x.college)}<br><span class="muted">${e(x.department)}</span></td><td class="small">${e(x.sent_at)}</td><td><span class="tag">${e(ST[x.status])}</span>${x.status==='done'?`<div class="small">${e(x.res)}</div>`:''}</td><td class="small">${e(x.upd)}</td><td><a href="index.html?view=${x.id}" target="_blank">عرض الطلب</a></td></tr>`).join('')}</table></div>`:'<p class="muted small">لا توجد طلبات.</p>';
 
-function nav(){ const t=[['dash','لوحة الإدارة'],['req','الطلبات'],['jr','إدارة المجلات'],['rep','بلاغات الترشيح'],['dups','السجلات المكررة'],['usage','استهلاك البحوث']].concat(ME.isAdmin?[['regs','اللوائح'],['users','المستخدمون'],['codes','رموز الدخول'],['mail','التنبيهات']]:[]);
+function nav(){ const t=[['dash','لوحة الإدارة'],['req','الطلبات'],['jr','إدارة المجلات'],['idx','تحديث الفهرسة'],['rep','بلاغات الترشيح'],['dups','السجلات المكررة'],['usage','استهلاك البحوث']].concat(ME.isAdmin?[['regs','اللوائح'],['users','المستخدمون'],['codes','رموز الدخول'],['mail','التنبيهات']]:[]);
  $('#nav').innerHTML='<a href="index.html">المنصة</a>'+t.map(([k,l])=>`<a href="#${k}" class="${TAB===k?'on':''}">${l}</a>`).join(''); }
 addEventListener('hashchange',()=>{ TAB=location.hash.slice(1)||'dash'; $('#msg').innerHTML=''; show(); });
 $('#out').onclick=ev=>{ ev.preventDefault(); RT.logout(); };
 
-function show(){ nav(); ({dash,req,jr,rep,dups,usage,regs,users,codes,mail}[TAB]||dash)(); }
+function show(){ nav(); ({dash,req,jr,idx:()=>idxTab(),rep,dups,usage,regs,users,codes,mail}[TAB]||dash)(); }
 
 /* ---------- لوحة الإدارة ---------- */
 function dash(){ call('rt_admin_stats').then(S=>{ ME=S.user; nav(); const b=S.byStatus, open=(b.sent||0)+(b.fwd||0)+(b.cmt||0)+(b.council||0), max=Math.max(1,open+(b.done||0)+(b.ret||0));
@@ -310,4 +310,5 @@ function codes(){ V.innerHTML=`<h1>رموز الدخول</h1><p class="muted sma
 call('rt_admin_stats').then(S=>{ ME=S.user; $('#who').textContent=ME.name+' · '+ME.roleName; if(!ME.isAdmin&&['regs','users','codes'].includes(TAB)) TAB='dash'; show(); })
  .catch(x=>{ if(/صلاحيتك/.test(x.message)) location.replace('index.html'); else bad(x.message); });
 </script>
+<script src="idx-admin.js?v=1"></script>
 </body></html>
