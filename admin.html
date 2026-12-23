@@ -116,15 +116,47 @@ function jImport(){ const f=$('#xf').files[0]; if(!f) return bad('اختر مل�
  .then(d=>{ $('#xm').textContent=''; ok(`تم الرفع: أُضيفت ${d.added} مجلة، وحُدّثت ${d.updated}.`); jr(); }).catch(x=>{ $('#xm').textContent=''; bad(x.message); }); }
 
 /* ---------- اللوائح ---------- */
-let RG={p:1}, RROWS={};
-function regs(p){ if(p) RG.p=p; if(!$('#rgf')) V.innerHTML=`<h1>اللوائح ونصوصها</h1><p class="muted small">ما تعدّله هنا يظهر في صفحة «اللوائح» وفي «اسأل اللوائح» داخل المنصة.</p><div id="red"></div>
- <form class="card row" id="rgf"><div style="flex:2"><label>بحث في العنوان أو النص</label><input name="q"></div><div><label>اللائحة</label><select name="doc"><option value="">الكل</option></select></div><div style="flex:0"><button class="btn">بحث</button></div><div style="flex:0"><button type="button" class="btn g" onclick="rEdit()">إضافة نص</button></div></form><div class="card" id="rgo"></div>`;
+let RG={p:1,st:''}, RROWS={};
+const RST={verified:'موثَّق',needs:'يحتاج تأكيدًا',superseded:'مستبدل',archived:'مؤرشف'};
+const RNAT={rule:'قاعدة واردة في اللائحة',interpretation:'تفسير يحتاج اعتمادًا',suggestion:'اقتراح'};
+const rTag=x=>`<span class="tag" style="${x.review_status==='verified'?'background:#e8f4ec;color:#2d7a4f':x.review_status==='needs'?'background:#fbf0d9;color:#7a4a05':'background:#eee;color:#555'}">${e(RST[x.review_status]||x.review_status)}</span>`;
+/* الخادم يعيد 40 نصًّا في الصفحة: نجمعها معًا ليصح العدّ والترشيح بالحالة */
+async function rAll(q,doc){ const get=p=>call('rt_regs_list',{p_q:q,p_doc:doc,p_page:p}), d=await get(1);
+ const more=await Promise.all(Array.from({length:Math.max(0,Math.ceil(d.total/40)-1)},(_,i)=>get(i+2)));
+ return {rows:d.rows.concat(...more.map(x=>x.rows)),docs:d.docs}; }
+function rMeta(x){ return [x.version?'الإصدار: '+x.version:'الإصدار: بانتظار التحقق', x.page?'صفحة '+x.page:'', x.effective_from?'سارٍ من '+x.effective_from:'', x.review_status==='verified'?(x.verified_by?'أكده مختص في '+String(x.verified_at).slice(0,10):'طابق نص الملف آليًا، ولم يؤكده مختص بعد'):''].filter(Boolean).join(' · '); }
+function regs(p){ if(p) RG.p=p; if(!$('#rgf')) V.innerHTML=`<h1>اللوائح ونصوصها</h1><p class="muted small">ما تعدّله هنا يظهر في صفحة «اللوائح» وفي «اسأل اللوائح» داخل المنصة. وكل نص يُعدَّل متنه أو عنوانه يعود «يحتاج تأكيدًا» ما لم تختر غير ذلك.</p><div id="red"></div>
+ <form class="card row" id="rgf"><div style="flex:2"><label>بحث في العنوان أو النص</label><input name="q"></div><div><label>اللائحة</label><select name="doc"><option value="">الكل</option></select></div><div><label>حالة المراجعة</label><select name="rst">${opts(RST,RG.st,'الكل')}</select></div><div style="flex:0"><button class="btn">بحث</button></div><div style="flex:0"><button type="button" class="btn g" onclick="rEdit()">إضافة نص</button></div></form><p class="small muted" id="rgn"></p><div class="card" id="rgo"></div>`;
  const f=$('#rgf'); f.onsubmit=ev=>{ ev.preventDefault(); RG.p=1; regs(); };
- call('rt_regs_list',{p_q:f.q.value,p_doc:f.doc.value,p_page:RG.p}).then(d=>{ RROWS={}; d.rows.forEach(x=>RROWS[x.id]=x); RG.docs=d.docs;
+ rAll(f.q.value,f.doc.value).then(d=>{ RG.st=f.rst.value; RG.docs=d.docs;
   if(f.doc.options.length<2) f.doc.innerHTML='<option value="">الكل</option>'+d.docs.map(x=>`<option>${e(x)}</option>`).join('');
-  $('#rgo').innerHTML=`<div style="overflow-x:auto"><table><tr><th>اللائحة</th><th>القسم</th><th>المادة</th><th>العنوان</th><th></th></tr>${d.rows.map(x=>`<tr><td class="small">${e(x.doc)}</td><td>${e(x.label)}</td><td>${x.article||'—'}</td><td>${e(x.title)}<div class="small muted">${e(String(x.body).slice(0,120))}…</div></td><td style="white-space:nowrap"><a href="#" onclick="rEdit(${x.id});return false">تعديل</a> · <a href="#" style="color:var(--fail)" onclick="rDel(${x.id});return false">حذف</a></td></tr>`).join('')}</table></div>${pager(RG.p,d.total,40,'regs')}`; }).catch(x=>bad(x.message)); }
-function rEdit(id){ const x=id?RROWS[id]:{}; $('#red').innerHTML=`<form class="card" id="ref"><h2>${id?'تعديل نص':'إضافة نص'}</h2><div class="row"><div><label>رمز اللائحة</label><input name="doc" list="docs" value="${e(x.doc)}" required><datalist id="docs">${(RG.docs||[]).map(d=>`<option value="${e(d)}">`).join('')}</datalist></div><div><label>القسم</label><input name="label" value="${e(x.label)}" required></div><div><label>رقم المادة</label><input type="number" name="article" value="${e(x.article)}"></div><div><label>الترتيب</label><input type="number" name="sort" value="${e(x.sort)}"></div></div><br><div><label>العنوان</label><input name="title" value="${e(x.title)}" required></div><br><div><label>النص</label><textarea name="body" rows="10" required>${e(x.body)}</textarea></div><br><button class="btn">حفظ</button> <button type="button" class="btn g" onclick="$('#red').innerHTML=''">إلغاء</button></form>`;
- const f=$('#ref'); f.scrollIntoView({block:'start'}); f.onsubmit=ev=>{ ev.preventDefault(); const p={id:id||''}; [...f.elements].forEach(el=>{ if(el.name) p[el.name]=el.value; }); call('rt_reg_save',{p:p}).then(()=>{ $('#red').innerHTML=''; ok('حُفظ النص.'); regs(); }).catch(x=>bad(x.message)); }; }
+  $('#rgn').textContent=Object.entries(RST).map(([k,t])=>`${t}: ${d.rows.filter(x=>x.review_status===k).length}`).join(' · ');
+  const L=RG.st?d.rows.filter(x=>x.review_status===RG.st):d.rows, rows=L.slice((RG.p-1)*40,RG.p*40); RROWS={}; rows.forEach(x=>RROWS[x.id]=x);
+  $('#rgo').innerHTML=`<p class="small muted" style="margin-top:0">عدد النصوص: ${L.length}</p><div style="overflow-x:auto"><table><tr><th>اللائحة</th><th>القسم</th><th>المادة</th><th>العنوان</th><th>المراجعة</th><th></th></tr>${rows.map(x=>`<tr><td class="small">${e(x.doc)}</td><td>${e(x.label)}</td><td>${x.article||'—'}</td><td>${e(x.title)}<div class="small muted">${e(String(x.body).slice(0,120))}…</div></td><td class="small">${rTag(x)}<div class="muted">${e(rMeta(x))}</div>${x.review_note?`<div>${e(x.review_note)}</div>`:''}${x.url&&/^https?:/.test(x.url)?`<a href="${e(x.url)}" target="_blank" rel="noopener">المصدر</a>`:''}</td><td style="white-space:nowrap"><a href="#" onclick="rEdit(${x.id});return false">مراجعة وتعديل</a> · <a href="#" style="color:var(--fail)" onclick="rDel(${x.id});return false">حذف</a></td></tr>`).join('')}</table></div>${pager(RG.p,L.length,40,'regs')}`; }).catch(x=>bad(x.message)); }
+function rEdit(id){ const x=id?RROWS[id]:{}; const inp=(n,l,t,extra)=>`<div><label>${l}</label><input ${t?`type="${t}"`:''} name="${n}" value="${e(x[n])}" ${extra||''}></div>`;
+ const area=(n,l,r)=>`<div style="margin-top:10px"><label>${l}</label><textarea name="${n}" rows="${r}">${e(x[n])}</textarea></div>`;
+ $('#red').innerHTML=`<form class="card" id="ref"><h2>${id?'مراجعة نص وتعديله':'إضافة نص'}</h2>
+ <div class="row"><div><label>رمز اللائحة</label><input name="doc" list="docs" value="${e(x.doc)}" required><datalist id="docs">${(RG.docs||[]).map(d=>`<option value="${e(d)}">`).join('')}</datalist></div>${inp('label','القسم','','required')}${inp('article','رقم المادة','number')}${inp('sort','الترتيب','number')}</div>
+ <div style="margin-top:10px"><label>العنوان</label><input name="title" value="${e(x.title)}" required></div>
+ <div style="margin-top:10px"><label>النص</label><textarea name="body" rows="8" required>${e(x.body)}</textarea></div>
+ <h3 style="margin:14px 0 6px">المصدر</h3>
+ <div class="row">${inp('code','رمز الحكم')}${inp('issuer','الجهة المصدِرة')}${inp('version','الإصدار','','placeholder="بانتظار التحقق"')}</div>
+ <div class="row">${inp('para','الفقرة')}${inp('page','صفحة الملف','number')}${inp('url','رابط المصدر','url')}</div>
+ <div class="row">${inp('authority','سند الاعتماد')}${inp('effective_from','يسري من','date')}${inp('effective_to','ينتهي في','date')}</div>
+ ${area('summary','خلاصة الحكم',2)}${area('conditions','الشروط',2)}
+ <div style="margin-top:10px"><label>ينطبق على الطلبات</label><div style="display:flex;flex-wrap:wrap;gap:4px 14px">${Object.entries(FM).map(([k,t])=>`<label style="display:flex;gap:5px;color:var(--ink)"><input type="checkbox" data-ap="${k}" style="width:auto" ${(x.applies||[]).includes(k)?'checked':''}> ${e(t)}</label>`).join('')}</div></div>
+ <h3 style="margin:14px 0 6px">المراجعة</h3>
+ <p class="small muted" style="margin-top:0">الحالة الآن: ${id?rTag(x)+' · '+e(rMeta(x)):'جديد'}</p>
+ <div class="row"><div><label>طبيعة النص</label><select name="nature">${opts(RNAT,x.nature||'rule')}</select></div><div><label>قرار المراجعة</label><select name="review_status"><option value="">${id?'لا تغيّر الحالة (تعود «يحتاج تأكيدًا» إن عُدّل النص)':'يحتاج تأكيدًا'}</option>${opts(RST,'')}</select></div></div>
+ ${area('review_note','ملاحظة المراجعة (المستند الذي قوبل به، أو ما يلزم تأكيده)',2)}
+ <p style="margin-top:12px"><button class="btn">حفظ</button> <button type="button" class="btn g" onclick="$('#red').innerHTML=''">إلغاء</button></p></form>`;
+ const f=$('#ref'); f.scrollIntoView({block:'start'}); f.onsubmit=ev=>{ ev.preventDefault(); const p={id:id||''}; [...f.elements].forEach(el=>{ if(el.name) p[el.name]=el.value; });
+  const ap=[...f.querySelectorAll('[data-ap]:checked')].map(el=>el.dataset.ap); if(ap.length||(x.applies||[]).length) p.applies=ap;
+  if(p.review_status==='verified'&&!confirm('تؤكد أنك قابلت هذا النص بمصدره الرسمي وأنه مطابق؟')) return;
+  /* ملاحظة لم تتغير لا تُرسل، فيضع الخادم ملاحظة التعديل إن تغيّر النص */
+  if(id&&p.review_note===String(x.review_note||'')){ if(p.review_status==='verified'&&p.review_note==='عُدّل النص؛ يلزم تأكيده') p.review_note=''; else delete p.review_note; }
+  if(id&&p.summary===String(x.summary||'')) delete p.summary;
+  call('rt_reg_save',{p:p}).then(()=>{ $('#red').innerHTML=''; ok('حُفظ النص.'); regs(); }).catch(x=>bad(x.message)); }; }
 function rDel(id){ if(!confirm('حذف هذا النص نهائيًا؟')) return; call('rt_reg_delete',{p_id:id}).then(()=>{ ok('حُذف النص.'); regs(); }).catch(x=>bad(x.message)); }
 
 /* ---------- المستخدمون ---------- */

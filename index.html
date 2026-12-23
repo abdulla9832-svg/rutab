@@ -853,6 +853,8 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
     <div class="addf" style="margin-top:10px"><b class="small" style="color:var(--plum)">استيراد من ORCID</b>
      <div style="display:flex;gap:8px;margin-top:6px"><input type="text" id="orc-id" placeholder="0000-0000-0000-0000" dir="ltr" style="max-width:260px"><button class="btn g sm" id="orc-go">جلب البحوث</button></div>
      <span class="hint">يطلب متصفحك بحوثك المنشورة مباشرة من سجلك العام في orcid.org، ثم تراجع نوع كل عمل وتأليفه قبل الاعتماد عليه.</span><div id="orc-msg" class="small" style="margin-top:4px"></div></div>
+    <div id="wk-top"></div>
+    <span class="hint">هذه قائمة «الإنتاج العلمي» في سجلك نفسها: ما تضيفه أو تحذفه هنا يتغير في السجل وخطة النشر وتعبئة الطلبات.</span>
     <span class="hint">أضف كل عمل تنوي تقديمه. يظهر بجانب كل عمل ما يُحتسب منه، وسبب عدم احتسابه إن وُجد.</span>
     <div style="overflow-x:auto;margin-top:10px"><table class="t items" id="r-items"></table></div>
     <div class="addf">
@@ -1301,7 +1303,7 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
 </section>
 <section class="page" id="p-numbers">
  <div class="ph"><h2>المجلس العلمي في أرقام</h2><p>ما أنجزه المجلس العلمي في عام: الترقيات والتعيينات والتفرغ والاتصال والمكافآت والنشر، ومدة البت في كل منها.</p>
-  <span class="hint">صفحة عامة، تتحدث من أرشيف قرارات المجلس ومن الإنجازات المعتمدة.</span></div>
+  <span class="hint">صفحة عامة. <b>أرقامها للأعوام 1445–1447هـ توضيحية</b>، ولا تدخل فيها بعدُ قرارات العام الحالي 1448هـ، وتُستبدل ببيانات أمانة المجلس عند الاعتماد.</span></div>
  <div id="num-out"></div>
 </section>
 
@@ -1323,12 +1325,7 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
    <div class="small">المجلس العلمي (الأحقية المبدئية)</div><div class="bar"><i style="width:22%"></i></div>
    <div class="small">التحكيم الخارجي</div><div class="bar"><i class="g" style="width:78%"></i></div>
    <span class="hint">المرحلة الذهبية هي الأطول، ويعالجها مقترح بوابة المحكّمين.</span></div>
-  <div class="card"><h3>الطلبات حسب الخدمة (سنويًّا)</h3>
-   <div class="small">مكافآت التميز للنشر</div><div class="bar"><i style="width:90%"></i></div>
-   <div class="small">الترقيات</div><div class="bar"><i style="width:55%"></i></div>
-   <div class="small">الاتصال العلمي</div><div class="bar"><i style="width:48%"></i></div>
-   <div class="small">النشر العلمي</div><div class="bar"><i style="width:30%"></i></div>
-   <div class="small">التفرغ العلمي</div><div class="bar"><i style="width:14%"></i></div></div>
+  <div class="card"><h3>القرارات حسب الخدمة</h3><div id="kpi-svc"></div></div>
  </div>
 </section>
 </main>
@@ -1596,6 +1593,9 @@ const OUTLET = {
   Q1:'مصنفة عالميًّا Q1', Q2:'مصنفة عالميًّا Q2', Q3:'مصنفة عالميًّا Q3', Q4:'مصنفة عالميًّا Q4',
   uniSA:'مجلة جامعة سعودية (غير مصنفة عالميًّا)', uniOut:'مجلة جامعية خارج المملكة (غير مصنفة)', none:'غير معتمدة من المجلس'
 };
+/* قيمتان لما لم يُذكر: تُعرضان في الجداول ولا تظهران في قوائم الاختيار */
+Object.defineProperty(AUTH,'unknown',{value:'نوع التأليف لم يُحدَّد'});
+Object.defineProperty(OUTLET,'unknown',{value:'تصنيف المنفذ لم يُحدَّد'});
 const TRACKS = {
   general:{ar:'المسار العام'},
   arabic:{ar:'التخصصات العربية والإسلامية — النشر بالعربية'},
@@ -1637,6 +1637,8 @@ function evaluate(profile, items){
   // صلاحية كل عمل على حدة
   for(const r of rows){
     const it=r.it; let u=r.raw;
+    const need=[]; if(it.auth==='unknown') need.push('نوع التأليف'); if(it.outlet==='unknown'&&['article','conf'].includes((TYPES[it.type]||{}).grp)) need.push('تصنيف المنفذ'); if(it.iau===null) need.push('الانتساب إلى الجامعة');
+    if(need.length){ r.notes.push('يحتاج استكمالًا قبل احتسابه: '+need.join('، ')); r.units=0; r.need=1; continue; }
     if(it.type==='excluded'){ r.notes.push('لا يُحتسب ضمن الحد الأدنى (اللائحة التنفيذية، المادة 29، سابعًا)'); u=0; }
     if(it.type==='chapter' && it.auth==='editor'){ r.notes.push('لا تُحتسب فصول الكتاب الذي حرّره المتقدم'); u=0; }
     if(u>0 && !it.iau && !profile.transferred){ r.notes.push('غير منسوب إلى الجامعة نسبةً صريحة منفردة (اللائحة التنفيذية، المادة 29، رابعًا)'); u=0; }
@@ -2178,7 +2180,7 @@ document.addEventListener('DOMContentLoaded',()=>fixDates());
 // الأبواب الستة: الانتقال إلى تبويب بعينه، وتلميح من بيانات العضو
 function goTab(p,sel){ go(p); setTimeout(()=>{const b=document.querySelector('#p-'+p+' '+sel)||document.querySelector(sel); if(b) b.click(); scrollTo(0,0);},80); }
 function doorHints(){ const set=(k,s)=>{const e=document.getElementById('ds-'+k); if(e) e.textContent=s||'';};
-  try{ const it=store.get('rd_items',[]); set('up', it.length?L(`في ملف جاهزيتك ${arN(it.length,['عمل واحد','عملان','أعمال','عملًا'])}`,`${it.length} works in your readiness file`):''); }catch(e){}
+  try{ const it=works(); set('up', it.length?L(`في ملف جاهزيتك ${arN(it.length,['عمل واحد','عملان','أعمال','عملًا'])}`,`${it.length} works in your readiness file`):''); }catch(e){}
   try{ const rv=store.get('rv_items',[]).filter(x=>!['acc','pub','rej','wd'].includes(x.st)); set('pub', rv.length?L(`لديك ${arN(rv.length,['بحث واحد','بحثان','أبحاث','بحثًا'])} تحت التحكيم`,`${rv.length} papers under review`):''); }catch(e){}
   try{ const sv=store.get('mnf_saved',[]); if(!document.getElementById('ds-pub').textContent && sv.length) set('pub',L(`حفظت ${arN(sv.length,['مجلة واحدة','مجلتين','مجلات','مجلة'])}`,`${sv.length} saved journals`)); }catch(e){}
   try{ if(typeof meEvents==='function'){ const now=new Date(new Date().toDateString()); const ev=meEvents().filter(x=>x.d>=now).sort((a,b)=>a.d-b.d)[0]; const tt=ev?(ev.t.length>48?ev.t.slice(0,46)+'…':ev.t):''; set('me', ev?L(`أقرب موعد (${fmtG(ev.d)}): ${tt}`,`Next (${fmtG(ev.d)}): ${tt}`):''); } }catch(e){}
@@ -2201,7 +2203,7 @@ function route(){const p0=(location.hash||'#home').slice(1)||'home'; const p=p0.
  setTimeout(()=>window.scrollTo(0,0),0);
  const a=$('#nav a.on'); if(a) a.scrollIntoView({inline:'center',block:'nearest'});
  $('#mres').classList.toggle('on',p==='ready');
- if(p==='newreq'&&typeof renderNewReq==='function') renderNewReq(); if(p==='admin'&&typeof renderAdmin==='function') renderAdmin(); if(p==='forms'&&typeof renderForm==='function') renderForm(p0.slice(2)); if(p==='kpi') loadKPI(); if(p==='cplan'&&typeof renderCPlan==='function') renderCPlan(); if(p==='today'&&typeof renderToday==='function') renderToday(); if(p==='track'&&typeof renderTrack==='function') renderTrack(); if(p==='manafidh' && NEED_RENDER){ NEED_RENDER=false; render(); } }
+ if(p==='newreq'&&typeof renderNewReq==='function') renderNewReq(); if(p==='admin'&&typeof renderAdmin==='function') renderAdmin(); if(p==='forms'&&typeof renderForm==='function') renderForm(p0.slice(2)); if(p==='kpi') loadKPI(); if(p==='cplan'&&typeof renderCPlan==='function') renderCPlan(); if(p==='today'&&typeof renderToday==='function') renderToday(); if(p==='track'&&typeof renderTrack==='function') renderTrack(); if(p==='ready'){ WK_SAMPLE=false; evalReady(); } if(p==='manafidh' && NEED_RENDER){ NEED_RENDER=false; render(); } }
 addEventListener('hashchange',route);
 
 /* ---------- المقترحات ---------- */
@@ -2570,7 +2572,7 @@ function renderKPI(){
   <div class="card kpi"><span class="muted small">في مجلات Q1</span><b>${pct(byQ.Q1)}%</b><span class="hint">بحسب أفضل ربع للمجلة في قوائم المجلس.</span></div>
   <div class="card kpi"><span class="muted small">في قائمة مكافأة التميز</span><b>${pct(rw)}%</b><span class="hint">${Object.entries(byC).sort().map(([c,n])=>`فئة ${catAr(c)}: ${n.toLocaleString('en-US')}`).join(' · ')||'—'}</span></div></div>
  <div class="grid g2" style="margin-top:14px">
-  <div class="card"><h3>البحوث سنويًّا</h3>${K.years.map(([y,n])=>`<div class="small">${y} <span class="muted">(${n.toLocaleString('en-US')})</span></div><div class="bar"><i style="width:${n/mx*100}%"></i></div>`).join('')}<span class="hint">السنة الحالية غير مكتملة.</span></div>
+  <div class="card"><h3>البحوث سنويًّا</h3>${K.years.length?`<div class="small muted" dir="ltr">${K.years[0][0]}–${K.years[K.years.length-1][0]}</div>`:''}${K.years.map(([y,n])=>`<div class="small">${y} <span class="muted">(${n.toLocaleString('en-US')})</span></div><div class="bar"><i style="width:${n/mx*100}%"></i></div>`).join('')}<span class="hint">السنة الحالية غير مكتملة.</span><span class="hint">${L(`البطاقات أعلاه والمجلات والمجالات تشمل ما نُشر منذ ${K.from} فقط، ومقارنتها بقوائم المجلس الحالية (2027) لا بقوائم سنة النشر.`,`The cards above, journals and fields cover ${K.from} onwards only, compared with the current Council lists (2027), not the lists of the publication year.`)}</span></div>
   <div class="card"><h3>التوزيع حسب ربع المجلة</h3>${['Q1','Q2','Q3','Q4'].map(q=>`<div class="small">${q} <span class="muted">(${byQ[q].toLocaleString('en-US')})</span></div><div class="bar"><i ${q==='Q1'?'':'class="g"'} style="width:${tot?byQ[q]/tot*100:0}%"></i></div>`).join('')}
    <div class="small">خارج قوائم المجلس <span class="muted">(${(tot-nl).toLocaleString('en-US')})</span></div><div class="bar"><i style="width:${pct(tot-nl)}%;background:#D8CCD2"></i></div></div>
   <div class="card"><h3>أكثر المجلات نشرًا لمنسوبي الجامعة</h3><table class="t">${top.map(r=>`<tr><td>${r.j?`<a href="javascript:void 0" onclick="openJournal('${r.j.id}')">${esc(r.name)}</a>`:esc(r.name)}</td><td>${r.n}</td><td>${r.j?qtag(r.j.q)+(r.j.code?` <span class="tag aw">${r.j.code}</span>`:''):'<span class="tag na">خارج القوائم</span>'}</td></tr>`).join('')}</table></div>
@@ -3516,7 +3518,8 @@ const SESS_ITEMS=[
  {id:'SC-1448-0259',k:'ex',name:'د. لمى بنت خالد العنزي',dept:'الممارسة الصيدلية',col:'الصيدلة الإكلينيكية',d1:['5','1448/05/02'],d2:['5','1448/05/16'],st:[8,12,6,21],extra:'بحث منشور في مجلة من الفئة (أ)، بنسبة مشاركة 50%'},
  {id:'SC-1448-0329',k:'pb',name:'د. عبدالله الدوسري ود. محمد المترك',dept:'الشريعة',col:'الشريعة والقانون',d1:['6','1448/05/16'],d2:['5','1448/05/25'],st:[6,9,7,30],extra:'رسالة الدكتوراه'}
 ];
-let SESS=Object.assign({no:7,year:'1447–1448',date:'',day:'الثلاثاء',time:'10:00 صباحًا',place:'قاعة المجلس العلمي، المبنى الإداري',dec:{},absent:[]},store.get('sess',{}));
+let SESS=Object.assign({no:7,year:'1448',date:'',day:'الثلاثاء',time:'10:00 صباحًا',place:'قاعة المجلس العلمي، المبنى الإداري',dec:{},absent:[]},store.get('sess',{}));
+if(SESS.year==='1447–1448') SESS.year='1448';
 let SESS_TAB=store.get('sess_tab','agenda');
 const sTot=i=>i.st.reduce((a,b)=>a+b,0);
 const sDefDec=i=>i.k==='pp_res'&&i.votes.filter(Boolean).length<3?'ref4':'ok';
@@ -3710,7 +3713,7 @@ const FAQ=[
  {c:'aff',q:'ما الذي يجب أن أفعله إن استعنت بأداة ذكاء اصطناعي في بحثي؟',a:'أفصح عن ذلك وحدد نطاقه، ووثّق مخرجات الأداة، وتحقق منها بنفسك. واستشهد بها حسب الأسلوب المعتمد (شيكاغو أو MLA أو APA) باسمها ورقم إصدارها ورابطها وتاريخ الوصول. ولا يجوز أن تولّد أفكار البحث أو تستنبط نتائجه.',src:'سياسات الذكاء الاصطناعي، 7.2.5.3 و7.2.7 و7.2.8'},
  {c:'pg',q:'ما حدود استخدام طالبي للذكاء الاصطناعي في رسالته؟',a:'بضوابط: الإفصاح عن الأداة وتوثيق مدخلاتها ومخرجاتها، وعدم إدخال بيانات شخصية أو سرية، والتحقق من المعلومات. ولا يتجاوز التشابه 20% في أعمال إعادة الكتابة. وللمشرف تحديد المقبول والمحظور.',src:'سياسات الذكاء الاصطناعي، 7.2.3 و7.2.6.1'},
  {c:'dg',q:'أين تُحفظ بياناتي في رُتَب؟',a:'في هذه النسخة التجريبية تُحفظ في حسابك على خادم سحابي خارج الجامعة (Supabase، في ألمانيا)، ولذلك لا تُدخل فيها بيانات حساسة. وعند الاعتماد تُخزَّن داخل المملكة وفق سياسة حوكمة البيانات، بعد موافقة مكتب إدارة البيانات.',src:'سياسات حوكمة البيانات، 5-3 (16) و4-3'},
- {c:'dg',q:'هل تخرج بياناتي إلى جهات خارجية عند استخدام المنصة؟',a:'في خدمتين فقط عند استخدامك لهما: جلب أعمالك من ORCID، وجلب مؤشرات المجلات من OpenAlex، وكلاهما خارج المملكة، ويُرسل إليهما رقم ORCID أو ISSN الذي تدخله. ولا تعملان دون طلبك، ويُراجَع الأمر مع مكتب إدارة البيانات قبل الاعتماد.',src:'سياسات حوكمة البيانات، 10-2'},
+ {c:'dg',q:'هل تخرج بياناتي إلى جهات خارجية عند استخدام المنصة؟',a:'بياناتك في هذه النسخة التجريبية محفوظة على خادم سحابي خارج الجامعة (Supabase، في ألمانيا). وتتصل المنصة إضافة إلى ذلك بجهتين خارج المملكة عند استخدامك خدماتهما: orcid.org لجلب أعمالك، ويطلبه متصفحك مباشرة برقم ORCID الذي تدخله؛ وOpenAlex للبحث عن المجلات ومؤشراتها ومحكّمي الاختصاص، ويمر الطلب بخادم المنصة. ويُراجَع ذلك كله مع مكتب إدارة البيانات قبل الاعتماد.',src:'سياسات حوكمة البيانات، 10-2'},
  {c:'dg',q:'ما حقوقي في بياناتي الشخصية؟',a:'لك أن تعرف سبب جمع بياناتك وأساسه، وأن ترجع عن موافقتك ما لم يمنع غرض مشروع، وأن تطلع عليها، وتطلب تصحيحها أو إتلافها عند انتهاء الحاجة، وتحصل على نسخة منها.',src:'سياسات حوكمة البيانات، 5-2'},
  {c:'dg',q:'هل تُجمع عني بيانات أكثر مما يلزم؟',a:'لا. تقتصر المنصة على الحد الأدنى للغرض المعلن، ولا تخزّن أسماء طلبة في سجل الإشراف، وتُعرض لإدارة المجلس مؤشرات مجمعة بلا أسماء.',src:'سياسات حوكمة البيانات، 5-1 (المبدأ الرابع)'},
  {c:'dg',q:'ماذا يحدث إن حصل تسريب لبيانات الأساتذة؟',a:'تلتزم الجامعة بإبلاغ الجهة التنظيمية فورًا، وبما لا يتجاوز 72 ساعة من وقوع الحادثة أو اكتشافها.',src:'سياسات حوكمة البيانات، 9-4'},
@@ -3752,8 +3755,8 @@ function rvAlerts(x){ const j=rvJ(x), d=rvDays(x.sub), out=[];
  return out; }
 function rvAddReady(i){ const x=RV[i], j=rvJ(x); if(typeof ITEMS==='undefined') return;
  const outlet=j?(QRANK[j.q]?j.q:(j.uniSA?'uniSA':(j.altOK?'uniOut':(j.approved===false?'none':'uniSA')))):'none';
- ITEMS.push({title:x.title,type:'original',auth:x.auth,status:x.st==='pub'?'published':'accepted',year:new Date().getFullYear(),journal:x.journal,outlet,iau:true,thesis:false,inter:false,uniJournal:!!(j&&j.altOK)});
- store.set('rd_items',ITEMS); x.inReady=true; rvSave(); if(typeof evalReady==='function') evalReady(); toast(T('أُضيف البحث إلى «جاهزية الترقية».')); renderReview(); }
+ wkAdd({title:x.title,type:'original',auth:x.auth,status:x.st==='pub'?'published':'accepted',year:new Date().getFullYear(),journal:x.journal,outlet,iau:true,thesis:false,inter:false,uniJournal:!!(j&&j.altOK)});
+ ITEMS=works(); x.inReady=true; rvSave(); if(typeof evalReady==='function') evalReady(); toast(T('أُضيف البحث إلى «جاهزية الترقية».')); renderReview(); }
 function rvAlt(i){ $('#qi').value=RV[i].title; document.querySelector('.tab[data-t=search]').click(); run(); window.scrollTo({top:0,behavior:'smooth'}); }
 function renderReview(){ const box=$('#t-review'); if(!box) return; rvSave();
  const act=RV.filter(x=>['sub','rev','resub'].includes(x.st)), mod=RV.filter(x=>x.st==='mod'), ok=RV.filter(x=>['acc','pub'].includes(x.st));
@@ -4248,7 +4251,11 @@ function renderAch(){ const box=$('#ach-out'); if(!box) return; store.set('ach_f
 const NUM_BASE={1445:{pa:38,pp:14,ap:52,sb:11,ct:19,ex:126,ts:64,pb:9},1446:{pa:44,pp:17,ap:47,sb:13,ct:23,ex:148,ts:71,pb:12},1447:{pa:51,pp:19,ap:43,sb:12,ct:27,ex:171,ts:83,pb:14}};
 const NUM_DUR={pa:118,pp:131,ap:64,sb:41,ct:33,ex:38,ts:35,pb:96};
 const NUM_COL={'الطب':62,'العلوم':41,'الهندسة':37,'الصيدلة الإكلينيكية':29,'علوم الحاسب':27,'إدارة الأعمال':21,'الشريعة والقانون':18,'التربية':16,'الآداب':14};
+Object.assign(EN,{'صفحة عامة.':'A public page.','أرقامها للأعوام 1445–1447هـ توضيحية':'Its figures for 1445–1447 AH are illustrative','، ولا تدخل فيها بعدُ قرارات العام الحالي 1448هـ، وتُستبدل ببيانات أمانة المجلس عند الاعتماد.':'; decisions of the current year 1448 AH are not yet included, and official secretariat data will replace them on adoption.','القرارات حسب الخدمة':'Decisions by service','تقدير توضيحي: من شهر إلى أربعة أشهر ونصف':'Illustrative estimate: one to four and a half months'});
 function renderNum(){ const box=$('#num-out'); if(!box) return; const Ys=Object.keys(NUM_BASE).map(Number); const last=Ys[Ys.length-1], prev=Ys[Ys.length-2];
+ /* «القرارات حسب الخدمة» في لوحة المؤشرات: من الأرقام نفسها، فلا تختلف الصفحتان */
+ const sv=$('#kpi-svc'); if(sv){ const Y=NUM_BASE[last], G=[[L('مكافآت النشر','Publication rewards'),Y.ex+Y.ts],[L('الترقيات','Promotions'),Y.pa+Y.pp],[L('التعيينات','Appointments'),Y.ap],[L('الاتصال العلمي','Scientific contact'),Y.ct],[L('الكتب والرسائل','Books'),Y.pb],[L('التفرغ العلمي','Sabbatical'),Y.sb]].sort((x,y)=>y[1]-x[1]);
+  sv.innerHTML=G.map(([t,n])=>`<div class="small">${t} <span class="muted">(${n})</span></div><div class="bar"><i style="width:${n/G[0][1]*100}%"></i></div>`).join('')+`<span class="hint">${L(`أرقام ${last}هـ التوضيحية، وهي نفسها في صفحة «المجلس في أرقام».`,`Illustrative ${last} AH figures, the same as on the numbers page.`)}</span>`; }
  const A=NUM_BASE[last], P=NUM_BASE[prev]; const tot=o=>Object.values(o).reduce((a,b)=>a+b,0);
  const arch=(typeof archAll==='function'?archAll():[]).filter(x=>!x.demo); const achN=achAll().filter(x=>x.st==='ok'&&!x.demo).length;
  const ch=(a,b)=>{ const d=Math.round((a-b)/b*100); return `<span class="tag ${d>=0?'q1':''}">${d>=0?'+':''}${d}%</span>`; };
@@ -4260,7 +4267,7 @@ function renderNum(){ const box=$('#num-out'); if(!box) return; const Ys=Object.
  <div class="grid g2" style="margin-bottom:12px"><div class="card"><h3 style="margin:0 0 4px">${L('القرارات حسب النوع','Decisions by type')}</h3><div class="sleg">${Ys.map((y,i)=>`<span><i style="background:${['#E3D3DC','#8C6A82','#4A1F3D'][i]}"></i>${y}${L('هـ',' AH')}</span>`).join('')}</div>${Object.keys(A).map(bar).join('')}</div>
  <div class="card"><h3 style="margin:0 0 8px">${L(`متوسط مدة البت (بالأشهر)`,'Average decision time (months)')}</h3>${sBars(Object.entries(NUM_DUR).map(([k,v])=>[T(ARCH_T[k]),Math.round(v/30*10)/10]),Math.round(Math.max(...Object.values(NUM_DUR))/30*10)/10,'#B07A1E')}<span class="hint">${L('من رفع الطلب لمجلس القسم إلى قرار المجلس العلمي.','From department submission to Council decision.')}</span></div></div>
  <div class="grid g2"><div class="card"><h3 style="margin:0 0 8px">${L(`ترقيات ومكافآت ${last}هـ حسب الكلية`,`Promotions and rewards by college`)}</h3>${sBars(Object.entries(NUM_COL).map(([c,v])=>[T(c),v]),cmax,'#8C6A82')}</div>
- <div class="card"><h3 style="margin:0 0 8px">${L('يتحدث تلقائيًّا','Updates automatically')}</h3>${rwRow('ok',L(`قرارات مضافة من جلسات المجلس في المنصة: ${arch.length}`,`Decisions added from sessions: ${arch.length}`),L('من «أرشيف القرارات»، فكل جلسة تُضاف إلى الأرشيف تدخل في الأرقام.','From the decisions archive.'))}${rwRow('ok',L(`إنجازات معتمدة أضافها المنسوبون: ${achN}`,`Approved achievements: ${achN}`),L('من صفحة «الإنجازات».','From the achievements page.'))}
+ <div class="card"><h3 style="margin:0 0 8px">${L('المسجَّل في المنصة (لا يدخل في أرقام الأعوام أعلاه)','Recorded in the platform (not part of the year figures)')}</h3>${rwRow('ok',L(`قرارات غير توضيحية في أرشيف القرارات: ${arch.length}`,`Non-sample decisions in the archive: ${arch.length}`),L('من «أرشيف القرارات».','From the decisions archive.'))}${rwRow('ok',L(`إنجازات معتمدة أضافها المنسوبون: ${achN}`,`Approved achievements: ${achN}`),L('من صفحة «الإنجازات».','From the achievements page.'))}
  <a class="small" href="#pubs">${L('اطلع على إنجازات منسوبي الجامعة ←','See the achievements ←')}</a></div></div>
  ${demoBar()}<div class="card" style="margin-top:12px">${rwRow('wr',L('أرقام الأعوام في هذه الصفحة توضيحية لعرض الفكرة، وتُستبدل ببيانات أمانة المجلس عند الاعتماد.','Year figures are illustrative and will be replaced by Secretariat data.'))}</div>`; }
 function bindPubs(){ addEventListener('hashchange',()=>{ if(location.hash==='#pubs') renderAch(); if(location.hash==='#numbers') renderNum(); }); renderAch(); renderNum(); }
@@ -4737,7 +4744,7 @@ function trDateTxt(s){ const d=trD(s); if(!d) return ''; const h=g2h(d.getFullYe
 const trStName=s=>L(s,TR_ST_EN[s]||s);
 const trTypeName=k=>L(REQ_TYPES[k]||k,REQ_TYPES_EN[k]||k);
 
-function trRangeTxt(){ return L('يُبت في مثل هذه الطلبات عادة خلال شهر إلى 6 أشهر، ومتوسطها نحو 3 أشهر.','Such requests are usually decided within one to six months, about three on average.'); }
+function trRangeTxt(){ return L('تقدير توضيحي غير مأخوذ من أرشيف المجلس: من نحو شهر إلى أربعة أشهر ونصف بحسب نوع الطلب.','Illustrative estimate, not from the Council archive: about one to four and a half months by request type.'); }
 /* حالة الطلب: أين هو، ومتى رُفع */
 function trState(r){ const F=TR_FLOW[r.k]||{st:TR_PUB}; const now=trToday(); const cur=r.hist[r.hist.length-1];
   const elapsed=trDays(trD(r.sub)||now,now); return {F,cur,elapsed,over:!r.out&&elapsed>TR_RANGE.max*30}; }
@@ -4774,7 +4781,7 @@ function trCard(r,i){ const S=trState(r), v=trVerdict(r,S);
 function trTypesTable(){ return `<div class="card"><h3 style="margin:0 0 6px">${L('كم يأخذ الطلب؟','How long does a request take?')}</h3>
   <p style="margin:0">${trRangeTxt()}</p>
   <span class="hint" style="margin-top:6px">${L('تختلف المدة بحسب نوع الطلب ومواعيد جلسات المجلس؛ وطلبات الترقية أطولها لأنها تمر بالتحكيم.','It varies with the request type and council session dates; promotions take longest because of refereeing.')}</span></div>`; }
-function trForm(){ return `<details class="card tr-add"${TR.length?'':' open'}><summary><b>${L('أضف معاملة لتتابعها','Add a request to follow')}</b><span class="hint">${L('ستُحدَّث تلقائيًّا من نظام المجلس بعد الربط؛ والآن تُدخلها بنفسك.','Updates automatically once connected; for now you enter it.')}</span></summary>
+function trForm(){ return `<details class="card tr-add"${TR.length?'':' open'}><summary><b>${L('أضف معاملة لتتابعها','Add a request to follow')}</b></summary>
   <div class="grid g2" style="margin-top:12px">
    <div><label>${L('نوع الطلب','Request type')}</label><select id="tr-k" onchange="trStages()">${Object.keys(TR_FLOW).map(k=>`<option value="${k}">${esc(trTypeName(k))}</option>`).join('')}</select></div>
    <div><label>${L('رقم المعاملة (اختياري)','Reference (optional)')}</label><input id="tr-ref" placeholder="SC-1448-0217"></div>
@@ -4786,13 +4793,47 @@ function trForm(){ return `<details class="card tr-add"${TR.length?'':' open'}><
  </details>`; }
 function trStages(){ const k=($('#tr-k')||{}).value||'pa', sel=$('#tr-st'); if(!sel) return; sel.innerHTML=TR_FLOW[k].st.map((s,i)=>`<option value="${i}">${esc(trStName(s))}</option>`).join(''); }
 
+/* طلبات العضو المرفوعة من المنصة: تُقرأ كما هي، ولا يُدخلها العضو ثانية */
+const TR_IDX={sent:0,fwd:1,cmt:2,council:2,mins:2,done:3,univ:3};
+const TR_OPEN=['sent','fwd','cmt','council','mins','ret'];
+function trLive(){ let A={}; try{ A=fAll()||{}; }catch(e){}
+  return Object.keys(A).filter(k=>typeof FORMS!=='undefined'&&FORMS[k]&&A[k]&&A[k].status&&A[k].status!=='draft')
+    .map(k=>({k,S:A[k]})).sort((a,b)=>String(b.S.upd||'').localeCompare(String(a.S.upd||''))); }
+function trDrafts(){ let A={}; try{ A=fAll()||{}; }catch(e){} return Object.keys(A).filter(k=>typeof FORMS!=='undefined'&&FORMS[k]&&A[k]&&(A[k].status||'draft')==='draft'); }
+const trRes=S=>(S.dec&&S.dec.res)||'';
+function trLiveText(S){ const st=S.status;
+  if(st==='ret') return {k:'mid',t:L('أُعيد إليك طلبك لاستكماله','Returned to you for completion')};
+  if(st==='mins') return {k:'info',t:L('نظر المجلس العلمي في طلبك، وتُبلَّغ بنتيجته بعد اعتماد المحضر','Considered by the Council; you will be told after the minutes are approved')};
+  if(st==='done'||st==='univ'){ const r=trRes(S), tail=st==='univ'?L('، ورُفع إلى مجلس الجامعة','; raised to the University Council'):'';
+    return r?{k:r==='موافقة'?'ok':r==='عدم الموافقة'?'no':'mid',t:L(`قرار المجلس العلمي: ${r}${tail}`,`Council decision: ${T(r)}${tail}`)}:{k:'info',t:L('صدر قرار المجلس العلمي','The Council has decided')+tail}; }
+  return {k:'info',t:{sent:L('طلبك الآن لدى القسم','Your request is with the department'),fwd:L('طلبك الآن لدى الكلية','Your request is with the college'),cmt:L('طلبك الآن لدى المجلس العلمي','Your request is with the Scientific Council'),council:L('طلبك الآن لدى المجلس العلمي','Your request is with the Scientific Council')}[st]||''}; }
+function trLiveTl(S){ const ret=S.status==='ret', dec=S.status==='done'||S.status==='univ';
+  const i=ret?(TR_IDX[S.retFrom]??0):(TR_IDX[S.status]??0), sent=String(S.sentAt||'').slice(0,10), since=String(fStAt(S)||'').slice(0,10);
+  return `<div class="tl">${TR_PUB.map((n,j)=>{ const done=j<i||(dec&&j===i), now=j===i&&!done;
+    const sub=dec&&j===3?trDateTxt((S.dec&&S.dec.date)||since):done?(j===0&&sent?trDateTxt(sent):L('تمت','Done')):now?(ret?L('أُعيد','Returned'):S.status==='mins'?L('بانتظار اعتماد المحضر','Awaiting minutes'):L(`منذ ${trDateTxt(since)}`,`since ${trDateTxt(since)}`)):'';
+    return `<div class="st${done?' done':now?' now':''}"><i>${done?'<svg class="ico ck-ic" aria-hidden="true"><use href="#i-ok"/></svg>':j+1}</i>${esc(trStName(n))}<small>${esc(sub)}</small></div>`; }).join('')}</div>`; }
+function trLiveCard(x,compact){ const S=x.S, v=trLiveText(S), sent=String(S.sentAt||'').slice(0,10);
+  return `<div class="card tr-card" data-live="${x.k}">
+   <div class="tr-h"><div><h3>${esc(T(FORMS[x.k].t))}</h3><span class="hint">${S.id?esc(S.id):''}${sent?(S.id?' · ':'')+L('رُفع في','Submitted')+' '+esc(trDateTxt(sent)):''}</span></div>
+    <a class="btn g sm" href="#f-${x.k}">${S.status==='ret'?L('أكمل الطلب','Complete it'):L('افتح الطلب','Open request')}</a></div>
+   <p class="tr-hv ${v.k}">${esc(v.t)}</p>
+   ${S.status==='ret'&&S.note?`<p class="small">${esc(L('المطلوب: ','Needed: ')+S.note)}</p>`:''}
+   ${trLiveTl(S)}
+   ${compact?'':demoTag()}</div>`; }
+function trArchive(){ const A=window.RT_BOOT?(RT_BOOT.archive||[]).map(x=>({t:FORMS[x.form_key]?FORMS[x.form_key].t:x.form_key,no:x.number,d:x.sent_at,res:x.res,url:RT_BOOT.viewUrl?RT_BOOT.viewUrl(x.id):RT_BOOT.base+'/requests/'+x.id}))
+   :store.get('forms_archive',[]).map(x=>({t:FORMS[x.key]?FORMS[x.key].t:x.key,no:x.id,d:String(x.sentAt||'').slice(0,10),res:x.dec?x.dec.res:'',url:null}));
+  return A.length?`<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 6px">${L('طلبات سابقة','Earlier requests')}</h3><table class="t"><tr><th>${L('الطلب','Request')}</th><th>${L('الرقم','Number')}</th><th>${L('القرار','Decision')}</th><th></th></tr>${A.map(x=>`<tr><td>${esc(T(x.t))}</td><td>${esc(x.no||'—')}</td><td>${esc(x.res?T(x.res):'—')}</td><td>${x.url?`<a href="${esc(x.url)}">${L('عرض','View')}</a>`:''}</td></tr>`).join('')}</table></div>`:''; }
+function trMine(){ const A=trLive(), d=trDrafts();
+  return (A.length?A.map(x=>trLiveCard(x)).join(''):`<div class="card"><div class="state"><span class="ic"><svg class="ico"><use href="#i-inbox"/></svg></span><h4>${L('لا طلبات مرفوعة من المنصة بعد','No requests submitted yet')}</h4><p class="small">${L('ما ترفعه من «قدّم طلبًا» يظهر هنا بمرحلته تلقائيًّا.','Requests you submit appear here with their stage.')}</p><a class="btn p sm" href="#newreq">${L('قدّم طلبًا','Submit a request')}</a></div></div>`)+
+    (d.length?`<p class="hint" style="margin:0 0 12px">${L('مسودات لم تُرسل بعد: ','Drafts not sent: ')}${d.map(k=>`<a href="#f-${k}">${esc(T(FORMS[k].t))}</a>`).join('، ')}</p>`:'')+trArchive(); }
+
 function renderTrack(){ const box=$('#tr-out'); if(!box) return;
-  const act=TR.filter(r=>!r.out).length;
-  $('#tr-meta').textContent=TR.length?L(`${arN(TR.length,['معاملة واحدة','معاملتان','معاملات','معاملة'])}، قيد الإجراء منها ${act}`,`${TR.length} request(s), ${act} in progress`):'';
+  const mine=trLive(), act=mine.filter(x=>TR_OPEN.includes(x.S.status)).length;
+  $('#tr-meta').textContent=mine.length?L(`${arN(mine.length,['طلب واحد','طلبان','طلبات','طلبًا'])}، قيد الإجراء منها ${act}`,`${mine.length} request(s), ${act} in progress`):'';
   const tabs=`<div class="tabs tr-tabs" role="tablist"><button class="tab${TR_TAB==='req'?' on':''}" role="tab" aria-selected="${TR_TAB==='req'}" onclick="TR_TAB='req';renderTrack()">${L('معاملاتي','My requests')}</button><button class="tab${TR_TAB==='rec'?' on':''}" role="tab" aria-selected="${TR_TAB==='rec'}" onclick="TR_TAB='rec';renderTrack()">${L('سجلي','My record')}</button></div>`;
   const h2=$('#tr-h2'),sb=$('#tr-sub2'); if(h2){ h2.textContent=TR_TAB==='rec'?L('سجلي','My record'):L('أين طلبي الآن؟','Where is my request now?'); sb.textContent=TR_TAB==='rec'?L('ما صُرف لك من مكافآت وما لم يُصرف، وتفرغاتك واتصالاتك، في مكان واحد.','Your rewards, leaves and contacts in one place.'):L('تابع طلباتك: في أي مرحلة هي، ومتى انتقلت إليها.','Follow your requests: which stage they are at, and since when.'); }
   if(TR_TAB==='rec'){ box.innerHTML=tabs+renderRec(); if(typeof fixDates==='function') fixDates(box); renderHomeReq(); return; }
-  box.innerHTML=tabs+(TR.length?TR.map(trCard).join(''):`<div class="card"><div class="state"><span class="ic"><svg class="ico"><use href="#i-inbox"/></svg></span><h4>${L('لا معاملات تتابعها بعد','No requests yet')}</h4><p class="small">${L('أضف طلبك من النموذج أدناه، أو جرّب بأمثلة لترى كيف تبدو المتابعة.','Add your request below, or try the examples.')}</p></div></div>`)+trForm()+trTypesTable()+
+  box.innerHTML=tabs+trMine()+`<details class="card tr-ext" style="margin:0 0 12px"${TR.length?' open':''}><summary><b>${L('معاملات خارج المنصة','Requests outside the platform')}</b><span class="hint">${L('لما لم يُرفع من هنا: تُدخل مراحله بنفسك، ولا يتحدث تلقائيًّا.','For requests not submitted here: you enter the stages yourself.')}</span></summary><div style="margin-top:12px">${TR.map(trCard).join('')}${trForm()}</div></details>`+trTypesTable()+
     `<p class="hint" style="margin-top:12px">${L('يرى العضو مرحلة طلبه وتاريخ انتقاله، وفي طلب الترقية خطوات المسار المسجّلة دون تفاصيلها السرية. ولا تعرض له المنصة المداولات ولا أسماء المحكمين وآراءهم ولا محاضر الجلسات. وفي النسخة الفعلية تأتي المراحل من نظام المجلس الإلكتروني بلا إدخال، وتصلك رسالة على بريدك الجامعي عند كل انتقال.','Members see their stage and its date, and for promotions the recorded path steps without confidential details: no deliberations, referees or minutes.')}</p>`;
   trStages(); if(typeof fixDates==='function') fixDates(box); renderHomeReq(); }
 
@@ -4825,7 +4866,11 @@ function trPrint(i){ const r=TR[i], S=trState(r), v=trVerdict(r,S); const by={};
    foot:trRangeTxt()}); }
 
 /* الرئيسية: «طلبي الحالي» يأخذ من المعاملات */
-function renderHomeReq(){ const box=$('#home-req'); if(!box) return; const i=TR.findIndex(r=>!r.out);
+function renderHomeReq(){ const box=$('#home-req'); if(!box) return;
+  if(!(typeof ROLE!=='undefined'&&ROLE&&ROLE!=='fac')){ box.innerHTML=''; return; }
+  const mine=trLive().filter(x=>TR_OPEN.includes(x.S.status));
+  if(mine.length){ box.innerHTML=trLiveCard(mine[0],true).replace('</h3>',`</h3><button class="btn sm lnk" onclick="go('track')">${L('كل طلباتي','All my requests')}</button>`); return; }
+  const i=TR.findIndex(r=>!r.out);
   if(i<0){ box.innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center"><div><b>${L('تابع طلبك من رفعه إلى قراره','Follow your request from submission to decision')}</b><span class="hint">${L('في أي مرحلة هو، ومتى انتقل إليها.','Which stage it is at, and since when.')}</span></div><button class="btn g sm" onclick="go('track')">${L('أضف معاملتك','Add your request')}</button></div></div>`; return; }
   const r=TR[i], S=trState(r), v=trVerdict(r,S);
   box.innerHTML=`<div class="card">${trIsDemo(r)?demoTag():''}<div class="tr-h"><div><b>${esc(trTypeName(r.k))}</b>${r.ref?` <span class="muted small">· ${esc(r.ref)}</span>`:''}</div><button class="btn sm lnk" onclick="go('track')">${L('كل معاملاتي','All my requests')}</button></div>
@@ -4834,7 +4879,7 @@ function renderHomeReq(){ const box=$('#home-req'); if(!box) return; const i=TR.
 /* «كم يأخذ مثل هذا الطلب؟» في صفحات الطلبات والجاهزية */
 function trUsualLine(k){ return ' '+trRangeTxt(); }
 
-GS_SERV.push(['معاملاتي','في أي مرحلة طلبك الآن','معاملة طلب متابعة أين وصل مرحلة',"go('track')"],['كم يأخذ الطلب','من شهر إلى 6 أشهر، ومتوسطها نحو 3','مدة كم يأخذ متى قرار',"go('track')"]);
+GS_SERV.push(['معاملاتي','في أي مرحلة طلبك الآن','معاملة طلب متابعة أين وصل مرحلة',"go('track')"],['كم يأخذ الطلب','تقدير توضيحي: من شهر إلى أربعة أشهر ونصف','مدة كم يأخذ متى قرار',"go('track')"]);
 Object.assign(EN,{'معاملاتي':'My requests','أين طلبي الآن؟':'Where is my request now?','تابع طلباتك: في أي مرحلة هي، ومتى انتقلت إليها.':'Follow your requests: which stage they are at, and since when.','طلبي الحالي':'My current request'});
 
 /* ================== إذا رُدّ طلبي، فلماذا؟ ================== */
@@ -4862,7 +4907,9 @@ const TR2REC={ex:'ex',pb:'bk',sb:'sb',ct:'ct',pa:'pr',pp:'pr'};
 let REC=store.get('my_rec',[]); const recSave=()=>store.set('my_rec',REC);
 let TR_TAB='req';
 function recAll(){ const fromTr=TR.filter(r=>r.out==='ok'&&TR2REC[r.k]).map(r=>({k:TR2REC[r.k],t:trTypeName(r.k),d:r.outAt||(r.hist[r.hist.length-1]||{}).at||r.sub,st:'done',src:'tr',ref:r.ref}));
-  return [...REC.map((x,i)=>({...x,i})),...fromTr].sort((a,b)=>(b.d||'').localeCompare(a.d||'')); }
+  const F2REC={ct:'ct',sab:'sb',promo:'pr',rpub:'in'};
+  const fromLive=trLive().filter(x=>F2REC[x.k]&&(x.S.status==='done'||x.S.status==='univ')&&trRes(x.S)==='موافقة').map(x=>({k:F2REC[x.k],t:FORMS[x.k].t,d:(x.S.dec&&x.S.dec.date)||String(fStAt(x.S)).slice(0,10),st:'done',src:'live',ref:x.S.id}));
+  return [...REC.map((x,i)=>({...x,i})),...fromTr,...fromLive].sort((a,b)=>(b.d||'').localeCompare(a.d||'')); }
 function hYear(s){ const d=trD(s); if(!d) return '—'; const h=g2h(d.getFullYear(),d.getMonth()+1,d.getDate()); return h?h[0]:d.getFullYear(); }
 function renderRec(){ const A=recAll(); const money=A.filter(x=>x.amt);
   const byY={}; money.forEach(x=>{ const y=hYear(x.d); byY[y]=byY[y]||{paid:0,wait:0}; byY[y][x.st==='wait'?'wait':'paid']+=+x.amt; });
@@ -4874,9 +4921,9 @@ function renderRec(){ const A=recAll(); const money=A.filter(x=>x.amt);
     <div class="card tr-k"><span class="hint">${L('آخر تفرغ علمي','Last sabbatical')}</span><b>${last('sb')?esc(trDateTxt(last('sb').d)):L('لا يوجد','None')}</b></div></div>
    ${ys.length?`<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 8px">${L('المكافآت في كل سنة','Rewards by year')}</h3><table class="t"><tr><th>${L('السنة','Year')}</th><th>${L('صُرف','Paid')}</th><th>${L('لم يُصرف','Pending')}</th></tr>${ys.map(y=>`<tr><td>${y}${L('هـ','')}</td><td>${fmtN(byY[y].paid)}</td><td>${byY[y].wait?fmtN(byY[y].wait):'—'}</td></tr>`).join('')}</table></div>`:''}
    <div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 8px">${L('كل ما لي','Everything on record')}</h3>
-   ${A.length?`<div class="rec-l">${A.map(x=>`<div class="rec"><span class="rec-i"><svg class="ico"><use href="#${(REC_K[x.k]||['','i-info'])[1]}"/></svg></span><div class="rec-b"><b>${esc(x.t||L(REC_K[x.k][0],REC_K[x.k][0]))}</b><span class="hint">${esc(trDateTxt(x.d))}${x.ref?' · '+esc(x.ref):''}${x.src==='tr'?' · '+L('من معاملاتي','from my requests'):''}</span></div>
-     <div class="rec-v">${x.amt?`<b>${fmtN(+x.amt)} ${L('ريال','SAR')}</b>`:''}<span class="tag ${x.st==='wait'?'q3':'q1'}">${x.st==='wait'?L('لم يُصرف بعد','Pending'):x.amt?L('صُرف','Paid'):L('تم','Done')}</span>${x.src!=='tr'?`<button class="btn sm lnk" onclick="recDel(${x.i})">${L('احذف','Delete')}</button>`:''}</div></div>`).join('')}</div>`
-     :`<div class="state"><span class="ic"><svg class="ico"><use href="#i-inbox"/></svg></span><h4>${L('سجلك فارغ','Your record is empty')}</h4><p class="small">${L('أضف مكافآتك وتفرغاتك واتصالاتك، فتجدها في مكان واحد. وما يُعتمد في معاملاتي يظهر هنا تلقائيًّا.','Add your rewards and leaves; approved requests appear here automatically.')}</p></div>`}</div>
+   ${A.length?`<div class="rec-l">${A.map(x=>`<div class="rec"><span class="rec-i"><svg class="ico"><use href="#${(REC_K[x.k]||['','i-info'])[1]}"/></svg></span><div class="rec-b"><b>${esc(x.t||L(REC_K[x.k][0],REC_K[x.k][0]))}</b><span class="hint">${esc(trDateTxt(x.d))}${x.ref?' · '+esc(x.ref):''}${x.src==='tr'?' · '+L('من معاملات خارج المنصة','from outside requests'):x.src==='live'?' · '+L('من طلباتي في المنصة','from my platform requests'):''}</span></div>
+     <div class="rec-v">${x.amt?`<b>${fmtN(+x.amt)} ${L('ريال','SAR')}</b>`:''}<span class="tag ${x.st==='wait'?'q3':'q1'}">${x.st==='wait'?L('لم يُصرف بعد','Pending'):x.amt?L('صُرف','Paid'):L('تم','Done')}</span>${x.src!=='tr'&&x.src!=='live'?`<button class="btn sm lnk" onclick="recDel(${x.i})">${L('احذف','Delete')}</button>`:''}</div></div>`).join('')}</div>`
+     :`<div class="state"><span class="ic"><svg class="ico"><use href="#i-inbox"/></svg></span><h4>${L('سجلك فارغ','Your record is empty')}</h4><p class="small">${L('أضف مكافآتك وتفرغاتك واتصالاتك، فتجدها في مكان واحد. وما يُعتمد من طلباتك في المنصة يظهر هنا تلقائيًّا.','Add your rewards and leaves; approved requests appear here automatically.')}</p></div>`}</div>
    <details class="card tr-add"${REC.length?'':' open'}><summary><b>${L('أضف إلى سجلك','Add to your record')}</b><span class="hint">${L('يأتي السجل بعد الربط من نظام المجلس والشؤون المالية؛ والآن تُدخله بنفسك.','Comes from the Council and finance systems once connected.')}</span></summary>
     <div class="grid g2" style="margin-top:12px">
      <div><label>${L('النوع','Type')}</label><select id="rc-k">${Object.entries(REC_K).map(([k,v])=>`<option value="${k}">${esc(L(v[0],v[0]))}</option>`).join('')}</select></div>
@@ -4932,7 +4979,7 @@ function sysFix(k){ const v=($('#sysv-'+k)||{}).value, e=($('#syse-'+k)||{}).val
   if(!v){ $('#syserr-'+k).textContent=L('اكتب القيمة الصحيحة.','Enter the correct value.'); return; }
   if(!e){ $('#syserr-'+k).textContent=L('اكتب ما يثبتها، ليُعالج الطلب دون مراجعة.','Add a reference.'); return; }
   const f=SYS_F.find(x=>x[0]===k); SYS_FIX.push({k,v,e,st:'sent',src:f[1],step:0,hist:[trIso(trToday())],at:trIso(trToday()),ref:'COR-1448-'+String(100+SYS_FIX.length+1).padStart(4,'0')}); sysSave(); renderMe(); if(typeof toast==='function') toast(L('رُفع طلب التصحيح','Correction request submitted')); }
-function sysPureAdd(i){ const p=SYS.pure[i]; if(typeof ITEMS==='undefined') return; ITEMS.push({title:p.t,type:'original',auth:p.auth,status:'published',outlet:p.q,iau:true,year:p.y,journal:p.j}); store.set('rd_items',ITEMS); if(typeof evalReady==='function') try{ evalReady(); }catch(e){} renderMe(); if(typeof toast==='function') toast(L('أُضيف البحث إلى جاهزية الترقية','Added to readiness')); }
+function sysPureAdd(i){ const p=SYS.pure[i]; if(typeof ITEMS==='undefined') return; wkAdd({title:p.t,type:'original',auth:p.auth,status:'published',outlet:p.q,iau:true,year:p.y,journal:p.j}); ITEMS=works(); if(typeof evalReady==='function') try{ evalReady(); }catch(e){} renderMe(); if(typeof toast==='function') toast(L('أُضيف البحث إلى جاهزية الترقية','Added to readiness')); }
 function renderMeSys(){ const inItems=t=>typeof ITEMS!=='undefined'&&ITEMS.some(x=>(x.title||'').trim()===t.trim());
   const open=f=>!SYS_FIX.find(x=>x.k===f[0]&&x.st==='sent');
   const diffs=SYS?SYS_F.filter(f=>ME[f[0]]&&SYS.v[f[0]]&&String(ME[f[0]])!==String(SYS.v[f[0]])&&open(f)).length:0;
@@ -5084,7 +5131,7 @@ function renderCPlan(){
       <li>${L('تقرير في نهاية كل فصل، ومراجعة سنوية للخطة.','A report each term and a yearly review.')}</li></ol></div>
      <div class="card"><h3 style="margin-top:0">${L('ما يُعرض، ولمن','What is shown, and to whom')}</h3>
       <p class="small"><span class="tag q1">${L('عام','Public')}</span> ${L('يُنشر في «المجلس في أرقام»: النشر في الأوعية المعتمدة، والمكافآت، ورضا الأعضاء.','Published in “The council in numbers”.')}</p>
-      <p class="small"><span class="tag q4">${L('داخلي','Internal')}</span> ${L('للمجلس والأمانة فقط: المدد ونسب الرد والاستكمال، التزامًا بمبدأ «الوضوح لا الانكشاف». والعضو يرى عن المدة عبارة واحدة: من شهر إلى 6 أشهر، ومتوسطها نحو 3.','Council and secretariat only; members see one line: 1 to 6 months, about 3 on average.')}</p></div></div>`;
+      <p class="small"><span class="tag q4">${L('داخلي','Internal')}</span> ${L('للمجلس والأمانة فقط: المدد ونسب الرد والاستكمال، التزامًا بمبدأ «الوضوح لا الانكشاف». والعضو يرى عن المدة عبارة تقديرية واحدة: من نحو شهر إلى أربعة أشهر ونصف.','Council and secretariat only; members see one estimate: about one to four and a half months.')}</p></div></div>`;
   } else {
     h+=`<div class="verdict info"><b>${L('مقترح للنقاش، لم يعتمده المجلس','A proposal for discussion, not adopted by the council')}</b><span>${L('بُني على أهداف المجلس المنشورة الأربعة، ورُتّب على محاور خطة الجامعة الثالثة، مع ممارسات من مجالس جامعات أخرى. المستهدفات تُحدد بعد قياس خط الأساس.','Built on the council’s four published goals and the university plan’s pillars. Targets follow the baseline.')}</span></div>`;
     CP_AX.forEach((a,ai)=>{ const gs=CP_G.map((g,i)=>[g,i]).filter(x=>x[0].ax===ai);
@@ -5616,11 +5663,33 @@ function pcVacHTML(){ const S=pcVacSorted(), f=(i,k,w)=>`<input type="number" st
   ${S.map((v,k)=>`<tr><td><b>${k+1}</b></td><td>${esc(v.n)}</td><td><input type="checkbox" aria-label="${esc(L('قرب التقاعد','Near retirement'))}" ${v.ret?'checked':''} onchange="pcVacSet(${v.i},'ret',this.checked)"></td><td>${f(v.i,'y',60)}</td><td>${f(v.i,'avg')}</td><td>${f(v.i,'u',60)}</td><td>${f(v.i,'t',60)}</td><td>${f(v.i,'s',60)}</td></tr>`).join('')}</table></div>
   <span class="hint">${L('والأصل قبل ذلك أقدمية قرار المجلس العلمي باعتماد الترقية العلمية (اللائحة التنفيذية، المادة 37، 1). الأسماء مثال توضيحي.','Before that: seniority of the council decision (37/1). Names are illustrative.')}</span></div>`; }
 
+/* ---- ما ينتظر قرار الأمانة: تفسيرات وإجراءات لم تُعتمد، وأحكام لم تُؤكَّد ---- */
+const PEND_Q=[
+ [['تفسير نصوص','Interpretation of texts'],[
+  [['المجلات الجامعية غير المصنفة في المسار العام','Unindexed university journals in the general track'],['م29 أولًا تذكرها، وم31/2 تشترط التصنيف. أيهما يُعمل به؟','Art. 29 (first) names them; art. 31/2 requires indexing. Which applies?']],
+  [['معنى «موزعة على أكثر من ثلاث سنوات»','Meaning of “spread over more than three years”'],['م21/4 وم22/4. تقرؤها المنصة أربع سنوات نشر مختلفة على الأقل.','Arts. 21/4 and 22/4. The platform reads it as at least four different publication years.']],
+  [['قواعد النشر (1440هـ) وقواعد البحث والابتكار (1446هـ)','Publishing rules (1440) and research and innovation rules (1446)'],['أيهما الساري عند الاختلاف؟','Which prevails where they differ?']]]],
+ [['إجراءات تحتاج اعتمادًا','Procedures awaiting approval'],[
+  [['توصية القسم أو الكلية غير المؤيدة','Negative department or college recommendation'],['هل يُحال الطلب رغمها؟ المنصة لا تحيله في الحسابات الفعلية.','May the request be forwarded anyway? The platform blocks it for real accounts.']],
+  [['الاستثناء من شروط م28','Exception to the art. 28 conditions'],['لا توجد في المنصة صلاحية استثناء. هل يُستثنى، ومن يملك ذلك؟','The platform allows no exception. Is one possible, and who may grant it?']],
+  [['اطلاع المتقدم على توصية اللجنة المختصة','Applicant access to the committee recommendation'],['هل يطّلع على نصها، أم على مرحلة طلبه فقط؟','The text, or only the request stage?']],
+  [['الاطلاع على المحكمين والنقاط وإدخالها','Access to referee and score entries'],['توزيعه في المنصة بحسب مسؤولية كل جهة يحتاج اعتمادًا.','The platform splits it by role; this needs approval.']],
+  [['تشكيل المجلس الحالي','Current Council membership'],['المعروض في المنصة تشكيل 2024–2025.','The platform shows the 2024–2025 membership.']]]]];
+function pendHTML(){ const need=REG_ITEMS.filter(r=>!r[5]||r[5].st!=='verified'), ok=REG_ITEMS.length-need.length, n=PEND_Q.reduce((a,g)=>a+g[1].length,0), T=p=>esc(L(p[0],p[1]));
+ const by=REG_DOCS.map(d=>[L(d.t,d.en),need.filter(r=>r[0]===d.id).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+ return `<details class="card" id="pend-card" style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:700">${L(`بانتظار قرار الأمانة: ${n} مسائل، و${need.length} حكمًا يحتاج تأكيدًا`,`Awaiting the secretariat: ${n} questions and ${need.length} provisions to confirm`)}</summary>
+  ${PEND_Q.map(([g,Q])=>`<h4 style="margin:12px 0 4px">${T(g)}</h4><ol class="small" style="margin:0;padding-inline-start:20px">${Q.map(([t,d])=>`<li style="margin-bottom:4px"><b>${T(t)}</b> — ${T(d)}</li>`).join('')}</ol>`).join('')}
+  <h4 style="margin:12px 0 4px">${L(`أحكام تحتاج مقابلة بأصلها (${need.length})`,`Provisions to check against the original (${need.length})`)}</h4>
+  <ul class="small" style="margin:0;padding-inline-start:20px">${by.map(([t,c])=>`<li>${esc(t)}: ${c}</li>`).join('')}</ul>
+  <p class="small muted" style="margin:8px 0 0">${L(`وأما الأحكام الموسومة «موثق» (${ok}) فطوبقت بنص ملفها عند إدخالها، وتأكيد المختص يُسجَّل من «لوحة الإدارة» ← «اللوائح». وينتظر مكتبَ إدارة البيانات وإدارةَ التقنية: استضافة البيانات خارج الجامعة (في ألمانيا)، وإرسال رقم ORCID إلى خدمة خارج المملكة.`,`The ${ok} “Documented” provisions were matched to their file when entered; a specialist confirms them from the admin panel. Hosting outside the university (Germany) and sending ORCID numbers abroad await the data and IT offices.`)}</p>
+  <p class="small" style="margin:8px 0 0"><a href="#regs">${L('افتح اللوائح ←','Open the regulations →')}</a></p></details>`; }
+
 /* تُلحق الأدوات بلوحات المتابعة: قائمة التحقق لرئيس القسم والعميد، والاحتساب والترتيب للأمانة */
 (function(){ if(typeof renderAdmin!=='function') return; const base=renderAdmin;
  renderAdmin=function(){ base.apply(this,arguments); const box=$('#adm-out'); if(!box) return;
   if(ADM_TAB==='head'||ADM_TAB==='dean'){ box.insertAdjacentHTML('beforeend',pcCheckHTML()); }
-  if(ADM_TAB==='sess') box.insertAdjacentHTML('beforeend',pcScoreHTML()+pcVacHTML()); };
+  if(ADM_TAB==='sess') box.insertAdjacentHTML('beforeend',pcScoreHTML()+pcVacHTML());
+  if(ADM_TAB==='sec') box.insertAdjacentHTML('afterbegin',pendHTML()); };
 })();
 
 /* ===================== الإشراف والمناقشات (ملفي) =====================
@@ -5637,7 +5706,7 @@ const SUP_ST={run:['جارية','Ongoing'],done:['اكتملت أو نوقشت',
 const supSave=()=>store.set('sup_log',SUP);
 const supT=(o,k)=>L(o[k][0],o[k][1]);
 function supPapers(){ // بحوث منشورة أو مقبولة من «جاهزية الترقية»
-  try{ const it=store.get('rd_items',[]); return it.filter(x=>x.type!=='excluded'&&(x.status==='published'||x.status==='accepted')).length; }catch(e){ return 0; } }
+  try{ const it=works(); return it.filter(x=>x.type!=='excluded'&&(x.status==='published'||x.status==='accepted')).length; }catch(e){ return 0; } }
 function supStats(){ const I=SUP.items, th=x=>x.level!=='proj';
   const sup=I.filter(x=>x.role!=='exam'), run=sup.filter(x=>x.st==='run'&&th(x));
   return { runAll:run.length, runOut:run.filter(x=>x.where==='out').length,
@@ -5682,7 +5751,7 @@ function renderSup(){ const s=supStats(), sel=(id,o,v)=>`<select id="${id}">${Ob
    <div style="grid-column:1/-1"><label class="f" for="sp-prev">${L('مقررات دراسات عليا درّستها سابقًا','Graduate courses taught before')}</label><input type="text" id="sp-prev" value="${esc(SUP.prev)}" placeholder="${L('مثال: أصول الفقه المقارن، 1445','e.g. Comparative usul, 1445')}"></div></div>
   <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="sp-print">${L('اطبع الملخص','Print summary')}</button><button type="button" class="btn g sm" id="sp-word">${L('نزّله Word','Download Word')}</button></div></div>`; }
 function supDoc(){ const s=supStats(), P=ME, e=v=>esc(String(v||''))||'<span style="color:#999">............</span>';
-  let it=[]; try{ it=store.get('rd_items',[]).filter(x=>x.type!=='excluded'&&(x.status==='published'||x.status==='accepted')); }catch(_){}
+  let it=[]; try{ it=works().filter(x=>x.type!=='excluded'&&(x.status==='published'||x.status==='accepted')); }catch(_){}
   return `<h1 class="fd-h">ملخص للترشيح لتدريس مقررات الدراسات العليا</h1><p class="fd-s">بحسب المعايير الواردة في القواعد التنفيذية للأمور الإدارية والمالية لبرامج الدراسات العليا، م12 البند 3/3</p>
   <h3>البيانات</h3><table><tr><th>الاسم</th><td>${e(P.name)}</td><th>الرتبة</th><td>${e(RANKS[P.rank]&&RANKS[P.rank][0])}</td></tr><tr><th>القسم</th><td>${e(P.dept)}</td><th>الكلية</th><td>${e(P.col)}</td></tr><tr><th>التخصص الدقيق</th><td colspan="3">${e(SUP.spec)}</td></tr></table>
   <h3>الإنتاج العلمي المنشور أو المقبول (${s.papers})</h3>${it.length?`<table><tr><th>العنوان</th><th>المجلة</th><th>السنة</th><th>الحالة</th></tr>${it.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.journal||'')}</td><td>${esc(String(x.year||''))}</td><td>${x.status==='accepted'?'مقبول':'منشور'}</td></tr>`).join('')}</table>`:'<p>تُدرج من «جاهزية الترقية».</p>'}
@@ -5709,7 +5778,7 @@ const DUTY_TXT={
  jprop:{duty:'تتحقق أن اسم المجلة وفئتها صحيحان قبل الإقرار.',next:'يُرفع الاقتراح إلى أمانة المجلس لينظر فيه المجلس، ولا يُضاف إلى القوائم إلا بقرار منه.'}
 };
 const DUTY_MAP=[
- {sel:'#orc-go',d:'orcid',flag:'يلزم التحقق قبل الاعتماد الرسمي: تأكيد من إدارة التقنية ومكتب إدارة البيانات، لأن جلب البحوث يرسل رقم ORCID الشخصي إلى خدمة خارج المملكة. إلى أن يُحسم ذلك يُدخل العضو بحوثه يدويًا.'},
+ {sel:'#orc-go',d:'orcid',flag:'يلزم التحقق قبل الاعتماد الرسمي: تأكيد من إدارة التقنية ومكتب إدارة البيانات، لأن جلب البحوث يرسل رقم ORCID الشخصي إلى خدمة خارج المملكة. وهو متاح للتجربة الآن، ومن لا يريد إرسال رقمه يُدخل بحوثه يدويًا.'},
  {sel:'#pf-print',d:'prep'},
  {sel:'#jp-decl',d:'jprop',box:'label'}
 ];
@@ -5903,6 +5972,65 @@ function dlgBind(){ const b=$('#dlg-add'); if(!b) return;
   const A=dlgAll(); A.push({id:'d'+Date.now(),owner:$('#dlg-owner').value,to,start,end,perm:$('#dlg-perm').value}); dlgPut(A); toast(T('أُضيف التفويض.')); renderAdmin(); };
  $$('[data-dlgdel]').forEach(d=>d.onclick=()=>{ if(!confirm(T('تحذف هذا التفويض؟'))) return; dlgPut(dlgAll().filter(x=>x.id!==d.dataset.dlgdel)); renderAdmin(); }); }
 
+/* ================== الإنتاج العلمي: مصدر واحد هو السجل ================== */
+/* صفوف السجل (المقالات المنشورة، والمقبولة، وبحوث المؤتمرات، والكتب) هي الأصل. وما لا عمود له فيها (نوع التأليف وتصنيف المنفذ
+   وغيرهما) يُحفظ بجانبها في fcommon.x بمفتاح العنوان، فلا تتغير صفوف السجل ولا حالة التحقق منها. */
+const WK={arts:{journal:4,year:3,status:'published',type:'original'},
+  acc:{journal:3,status:'accepted',type:'original'},
+  confs:{journal:3,date:6,status:'published',type:'conference'},
+  books:{status:'published',type:'textbook'}};
+const WK_ATTR=['type','auth','status','outlet','iau','thesis','inter','accDate','pres','uniJournal','year','journal','src','pid','demo'];
+const WK_UNI='جامعة الإمام عبدالرحمن بن فيصل';
+let WK_BUSY=false;
+function wkKey(t){ return String(t||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/\s+/g,' ').trim().toLowerCase(); }
+function wkOutlet(j){ return !j?'unknown':(QRANK[j.q]?j.q:(j.uniSA?'uniSA':(j.altOK?'uniOut':(j.approved===false?'none':'uniSA')))); }
+function wkAff(a){ return !a?null:/عبد ?الرحمن بن فيصل|abdulrahman|\bIAU\b/i.test(a); }
+/* ما أُدخل قبل التوحيد في «الجاهزية» يُنقل إلى السجل مرة واحدة */
+function wkMigrate(){ if(WK_BUSY||(window.RT_BOOT&&RT_BOOT.viewOnly)) return; const old=store.get('rd_items',[]); if(!old||!old.length) return;
+  WK_BUSY=true; try{ old.forEach(wkAdd); store.set('rd_items',[]); } finally{ WK_BUSY=false; } }
+function works(){ wkMigrate(); const c=fCom(), X=c.x||{}, out=[], seen=new Set();
+  Object.keys(WK).forEach(k=>{ const d=WK[k]; (c.l[k]||[]).forEach(row=>{ const r=row||[], title=String(r[1]||'').trim(); if(!title) return;
+    const key=wkKey(title); if(seen.has(key)) return; seen.add(key); const a=X[key]||{};
+    const journal=String((d.journal!=null&&r[d.journal])||a.journal||'');
+    const j=journal&&typeof byName==='function'?byName(journal):null;
+    const year=+((d.year!=null&&r[d.year])||(d.date!=null&&String(r[d.date]||'').slice(0,4))||a.year||0)||'';
+    out.push({title, type:a.type||d.type, auth:a.auth||'unknown', status:d.status, year, journal, outlet:a.outlet||wkOutlet(j),
+      iau:a.iau!==undefined?a.iau:wkAff(k==='arts'?r[11]:''), thesis:!!a.thesis, inter:!!a.inter, accDate:a.accDate||'', pres:a.pres||'',
+      uniJournal:a.uniJournal!==undefined?a.uniJournal:!!(j&&j.altOK), src:a.src||'', pid:a.pid, demo:a.demo, list:k}); }); });
+  return out; }
+/* إضافة عمل: يُنشأ له صف في السجل إن لم يكن فيه، وتُحفظ بيانات احتسابه بجانبه */
+function wkAdd(it){ const title=String(it.title||'').trim(); if(!title) return false; const c=fCom(); c.x=c.x||{}; const key=wkKey(title);
+  const has=Object.keys(WK).some(k=>(c.l[k]||[]).some(r=>r&&wkKey(r[1])===key));
+  if(!has){ const grp=(TYPES[it.type]||{}).grp, k=it.type==='conference'?'confs':(grp==='book'||grp==='chapter')?'books':it.status==='accepted'?'acc':'arts';
+    const row=Array(FC_COLS(k)).fill(''); row[0]='نعم'; row[1]=title;
+    if(k==='arts'){ row[3]=String(it.year||''); row[4]=it.journal||''; if(it.iau&&it.src!=='plan') row[11]=WK_UNI; }
+    else if(k==='acc'||k==='confs') row[3]=it.journal||'';
+    (c.l[k]=c.l[k]||[]).push(row); }
+  const a=c.x[key]||{}; WK_ATTR.forEach(n=>{ if(it[n]!==undefined&&it[n]!==''&&it[n]!=='unknown'&&it[n]!==null) a[n]=it[n]; }); c.x[key]=a;
+  store.set('fcommon',c); return !has; }
+function FC_COLS(k){ const d=L_PUB.find(x=>x.k===k); return d?d.cols.length:4; }
+function wkDel(w){ const c=fCom(), key=wkKey(w.title); Object.keys(WK).forEach(k=>{ if(c.l[k]) c.l[k]=c.l[k].filter(r=>!(r&&wkKey(r[1])===key)); });
+  if(c.x) delete c.x[key]; store.set('fcommon',c); }
+function wkSet(title,patch){ const c=fCom(); c.x=c.x||{}; const key=wkKey(title); c.x[key]=Object.assign({},c.x[key]||{},patch); store.set('fcommon',c); }
+/* تغيير العنوان في السجل ينقل معه بيانات احتسابه */
+function wkRename(k,before,after){ if(!WK[k]||!before||!after) return; const a=wkKey(before), b=wkKey(after); if(a===b) return; const c=fCom(); if(c.x&&c.x[a]){ c.x[b]=c.x[a]; delete c.x[a]; store.set('fcommon',c); } }
+/* بحوث «خطة النشر» المقبولة التي لم تدخل السجل بعد */
+function wkPlanPending(){ const have=new Set(works().map(w=>wkKey(w.title))); const P=(store.get('pp2',{})||{}).papers||[]; return P.filter(p=>p.st==='acc'&&!have.has(wkKey(p.title))); }
+/* تعديل بيانات الاحتساب من صفحة الجاهزية */
+function wkEditor(it,i){ const sel=(n,label,opts,v)=>`<label class="f">${esc(label)}</label><select data-wk="${n}" data-i="${i}">${opts.map(([k,t])=>`<option value="${k}"${String(v)===String(k)?' selected':''}>${esc(t)}</option>`).join('')}</select>`;
+  const miss=it.auth==='unknown'||it.iau===null||(it.outlet==='unknown'&&['article','conf'].includes((TYPES[it.type]||{}).grp));
+  return `<details class="wk-ed" data-wkr="${esc(wkKey(it.title))}"${WK_OPEN.has(wkKey(it.title))?' open':''}><summary class="small" style="cursor:pointer;color:var(--plum)">${miss?'أكمل بيانات احتسابه':'عدّل بيانات احتسابه'}</summary>
+   <div class="wk-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;margin-top:6px"><div>${sel('type','النوع',Object.entries(TYPES).map(([k,v])=>[k,v.ar]),it.type)}</div>
+   <div>${sel('auth','التأليف',(it.auth==='unknown'?[['','— اختر —']]:[]).concat(Object.entries(AUTH)),it.auth==='unknown'?'':it.auth)}</div>
+   <div>${sel('outlet','تصنيف المنفذ',(it.outlet==='unknown'?[['','— اختر —']]:[]).concat(Object.entries(OUTLET)),it.outlet==='unknown'?'':it.outlet)}</div>
+   <div>${sel('iau','منسوب إلى الجامعة نسبةً صريحة',(it.iau===null?[['','— اختر —']]:[]).concat([['1','نعم'],['0','لا']]),it.iau===null?'':it.iau?'1':'0')}</div></div></details>`; }
+const WK_OPEN=new Set();
+function wkBind(){ const t=document.getElementById('r-items'); if(!t) return;
+  t.querySelectorAll('details.wk-ed').forEach(d=>d.ontoggle=()=>{ d.open?WK_OPEN.add(d.dataset.wkr):WK_OPEN.delete(d.dataset.wkr); });
+  t.querySelectorAll('select[data-wk]').forEach(s=>s.onchange=()=>{ const it=ITEMS[+s.dataset.i], n=s.dataset.wk; if(!it||s.value==='') return;
+    const v=n==='iau'?s.value==='1':s.value; if(WK_SAMPLE) it[n]=v; else wkSet(it.title,{[n]:v}); evalReady(); }); }
+let WK_SAMPLE=false;
+
 /* ============ طلبات المجلس العلمي: النماذج الست عشرة كما في البوابة الرسمية ============
    كل نموذج بخطواته وحقوله كما وردت في البوابة. الحقول المعروفة تُعبّأ من الملف الشخصي
    ومما أُدخل في نماذج سابقة، ويبقى كل حقل قابلًا للتعديل. */
@@ -6080,7 +6208,7 @@ function fCheck(key,S){ const def=FORMS[key], miss=[];
 
 function fStepMiss(key,S){ const m={}; fCheck(key,S).forEach(([i])=>m[i]=(m[i]||0)+1); return m; }
 function fPct(key,S){ const def=FORMS[key]; let tot=0,ok=0; def.s.forEach(st=>{ if(st.when&&!st.when(S.v)) return; (st.f||[]).forEach(([k,,,req,opt])=>{ if(!req||(opt&&opt.when&&!opt.when(S.v))) return; tot++; if(S.v[k]) ok++; }); (st.lists||[]).forEach(L=>{ if(!L.req) return; tot++; if((S.l[L.k]||[]).some(r=>r&&r.some(Boolean))) ok++; }); }); return tot?Math.round(ok*100/tot):100; }
-const F_ST={draft:'مسودة',sent:'لدى رئيس القسم',fwd:'لدى عميد الكلية',cmt:'لدى اللجنة العلمية المختصة',council:'معروض على المجلس العلمي',ret:'معاد لاستكمال النواقص',done:'صدر قرار المجلس العلمي'};
+const F_ST={draft:'مسودة',sent:'لدى رئيس القسم',fwd:'لدى عميد الكلية',cmt:'لدى اللجنة العلمية المختصة',council:'معروض على المجلس العلمي',mins:'نظره المجلس، وبانتظار اعتماد المحضر',univ:'رُفع إلى مجلس الجامعة',ret:'معاد لاستكمال النواقص',done:'صدر قرار المجلس العلمي'};
 function fStAt(S){ const L=S.log||[]; const d=L.length?L[L.length-1][0]:''; return /^\d{4}-\d\d-\d\d/.test(d)?d:(S.sentAt||S.upd||new Date().toISOString()); }
 function fAgo(d){ const n=Math.max(0,Math.floor((Date.now()-new Date(d))/864e5)); return n===0?'اليوم':n===1?'يوم':n===2?'يومين':n<=10?n+' أيام':n+' يومًا'; }
 const F_LOCK=['sent','fwd','cmt','council','done'], F_OPEN=['sent','fwd','cmt','council','ret'];
@@ -6088,12 +6216,10 @@ const F_DOC='https://sc.iau.edu.sa/publicDoc/';
 const F_GUIDE={promo:['الترقيات',F_DOC+'اجراءات وضوابط شؤون المجلس العلمي - الترقيات.pdf'],appoint:['التعيين','https://www.iau.edu.sa/ar/administration/offices-of-the-vice-presidents/office-of-the-vice-president-for-scientific-research-and-innovation/scientific-council/scientific-council-services'],pub:['النشر العلمي',F_DOC+'اجراءات وضوابط شؤون المجلس العلمي -النشر العلمي .pdf'],judge:['النشر العلمي',F_DOC+'اجراءات وضوابط شؤون المجلس العلمي -النشر العلمي .pdf'],rpub:['المكافأة التشجيعية للنشر',F_DOC+'اجراءات وضوابط شؤون المجلس العلمي - المكافأة التشجيعية للنشر.pdf'],rdisc:['مكافأة التميز',F_DOC+'اجراءات وضوابط شؤون المجلس العلمي - مكافأة التميز.pdf'],award:['مكافأة التميز',F_DOC+'اجراءات وضوابط شؤون المجلس العلمي - مكافأة التميز.pdf'],surg:['مكافأة التميز',F_DOC+'اجراءات وضوابط شؤون المجلس العلمي - مكافأة التميز.pdf'],sab:['التفرغ العلمي',F_DOC+'القواعد التنفيذية والاجرائية للتفرغ العلمي.pdf'],sabrep:['التفرغ العلمي',F_DOC+'القواعد التنفيذية والاجرائية للتفرغ العلمي.pdf'],ct:['الاتصال العلمي',F_DOC+'القواعد التنفيذية والاجرائية للاتصال العلمي.pdf'],ctrep:['الاتصال العلمي',F_DOC+'القواعد التنفيذية والاجرائية للاتصال العلمي.pdf']};
 const fUrl=u=>encodeURI(u);
 /* ---------- استيراد المنشورات ---------- */
-function fMyPubs(){ const out={arts:[],acc:[],books:[],serv:[],confAtt:[],ref:[],sup:[],admin:[]}, seen=new Set();
+function fMyPubs(){ const out={arts:[],acc:[],confs:[],books:[],serv:[],confAtt:[],ref:[],sup:[],admin:[]}, seen=new Set();
  const add=(k,row)=>{ const key=k+':'+String((['serv','ref','sup','admin','confAtt'].includes(k)?row[0]:row[1])||'').trim().toLowerCase(); if(key.endsWith(':')) return; if(!key||seen.has(key)) return; seen.add(key); out[k].push(row); };
- let rd=[]; try{ rd=store.get('rd_items',[])||[]; }catch(e){}
- rd.filter(x=>x&&x.type!=='excluded').forEach(x=>{ const j=(typeof byName==='function'&&x.journal)?byName(x.journal):null;
-  if(x.status==='accepted') add('acc',['نعم',x.title,'',x.journal||'','','','','']);
-  else add('arts',['نعم',x.title,'',String(x.year||''),x.journal||'',j&&j.pub||'','','','','','',x.iau?'جامعة الإمام عبدالرحمن بن فيصل':'',j&&j.issn||'','','','']); });
+ /* صفوف السجل كما هي */
+ try{ wkMigrate(); const c=fCom(); Object.keys(WK).forEach(k=>(c.l[k]||[]).forEach(r=>{ if(r&&String(r[1]||'').trim()) add(k,r.slice()); })); }catch(e){}
  let ach=[]; try{ ach=store.get('ach_items',[])||[]; }catch(e){}
  ach.forEach(x=>{ if(x.t==='paper') add('arts',['نعم',x.ti,x.au||'',String(x.y||''),x.src||'','','','','','',x.link||'',x.aff==='u'?'جامعة الإمام عبدالرحمن بن فيصل':'','','','',''] );
   else if(x.t==='book'||x.t==='tahqiq'||x.t==='chapter') add('books',['نعم',x.ti,x.au||'','']);
@@ -6108,7 +6234,7 @@ function fImportPubs(key,S){ const P=fMyPubs(); let n=0;
   P[k].forEach(r=>{ if(!have.has(String(r[ix]).trim().toLowerCase())){ cur.push(r); n++; if(LCOMMON.has(k)) urecFromForm(k,null,r); } }); fSetL(key,S,k); });
  return n; }
 /* ملخص جاهزية الترقية في أعلى طلب الترقية */
-function fReadyBox(){ try{ if(typeof evaluate!=='function'||typeof prof!=='function') return ''; const it=store.get('rd_items',[])||[];
+function fReadyBox(){ try{ if(typeof evaluate!=='function'||typeof prof!=='function') return ''; const it=works();
   if(!it.length) return `<div class="callout" style="margin-bottom:10px"><b>جاهزية الترقية:</b> لم تُجرِ فحص الجاهزية بعد. <a href="#ready">افحص جاهزيتك قبل رفع الطلب ←</a></div>`;
   const P=prof(), r=evaluate(P,it), v=typeof readyVerdict==='function'?readyVerdict(r,P):null, bad=r.checks.filter(k=>k.level==='fail');
   return `<div class="callout ${bad.length?'r':''}" style="margin-bottom:10px"><b>جاهزية الترقية:</b> ${esc(v?v.t:'')} · ${typeof fmtN==='function'?fmtN(r.total):r.total} من ${r.cfg.min} وحدات محتسبة.${bad.length?`<div class="small" style="margin-top:4px">ما يحتاج إلى استكمال: ${bad.slice(0,3).map(k=>esc(k.title||k.t||'')).join('، ')}</div>`:''} <a href="#ready">تفاصيل الفحص ←</a></div>`; }catch(e){ return ''; } }
@@ -6365,13 +6491,13 @@ function urecRender(){ const D=urecDefs(), c=fCom(); c.l=c.l||{}; const ro=windo
  const cell=(k,i,j,[lab,type,opt],v)=>`<div><label class="f">${esc(lab)}</label>${type==='f'?`<span class="hint">${v?'✓ '+esc(v):L('يُرفق من نموذج الطلب','Attached from the request form')}</span>`:fInput(`data-rl="${k}" data-i="${i}" data-j="${j}"${ro?' disabled':''}`,type,v,opt)}</div>`;
  const list=k=>{ const d=D[k]; if(!d) return ''; const rows=c.l[k]||[], n=rows.filter(urecFull).length;
   return `<details class="rec-d" data-rk="${k}" ${UREC_OPEN[k]?'open':''} style="border-top:1px solid var(--line);padding:8px 0"><summary style="cursor:pointer"><b>${esc(T(d.t))}</b> <span class="tag">${n}</span></summary>
-  ${rows.map((r,i)=>`<div class="card" style="margin-top:8px;background:var(--tint,#faf6f3)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span data-rst="${k}:${i}"></span>${ro?'':`<button class="btn g sm" data-rdel="${k}" data-i="${i}">${L('حذف','Delete')}</button>`}</div><div class="grid g3" style="margin-top:4px">${d.cols.map((col,j)=>cell(k,i,j,col,(r||[])[j])).join('')}</div></div>`).join('')}
+  ${rows.map((r,i)=>`<div class="card" style="margin-top:8px;background:var(--tint,#faf6f3)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span><span data-rst="${k}:${i}"></span>${WK[k]&&((c.x||{})[wkKey((r||[])[1])]||{}).demo?` <span class="tag" style="background:#f1eef0;color:#5d4f57">${L('مثال توضيحي','Sample')}</span>`:''}</span>${ro?'':`<button class="btn g sm" data-rdel="${k}" data-i="${i}">${L('حذف','Delete')}</button>`}</div><div class="grid g3" style="margin-top:4px">${d.cols.map((col,j)=>cell(k,i,j,col,(r||[])[j])).join('')}</div></div>`).join('')}
   ${ro?'':`<button class="btn g sm" style="margin-top:8px" data-radd="${k}">${L('إضافة','Add')}</button>`}</details>`; };
  return `<div class="callout" style="margin-bottom:12px">${L('سجل واحد لبياناتك العلمية والوظيفية. ما تدخله هنا يُعبأ في طلباتك دون إعادة كتابته، ويبقى مع كل طلب نسخة كما كانت وقت تقديمه. حالة «متحقَّق منه» تمنحها أمانة المجلس، وأي تعديل على البيان يعيده غير متحقَّق منه.','One record of your academic and employment data. It pre-fills your requests, and each request keeps a copy as it was when submitted. “Verified” is set by the council secretariat; editing a row removes it.')}</div>
- ${UREC_GROUPS.map(([ar,en,ks])=>`<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 4px">${esc(L(ar,en))}</h3>${ks.map(list).join('')}</div>`).join('')}`; }
+ ${UREC_GROUPS.map(([ar,en,ks])=>`<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 4px">${esc(L(ar,en))}</h3>${ks.includes('arts')?`<span class="hint">${L('هذه القائمة نفسها تقرأ منها «جاهزية الترقية» و«خطة النشر العلمي».','Promotion readiness and the publication plan read this same list.')} <a href="#ready">${L('افحص جاهزيتك','Check readiness')}</a></span>`:''}${ks.map(list).join('')}</div>`).join('')}`; }
 function urecBind(){ const box=$('#me-out'); if(!box) return; const re=()=>renderMe();
  box.querySelectorAll('details.rec-d').forEach(d=>d.addEventListener('toggle',()=>{ UREC_OPEN[d.dataset.rk]=d.open; }));
- box.querySelectorAll('[data-rl]').forEach(e=>e.onchange=()=>{ const c=fCom(), k=e.dataset.rl, r=c.l[k]=c.l[k]||[]; r[+e.dataset.i]=r[+e.dataset.i]||[]; r[+e.dataset.i][+e.dataset.j]=e.value; urecSave(c); urecBadges(); });
+ box.querySelectorAll('[data-rl]').forEach(e=>e.onchange=()=>{ const c=fCom(), k=e.dataset.rl, r=c.l[k]=c.l[k]||[]; r[+e.dataset.i]=r[+e.dataset.i]||[]; const was=r[+e.dataset.i][+e.dataset.j]; r[+e.dataset.i][+e.dataset.j]=e.value; urecSave(c); if(+e.dataset.j===1) wkRename(k,was,e.value); urecBadges(); });
  box.querySelectorAll('[data-radd]').forEach(b=>b.onclick=()=>{ const c=fCom(), k=b.dataset.radd; (c.l[k]=c.l[k]||[]).push([]); UREC_OPEN[k]=true; urecSave(c); re(); });
  box.querySelectorAll('[data-rdel]').forEach(b=>b.onclick=()=>{ const c=fCom(), k=b.dataset.rdel, i=+b.dataset.i; if(urecFull((c.l[k]||[])[i])&&!confirm(L('حذف هذا البيان من سجلك؟ لا يتغير ما في الطلبات المقدَّمة.','Delete this entry from your record? Submitted requests are not changed.'))) return; c.l[k].splice(i,1); urecSave(c); re(); });
  urecBadges(); urecLoad(); }
@@ -6379,7 +6505,7 @@ function urecBind(){ const box=$('#me-out'); if(!box) return; const re=()=>rende
 function urecFromForm(k,before,after){ if(!urecFull(after)) return; const c=fCom(); c.l=c.l||{}; const rows=c.l[k]=c.l[k]||[];
  if(rows.some(r=>urecKey(r)===urecKey(after))) return;
  const at=before&&urecFull(before)?rows.findIndex(r=>urecKey(r)===urecKey(before)):-1;
- if(at>=0) rows[at]=after.slice(); else rows.push(after.slice()); urecSave(c); }
+ const was=at>=0?rows[at][1]:null; if(at>=0) rows[at]=after.slice(); else rows.push(after.slice()); urecSave(c); if(at>=0) wkRename(k,was,after[1]); }
 
 (function(){ if(typeof renderMe!=='function') return; const _r=renderMe;
  renderMe=function(){ if(ME_TAB!=='rec') return _r.apply(this,arguments);
@@ -6588,7 +6714,7 @@ a.card.svc{transition:transform .18s,box-shadow .18s,border-color .18s}
 function vRing(pct,size,txt,full){ size=size||84; const r=size/2-7, c=2*Math.PI*r, p=Math.max(0,Math.min(100,pct||0));
  return `<svg class="v-ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${esc(txt||p+'%')}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--plum-soft)" stroke-width="8"/><circle class="v-arc" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${full||p>=100?'var(--ok)':'var(--plum)'}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c*(1-p/100)).toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="${Math.round(size/4.6)}" font-weight="700" fill="var(--ink)" font-family="inherit">${esc(txt!=null?txt:p+'%')}</text></svg>`; }
 const V_STAGES=[['رئيس القسم','Head'],['عميد الكلية','Dean'],['اللجنة العلمية','Committee'],['المجلس العلمي','Council'],['القرار','Decision']];
-const V_IDX={sent:0,fwd:1,cmt:2,council:3,done:5};
+const V_IDX={sent:0,fwd:1,cmt:2,council:3,mins:3,done:5,univ:5};
 function vStages(status){ const n=V_IDX[status]; if(n==null) return '';
  return `<div class="v-st" role="img" aria-label="${esc(F_ST[status]||'')}">${V_STAGES.map((s,i)=>`<i class="${i<n?'d':i===n?'c':''}"><u>${i<n?'✓':''}</u>${esc(L(s[0],s[1]))}</i>`).join('')}</div>`; }
 function vPill(status,txt){ const c=status==='draft'||!status?'draft':status==='ret'?'ret':status==='done'?'done':''; return `<span class="v-pill ${c}">${esc(txt)}</span>`; }
@@ -6602,19 +6728,19 @@ function vDash(){ const home=$('#p-home'); if(!home) return; let el=$('#vdash');
  if(typeof ROLE!=='undefined'&&ROLE&&ROLE!=='fac'){ if(el) el.remove(); return; }
  if(!el){ el=document.createElement('div'); el.id='vdash'; el.className='vdash'; const ask=home.querySelector('.sec.ask'); if(ask) ask.before(el); else home.appendChild(el); }
  // الجاهزية
- let rc=''; try{ const it=store.get('rd_items',[])||[];
+ let rc=''; try{ const it=works();
   if(it.length&&typeof evaluate==='function'&&typeof prof==='function'){ const P=prof(), r=evaluate(P,it), v=readyVerdict(r,P), tot=r.checks.filter(x=>x.level!=='info').length, ok=r.checks.filter(x=>x.level==='ok').length, pc=tot?Math.round(ok/tot*100):0;
    rc=`<div class="vd-body">${vRing(pc,84,ok+'/'+tot,v.k==='ok')}<div class="vd-t"><b>${esc(v.t)}</b><div class="muted">${esc(L('الشروط المستوفاة من شروط الترقية التي تُفحص آليًّا','Conditions met, of those checked automatically'))}</div></div></div><a class="vd-a" href="#ready">${esc(L('تفاصيل الجاهزية ←','Readiness details →'))}</a>`; }
   else rc=`<div class="vd-body">${vRing(0,84,'—')}<div class="vd-t"><b>${esc(L('لم تفحص جاهزيتك بعد','Not checked yet'))}</b><div class="muted">${esc(L('أدخل بحوثك، فتعرف ما يُحتسب لك وما ينقصك.','Enter your papers to see what counts and what is missing.'))}</div></div></div><a class="vd-a" href="#ready">${esc(L('افحص جاهزيتك ←','Check readiness →'))}</a>`; }catch(e){ rc=''; }
  // الطلبات
  let A={}; try{ A=fAll(); }catch(e){}
  const ks=Object.keys(A).filter(k=>typeof FORMS!=='undefined'&&FORMS[k]); const stOf=k=>(A[k]||{}).status||'draft';
- const act=ks.filter(k=>['sent','fwd','cmt','council'].includes(stOf(k))).sort((a,b)=>String(A[b].upd||'').localeCompare(String(A[a].upd||'')));
- const ret=ks.filter(k=>stOf(k)==='ret'), done=ks.filter(k=>stOf(k)==='done'), dr=ks.filter(k=>stOf(k)==='draft').map(k=>[k,fPct(k,A[k])]).sort((a,b)=>b[1]-a[1]);
+ const act=ks.filter(k=>['sent','fwd','cmt','council','mins'].includes(stOf(k))).sort((a,b)=>String(A[b].upd||'').localeCompare(String(A[a].upd||'')));
+ const ret=ks.filter(k=>stOf(k)==='ret'), done=ks.filter(k=>['done','univ'].includes(stOf(k))), dr=ks.filter(k=>stOf(k)==='draft').map(k=>[k,fPct(k,A[k])]).sort((a,b)=>b[1]-a[1]);
  const lead=act[0];
  const qc=`<div class="v-nums"><div class="v-num"><b>${fmtN0(act.length)}</b><span>${esc(L('قيد الإجراء','In progress'))}</span></div><div class="v-num w"><b>${fmtN0(ret.length)}</b><span>${esc(L('معادة للنواقص','Returned'))}</span></div><div class="v-num k"><b>${fmtN0(done.length)}</b><span>${esc(L('صدر قرارها','Decided'))}</span></div></div>`+
   (lead?`<div class="vd-t"><b>${esc(FORMS[lead].t)}</b> <span class="muted">${esc(L('منذ ','for ')+fAgo(fStAt(A[lead])))}</span></div>${vStages(stOf(lead))}`:ret.length?`<div class="vd-t">${vPill('ret',L('معاد لاستكمال النواقص','Returned for completion'))} <b>${esc(FORMS[ret[0]].t)}</b></div>`:`<div class="vd-t muted">${esc(L('لا طلبات قيد الإجراء الآن.','No requests in progress.'))}</div>`)+
-  `<a class="vd-a" href="${lead?'#f-'+lead:ret.length?'#f-'+ret[0]:'#track'}">${esc(lead||ret.length?L('افتح الطلب ←','Open request →'):L('طلباتي ←','My requests →'))}</a>`;
+  `<a class="vd-a" href="${lead?'#f-'+lead:ret.length?'#f-'+ret[0]:'#track'}">${esc(lead||ret.length?L('افتح الطلب ←','Open request →'):L('طلباتي ←','My requests →'))}</a>${lead||ret.length?` <a class="vd-a" href="#track">${esc(L('كل طلباتي ←','All my requests →'))}</a>`:''}`;
  // المسودات
  const dc=dr.length?dr.slice(0,3).map(([k,p])=>`<a class="v-dr" href="#f-${k}"><div><span>${esc(FORMS[k].t)}</span><b>${fmtN0(p)}%</b></div>${vBar(p)}</a>`).join('')+`<a class="vd-a" href="#newreq">${esc(L('كل المسودات ←','All drafts →'))}</a>`
   :`<div class="vd-t muted">${esc(L('لا مسودات. ابدأ طلبًا جديدًا، ويُحفظ ما تكتبه أولًا بأول.','No drafts. Start a request; your work is saved as you go.'))}</div><a class="vd-a" href="#newreq">${esc(L('قدّم طلبًا ←','Submit a request →'))}</a>`;
@@ -6784,7 +6910,7 @@ window.sessApprove=function(){ if(window.RT_BOOT){ const L=(RT_BOOT.inbox||[]).f
    <div class="small" style="margin-top:8px">${ks.map(k=>`${esc(FORMS[k.split('#')[0]].t)} · ${esc((A[k].v||{}).name||'')} · ${esc(A[k].dec.res)} (${esc(A[k].dec.no)})`).join('<br>')}</div>${demoTag()}</div>`; }catch(e){} return h+o.apply(this,arguments); }; })();
 window.vLetter=function(key){ const S=fAll()[key]; if(!S||!S.dec) return; const v=S.v||{}, d=S.dec, u=S.status==='univ';
  const body=`${demoBar(1)}<div class="lt"><p>سعادة/ ${esc(v.name||'عضو هيئة التدريس')} &nbsp;&nbsp;&nbsp; المحترم</p><p>${esc(v.dept?'قسم '+v.dept:'')}${v.college?' · كلية '+esc(v.college):''}</p><p>السلام عليكم ورحمة الله وبركاته، وبعد:</p>
-  <p>فإشارةً إلى طلبكم «${esc(FORMS[key].t)}» ذي الرقم (${esc(S.id||'')})، أفيدكم بأن المجلس العلمي نظر فيه في جلسته (${esc(String(d.sess||''))}) للعام الجامعي 1447–1448هـ، وقرر بقراره رقم (${esc(d.no||'')}): <b>${esc(d.res||'')}</b>${d.rec?'، بناءً على '+esc(d.rec):''}.</p>
+  <p>فإشارةً إلى طلبكم «${esc(FORMS[key].t)}» ذي الرقم (${esc(S.id||'')})، أفيدكم بأن المجلس العلمي نظر فيه في جلسته (${esc(String(d.sess||''))}) للعام الجامعي 1448هـ، وقرر بقراره رقم (${esc(d.no||'')}): <b>${esc(d.res||'')}</b>${d.rec?'، بناءً على '+esc(d.rec):''}.</p>
   ${u?'<p>وقد رُفعت توصية المجلس إلى مجلس الجامعة لاستكمال اعتمادها، ويُبلَّغ سعادتكم بما يصدر.</p>':''}
   <p>شاكرين لكم حسن تعاونكم، ومتمنين لكم التوفيق.</p><p style="margin-top:28px;text-align:left">أمين المجلس العلمي</p>
   <p class="cc">نسخة لـ: رئيس قسم ${esc(v.dept||'')} · إدارة كلية ${esc(v.college||'')} · ملف الطلب</p></div>`;
@@ -6796,12 +6922,13 @@ window.vLetter=function(key){ const S=fAll()[key]; if(!S||!S.dec) return; const 
 window.vReport=function(){ if(typeof NUM_BASE==='undefined') return; const Ys=Object.keys(NUM_BASE).map(Number), y=Ys[Ys.length-1], p=Ys[Ys.length-2], C=NUM_BASE[y], P=NUM_BASE[p];
  const rows=Object.keys(C).map(k=>`<tr><td>${esc(ARCH_T[k]||k)}</td><td>${C[k]}</td><td>${P[k]}</td><td>${Math.round((NUM_DUR[k]||0)/30*10)/10}</td></tr>`).join('');
  const tot=Object.values(C).reduce((a,b)=>a+b,0), ptot=Object.values(P).reduce((a,b)=>a+b,0);
+ const avgM=Math.round(Object.keys(C).reduce((a,k)=>a+C[k]*(NUM_DUR[k]||0),0)/tot/30*10)/10;
  const cols=Object.entries(NUM_COL||{}).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([c,n])=>`<tr><td>${esc(c)}</td><td>${n}</td></tr>`).join('');
  const goals=(typeof CP_G!=='undefined'?CP_G:[]).slice(0,6).map(g=>`<li><b>${esc(g.t[0])}</b>: يخدم ${(g.vis||[]).map(v=>'«'+esc(v[0])+'»').join(' و')} من مستهدفات رؤية المملكة 2030.</li>`).join('');
  const w=window.open('','_blank'); if(!w){ alert('اسمح للمتصفح بفتح نافذة جديدة.'); return; }
  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>التقرير الدوري للمجلس العلمي ${y}هـ</title><style>@page{@bottom-center{content:"${DEMO_MODE?DEMO_NOTE:''}";font-size:8pt}}body{font-family:'Readex Pro',Tahoma,sans-serif;color:#24161F;max-width:820px;margin:32px auto;line-height:1.9;font-size:14px}h1{font-size:20px;color:#4A1F3D;border-bottom:2px solid #C69A45;padding-bottom:8px;margin-bottom:4px}h2{font-size:16px;color:#4A1F3D;margin:22px 0 6px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #E8E0E4;padding:6px 8px;text-align:start}th{background:#F6EEF3}.k{display:flex;gap:10px}.k div{flex:1;border:1px solid #E8E0E4;border-radius:10px;padding:10px;text-align:center}.k b{display:block;font-size:22px;color:#4A1F3D}.n{font-size:12px;color:#6E5F68}@media print{button{display:none}}</style></head><body>
   ${demoBar(1)}<h1>التقرير الدوري للمجلس العلمي</h1><p class="n">العام الجامعي ${y}هـ، مقارنةً بالعام ${p}هـ · بيانات توضيحية لعرض الفكرة</p>
-  <div class="k"><div><b>${tot}</b>قرارًا في العام</div><div><b dir="ltr">${tot>=ptot?'+':''}${Math.round((tot-ptot)/ptot*100)}%</b>عن العام السابق</div><div><b>نحو ثلاثة أشهر</b>متوسط مدة البت</div></div>
+  <div class="k"><div><b>${tot}</b>قرارًا في العام</div><div><b dir="ltr">${tot>=ptot?'+':''}${Math.round((tot-ptot)/ptot*100)}%</b>عن العام السابق</div><div><b>${avgM}</b>متوسط مدة البت بالأشهر (مرجَّحًا بعدد القرارات)</div></div>
   <h2>أولًا: القرارات حسب نوع الطلب</h2><table><tr><th>نوع الطلب</th><th>${y}هـ</th><th>${p}هـ</th><th>متوسط المدة (بالأشهر)</th></tr>${rows}</table>
   <h2>ثانيًا: أكثر الكليات طلبًا</h2><table><tr><th>الكلية</th><th>عدد الطلبات</th></tr>${cols}</table>
   <h2>ثالثًا: صلة أعمال المجلس برؤية المملكة 2030</h2><ul>${goals}</ul>
@@ -6937,7 +7064,7 @@ const toast_=m=>{ if(typeof toast==='function') toast(m); };
 const chkList=s=>CHK_ALL.concat(CHK_FAM[famOf(s)]||[]);
 
 const norm=t=>String(t||'').replace(/\s+/g,' ').trim();
-const readyItems=()=>{ try{ return typeof ITEMS!=='undefined'?ITEMS:(store.get('rd_items',[])||[]); }catch(e){ return []; } };
+const readyItems=()=>{ try{ return works(); }catch(e){ return []; } };
 const findRank=n=>typeof JOURNALS!=='undefined'?JOURNALS.find(y=>y.name===n):null;
 function asItem(x){ const jn=(x.ladder||[])[x.cur||0]||'', J=findRank(jn); return {pid:x.id,title:x.title,type:'original',auth:x.auth,status:'accepted',year:new Date().getFullYear(),journal:jn,outlet:J?(best(J)<9?'Q'+best(J):(J.uniSA?'uniSA':'uniOut')):'',iau:true,accDate:today()}; }
 function gap(s){ const P=s.rank==='assoc'; let min=P?6:4, rs=P?3:2; const to=P?'أستاذ':'أستاذ مشارك';
@@ -6967,7 +7094,7 @@ function next(p,s){ const j=(p.ladder||[])[p.cur||0];
   case 'sim': return {t:'افحص البحث عن الاستلال قبل الإرسال',b:'اطلب فحص الاستلال',go:`location.hash='#simchk'`};
   case 'sub': return j?{t:`أرسل البحث إلى ${j}، ومعه خطاب التقديم`,b:'خطاب التقديم',go:`ppTab('${p.id}','letter')`}:{t:'اختر ثلاث مجلات بالترتيب: طموحة، ثم مناسبة، ثم آمنة',b:'ابحث عن مجلة',go:`ppTab('${p.id}','find')`};
   case 'rev': return {t:p.minor?`طلبت المجلة تعديلًا. أنجزه وأرسله خلال شهر، ثم سجّل ردها.`:`البحث لدى ${j||'المجلة'}. المدة المعتادة في تخصصك ${REV[famOf(s)]}، وإن طُلب تعديل فأنجزه خلال شهر.`,b:'سجّل رد المجلة',go:`ppTab('${p.id}','reply')`};
-  case 'acc': return p.done?{t:'أُضيف إلى «جاهزية الترقية». قدّم طلب مكافأة النشر إن كانت المجلة مستحقة',b:'طلب مكافأة النشر',go:`location.hash='#f-rpub'`}:{t:'مبارك القبول، وقد احتُسب في فجوتك. أضفه إلى «جاهزية الترقية» ليدخل في فحص الشروط',b:'أضفه إلى جاهزية الترقية',go:`ppToReady('${p.id}')`};
+  case 'acc': return p.done?{t:'أُضيف إلى سجلك. قدّم طلب مكافأة النشر إن كانت المجلة مستحقة',b:'طلب مكافأة النشر',go:`location.hash='#f-rpub'`}:{t:'مبارك القبول، وقد احتُسب في فجوتك. أضفه إلى سجلك ليدخل في فحص الشروط',b:'أضفه إلى السجل',go:`ppToReady('${p.id}')`};
  } return {t:'',b:'',go:''}; }
 
 function ppPage(){ let p=document.getElementById('p-pplan'); if(p) return p; p=document.createElement('section'); p.className='page'; p.id='p-pplan'; (document.querySelector('main')||document.body).appendChild(p); return p; }
@@ -7004,7 +7131,7 @@ window.renderPplan=function(){ const s=S(), p=ppPage(), g=gap(s), fam=famOf(s);
    <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin-top:8px"><span><i style="display:inline-block;width:10px;height:10px;background:#4A1F3D;border-radius:2px"></i> منشور أو مقبول (${g.have})</span><span><i style="display:inline-block;width:10px;height:10px;background:#a97c9a;border-radius:2px"></i> قيد العمل هنا (${g.pipe})</span></div>
    <div style="font-size:13.5px;margin-top:8px">الأعمال المنفردة: ${g.solo} من ${g.rs} ${g.missSolo?`· <b style="color:#9b2c4a">ينقصك ${g.missSolo} منفرد</b>`:'<b style="color:#2d7a4f">✓</b>'}</div>
    ${g.out?`<div style="font-size:13px;margin-top:6px" class="muted">في بحوثك ${g.out} لا يُحتسب بحسب الشروط، وسببه موضّح في <a href="#ready">جاهزية الترقية</a>.</div>`:''}
-   ${g.items?'':`<div class="callout" style="margin:10px 0 0">أدخل بحوثك المنشورة مرة واحدة في <a href="#ready">جاهزية الترقية</a>، فتُحسب هنا تلقائيًا.</div>`}
+   ${g.items?'':`<div class="callout" style="margin:10px 0 0">أدخل بحوثك المنشورة مرة واحدة في <a href="#ready">سجلك من صفحة «جاهزية الترقية»</a>، فتُحسب هنا تلقائيًا.</div>`}
    ${!g.miss&&!g.missSolo&&g.items?`<div class="callout" style="margin:10px 0 0;background:#e8f4ec">تستوفي الوحدات بحسب بياناتك. <a href="#ready">افحص بقية الشروط</a> ثم <a href="#f-promo">قدّم طلب الترقية</a>.</div>`:''}</div>
   <div class="pp-next"><div style="font-size:12.5px;opacity:.85">خطوتك التالية${act?' · '+esc(act.title):''}</div>
    ${nx?`<div style="font-size:17px;font-weight:700;margin:6px 0 12px;line-height:1.6">${esc(nx.t)}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" onclick="${nx.go}">${esc(nx.b)}</button>${stI(act.st)<stI('rev')&&!(act.st==='sub'&&!(act.ladder||[]).length)?`<button class="btn g" type="button" onclick="ppAdv('${act.id}')">${act.st==='sub'?'أرسلته إلى المجلة':'أنجزتها، انتقل للمرحلة التالية'}</button>`:''}${act.st!=='acc'?`<button class="btn g" type="button" onclick="ppIcs('${act.id}')">ذكّرني بعد أسبوع</button>`:''}</div>`
@@ -7067,7 +7194,7 @@ const sure=b=>{ if(b.dataset.c==='1') return true; const t=b.textContent; b.data
 window.ppReset=b=>{ if(!sure(b)) return; const s=S(); s.papers=[]; s.act=''; save(s); renderPplan(); };
 window.ppAdd=e=>{ e.preventDefault(); const f=e.target, s=S(), id='p'+Date.now().toString(36); DRAFT={}; s.papers.push({id,title:f.t.value.trim(),auth:f.a.value,st:f.st.value,kw:f.kw.value.trim(),ladder:[],cur:0,log:[[stN(f.st.value),today()]],chk:{},ct:{}}); s.act=id; save(s); TAB[id]=f.st.value==='sub'?'find':''; f.reset(); renderPplan(); toast_('أُضيف البحث'); return false; };
 window.ppDel=(id,b)=>{ if(!sure(b)) return; const s=S(); s.papers=s.papers.filter(p=>p.id!==id); if(s.act===id) s.act=''; save(s); renderPplan(); };
-const unready=x=>{ const it=readyItems(), k=it.findIndex(y=>y.pid===x.id); if(k<0) return; it.splice(k,1); store.set('rd_items',it); x.done=0; if(typeof evalReady==='function') try{ evalReady(); }catch(e){} };
+const unready=x=>{ const w=readyItems().find(y=>y.pid===x.id&&y.src==='plan'); if(!w) return; wkDel(w); x.done=0; if(typeof evalReady==='function') try{ evalReady(); }catch(e){} };
 window.ppSetSt=(id,st)=>upd(id,x=>{ if(st!=='acc') unready(x); if(st!=='rev') x.minor=0; x.st=st; (x.log=x.log||[]).push([stN(st),today()]); });
 window.ppAdv=id=>upd(id,x=>{ const i=Math.min(ST.length-1,stI(x.st)+1); x.st=ST[i][0]; (x.log=x.log||[]).push([stN(x.st),today()]); TAB[id]=x.st==='sub'&&!(x.ladder||[]).length?'find':x.st==='write'?'check':''; });
 window.ppPin=(id,name)=>upd(id,x=>{ x.ladder=x.ladder||[]; const k=x.ladder.indexOf(name); if(k>=0){ x.ladder.splice(k,1); if((x.cur||0)>=x.ladder.length) x.cur=0; } else if(x.ladder.length<3) x.ladder.push(name); else toast_('السلّم ثلاث مجلات. احذف واحدة أولًا بالضغط على «في السلّم ✓»'); });
@@ -7079,10 +7206,9 @@ window.ppReply=(id,r)=>upd(id,x=>{ const j=(x.ladder||[])[x.cur||0]||'المجل
  if(r==='acc'){ x.st='acc'; x.log.push(['قُبل في '+j,today()]); TAB[id]=''; }
  else if(r==='minor'){ x.st='rev'; x.minor=1; x.log.push(['تعديل مطلوب من '+j,today()]); TAB[id]=''; toast_('سُجّل طلب التعديل'); }
  else { x.log.push(['لم يُقبل في '+j,today()]); x.minor=0; x.st='sub'; const L=x.ladder||[]; if(L[x.cur||0]) (x.rejected=x.rejected||[]).push(L[x.cur||0]); if((x.cur||0)+1<L.length){ x.cur=(x.cur||0)+1; TAB[id]='letter'; } else { x.ladder=[]; x.cur=0; TAB[id]='find'; toast_('انتهى السلّم، اختر مجلات جديدة'); } } });
-window.ppToReady=id=>{ const s=S(), x=s.papers.find(p=>p.id===id); if(!x) return; const it=readyItems();
- if(!it.some(y=>norm(y.title)===norm(x.title))) it.push(asItem(x));
- store.set('rd_items',it); if(typeof evalReady==='function') try{ evalReady(); }catch(e){}
- x.done=1; save(s); toast_('أُضيف إلى «جاهزية الترقية»'); renderPplan(); };
+window.ppToReady=id=>{ const s=S(), x=s.papers.find(p=>p.id===id); if(!x) return;
+ wkAdd(Object.assign(asItem(x),{src:'plan',demo:x.demo?1:undefined})); x.done=1; save(s); if(typeof evalReady==='function') try{ evalReady(); }catch(e){}
+ toast_('أُضيف إلى سجلك، ويظهر في «جاهزية الترقية»'); if((location.hash||'')==='#pplan') renderPplan(); };
 window.ppIcs=id=>{ const s=S(), x=s.papers.find(p=>p.id===id); if(!x) return; const n=next(x,s), d=new Date(); d.setDate(d.getDate()+7); const f=v=>v.toISOString().slice(0,10).replace(/-/g,'');
  const ics=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Rutab//AR\r\nBEGIN:VEVENT\r\nUID:${x.id}-${Date.now()}@rutab\r\nDTSTAMP:${f(new Date())}T000000Z\r\nDTSTART;VALUE=DATE:${f(d)}\r\nSUMMARY:رتب: ${x.title.replace(/[,;]/g,' ')}\r\nDESCRIPTION:${n.t.replace(/[,;\n]/g,' ')}\r\nEND:VEVENT\r\nEND:VCALENDAR`;
  const host=typeof IN_HOST==='function'&&IN_HOST();
@@ -8048,7 +8174,7 @@ async function orcidImport(){ const raw=$('#orc-id').value.trim(); const id=(raw
   let added=0; const have=new Set(ITEMS.map(x=>norm(x.title)));
   for(const w of ws){ const title=w.title?.title?.value; if(!title||have.has(norm(title))) continue; const jn=w['journal-title']?.value||''; const j=jn?byName(jn):null;
    const it={title,type:TY[w.type]||'original',auth:'many_other',status:'published',year:+(w['publication-date']?.year?.value)||'',journal:j?j.name:jn,outlet:j?(QRANK[j.q]?j.q:(j.approved===false?'none':'uniSA')):'none',iau:true,thesis:false,inter:false,src:'orcid'};
-   if(j) it.uniJournal=!!j.altOK; ITEMS.push(it); added++; }
+   if(j) it.uniJournal=!!j.altOK; wkAdd(it); ITEMS=works(); added++; }
   evalReady(); out.innerHTML=`<span style="color:var(--ok)">${L(`أُضيف ${added} عملًا من ${ws.length} في سجلك.`,`Added ${added} of ${ws.length} works in your record.`)}</span><span class="hint">${L('جعلتُ التأليف «مشارك» احتياطًا، والمنفذ من قوائم المجلس إن وُجدت المجلة فيها؛ عدّلهما لكل عمل.','Authorship is set to “co-author” as a precaution, and the outlet from the Council lists where the journal is found; adjust both for each work.')}</span>`;
  }catch(e){ out.innerHTML=`<span style="color:var(--fail)">${L('تعذر الجلب من ORCID. تأكد من الرقم ومن أن سجلك عام، أو أعد المحاولة.','Could not fetch from ORCID. Check the iD and that your record is public, or try again.')}</span>`; } }
 
@@ -8127,7 +8253,7 @@ function applyMap(){ const m={}; $$('#mapbox select').forEach(s=>m[s.dataset.k]=
  },30); }
 
 /* ================== جاهزية الترقية ================== */
-let ITEMS=store.get('rd_items',[]), lastEval=null, NEED_RENDER=false;
+let ITEMS=works(), lastEval=null, NEED_RENDER=false;
 $('#r-track').innerHTML=Object.entries(TRACKS).map(([k,v])=>`<option value="${k}">${v.ar}</option>`).join('');
 $('#a-type').innerHTML=Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v.ar}</option>`).join('');
 $('#a-auth').innerHTML=Object.entries(AUTH).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
@@ -8147,19 +8273,20 @@ $('#a-type').addEventListener('change',()=>{ $('#a-conf-wrap').style.display=$('
 $('#a-add').onclick=()=>{ const it={title:$('#a-title').value.trim()||'(بلا عنوان)',type:$('#a-type').value,auth:$('#a-auth').value,status:$('#a-status').value,
   year:+$('#a-year').value||'',journal:$('#a-journal').value.trim(),outlet:$('#a-outlet').value,iau:$('#a-iau').checked,thesis:$('#a-thesis').checked,inter:$('#a-inter').checked,accDate:($('#a-accdate')||{}).value||'',pres:$('#a-type').value==='conference'?$('#a-pres').value:''};
  const j=JOURNALS.find(x=>x.name===it.journal); if(j) it.uniJournal=!!j.altOK;
- ITEMS.push(it); $('#a-title').value=''; $('#a-thesis').checked=false; $('#a-inter').checked=false; $('#a-accdate').value=''; evalReady(); };
+ if(WK_SAMPLE){ WK_SAMPLE=false; } if(!wkAdd(it)) toast(T('هذا العنوان في سجلك من قبل؛ حُدّثت بيانات احتسابه.')); $('#a-title').value=''; $('#a-thesis').checked=false; $('#a-inter').checked=false; $('#a-accdate').value=''; evalReady(); };
 $('#a-journal').addEventListener('input',suggestNames);
 $('#a-journal').addEventListener('change',()=>{ const j=byName($('#a-journal').value); if(!j) return;
  $('#a-outlet').value=QRANK[j.q]?j.q:(j.uniSA?'uniSA':(j.altOK?'uniOut':(j.approved===false?'none':'uniSA'))); });
-$('#r-clear').onclick=()=>{ const b=$('#r-clear'); if(!ITEMS.length) return; if(b.dataset.c!=='1'){ b.dataset.c='1'; b.textContent=T('اضغط مرة أخرى للتأكيد'); setTimeout(()=>{ b.dataset.c=''; b.textContent=T('مسح الكل'); },3500); return; } b.dataset.c=''; b.textContent=T('مسح الكل'); ITEMS=[]; evalReady(); };
-$('#r-sample').onclick=()=>{ ITEMS=[
+$('#r-clear').onclick=()=>{ WK_SAMPLE=false; evalReady(); };
+$('#r-sample').onclick=()=>{ WK_SAMPLE=true; ITEMS=[
  {title:'أثر القواعد الفقهية في ضبط النوازل المالية',type:'original',auth:'solo',status:'published',year:2022,journal:'Islamic Law and Society',outlet:'Q2',iau:true},
  {title:'التكييف الفقهي للصكوك الوقفية',type:'original',auth:'solo',status:'published',year:2023,journal:'ISRA International Journal of Islamic Finance',outlet:'Q2',iau:true},
  {title:'Maqasid-based reasoning in contemporary fatwas',type:'original',auth:'two_first',status:'published',year:2024,journal:'Al-Istinbath: Jurnal Hukum Islam',outlet:'Q1',iau:true},
  {title:'مراجعة الدراسات المعاصرة في التورق المصرفي',type:'review',auth:'solo',status:'accepted',year:2025,journal:'Journal of Islamic Law',outlet:'Q1',iau:true},
  {title:'تعليق على قرار مجمع الفقه',type:'excluded',auth:'solo',status:'published',year:2024,journal:'Journal of Islamic Studies',outlet:'Q1',iau:true}
  ]; $('#r-years').value=4; $('#r-saudi').value=4; $('#r-dept').value=3; evalReady(); };
-function removeItem(i){ ITEMS.splice(i,1); evalReady(); }
+function removeItem(i){ if(WK_SAMPLE){ ITEMS.splice(i,1); evalReady(); return; } const it=ITEMS[i]; if(!it) return;
+ if(!confirm(T('يُحذف هذا العمل من سجلك، فلا يظهر في الجاهزية ولا في خطة النشر ولا في تعبئة الطلبات. ولا تتغير الطلبات المقدَّمة.'))) return; wkDel(it); evalReady(); }
 let CK_OPEN=new Set();
 function ckHtml(k){ const id=k.rule+'|'+k.title, ru=ruleByCode(k.rule);
  const row=(a,b)=>b?`<dt>${a}</dt><dd>${esc(b)}</dd>`:'';
@@ -8167,10 +8294,15 @@ function ckHtml(k){ const id=k.rule+'|'+k.title, ru=ruleByCode(k.rule);
   <details class="why"${CK_OPEN.has(id)?' open':''} data-k="${esc(id)}" ontoggle="this.open?CK_OPEN.add(this.dataset.k):CK_OPEN.delete(this.dataset.k)"><summary>${T('كيف حُسب؟ وما نصه؟')}</summary>
   <dl>${row(T('الشرط'),k.cond)}${row(T('المُدخل'),k.input)}${row(T('طريقة الحساب'),k.calc)}${row(T('المطلوب إثباته'),k.proof)}</dl>
   ${ru?`<blockquote lang="ar" dir="rtl">${esc(ru[4])}<cite>${esc(ru[1])} · ${L('صفحة الملف','file page')} ${ru[5].page} · <a href="${regLink('promo',ru[5].page)}" target="_blank" rel="noopener">${L('افتح المصدر','Open the source')} ↗</a></cite></blockquote>`:''}</details></div></div>`; }
+/* تنبيه المثال، وما قُبل في خطة النشر ولم يدخل السجل */
+function wkTop(){ const b=$('#wk-top'); if(!b) return; const rc=$('#r-clear'); if(rc){ rc.style.display=WK_SAMPLE?'':'none'; rc.textContent=T('أزل المثال'); }
+ if(WK_SAMPLE){ b.innerHTML=`<div class="callout" style="margin:0 0 8px"><b>مثال توضيحي للعرض</b> — لا يُحفظ في سجلك ولا يمثل إنتاجك.</div>`; return; }
+ const P=wkPlanPending(); b.innerHTML=P.length?`<div class="callout" style="margin:0 0 8px"><b>قُبل في «خطة النشر» ولم يدخل سجلك بعد:</b>${P.map(p=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:6px"><span>${esc(p.title)}${p.demo?' <span class="tag" style="background:#f1eef0;color:#5d4f57">مثال توضيحي</span>':''}</span><button class="btn g sm" onclick="ppToReady('${p.id}')">أضفه إلى السجل</button></div>`).join('')}</div>`:''; }
 function evalReady(){
- store.set('rd_items',ITEMS); $('#r-trackhint').textContent=TRACK_HINT[$('#r-track').value];
+ if(!WK_SAMPLE) ITEMS=works(); wkTop(); $('#r-trackhint').textContent=TRACK_HINT[$('#r-track').value];
  const P=prof(); const r=evaluate(P,ITEMS); lastEval=r;
- $('#r-items').innerHTML=ITEMS.length?`<tr><th>العمل</th><th>المنفذ</th><th>يُحتسب</th><th></th></tr>`+r.rows.map((x,i)=>`<tr><td><b>${esc(x.it.title)}</b><span class="hint">${TYPES[x.it.type].ar} · ${AUTH[x.it.auth]} · ${x.it.status==='published'?'منشور':'مقبول'} ${x.it.year||''}</span><span class="hint mo">${esc(x.it.journal||'—')} · ${OUTLET[x.it.outlet]}</span>${journalWarn(x.it.journal)?`<span class="nt w">${journalWarn(x.it.journal)}</span>`:''}${x.notes.map(n=>`<span class="nt ${/يُشترط بحث منشور/.test(n)?'w':''}">${esc(n)}</span>`).join('')}</td><td>${esc(x.it.journal||'—')}<span class="hint">${OUTLET[x.it.outlet]}</span></td><td><span class="u">${fmtN(x.units)}</span><span class="hint">من ${fmtN(x.raw)}</span></td><td><button class="btn g sm" onclick="removeItem(${i})" aria-label="حذف">حذف</button></td></tr>`).join(''):`<tr><td class="empty">لم تُضف أعمال بعد. أضف أعمالك من النموذج أدناه، أو اضغط «تحميل مثال».</td></tr>`;
+ $('#r-items').innerHTML=ITEMS.length?`<tr><th>العمل</th><th>المنفذ</th><th>يُحتسب</th><th></th></tr>`+r.rows.map((x,i)=>`<tr><td><b>${esc(x.it.title)}</b>${x.it.demo?' <span class="tag" style="background:#f1eef0;color:#5d4f57">مثال توضيحي</span>':''}<span class="hint">${TYPES[x.it.type].ar} · ${AUTH[x.it.auth]} · ${x.it.status==='published'?'منشور':'مقبول'} ${x.it.year||''}</span><span class="hint mo">${esc(x.it.journal||'—')} · ${OUTLET[x.it.outlet]}</span>${journalWarn(x.it.journal)?`<span class="nt w">${journalWarn(x.it.journal)}</span>`:''}${x.notes.map(n=>`<span class="nt ${/يُشترط بحث منشور/.test(n)?'w':''}">${esc(n)}</span>`).join('')}${wkEditor(x.it,i)}</td><td>${esc(x.it.journal||'—')}<span class="hint">${OUTLET[x.it.outlet]}</span></td><td><span class="u">${fmtN(x.units)}</span><span class="hint">من ${fmtN(x.raw)}</span></td><td><button class="btn g sm" onclick="removeItem(${i})" aria-label="حذف">حذف</button></td></tr>`).join(''):`<tr><td class="empty">لا أعمال في سجلك بعد. أضف أعمالك من النموذج أدناه، أو اضغط «تحميل مثال».</td></tr>`;
+ wkBind();
  const c=r.cfg, pct=Math.min(100,Math.round(r.total/c.min*100));
  const v=readyVerdict(r,P);
  const order={fail:0,warn:1,info:2,ok:3};
