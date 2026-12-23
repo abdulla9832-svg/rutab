@@ -582,19 +582,19 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
 .r-all{font:inherit;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;margin-inline-start:auto;position:sticky;inset-inline-end:0;z-index:2;box-shadow:16px 0 12px -2px #fff,0 0 0 4px #fff;background:var(--plum-soft);color:var(--plum);border:0;border-radius:999px;padding:7px 14px;font-size:.9rem;font-weight:600;align-self:center}
 .r-all:hover,.r-all[aria-expanded=true]{background:var(--plum);color:#fff}
 .r-all.on{background:var(--plum);color:#fff}
-.all-pop{position:fixed;inset:0;z-index:70;background:rgba(36,22,31,.28);display:flex;align-items:flex-start;justify-content:center;padding:84px 16px 16px;overflow:auto}
-.all-in{background:var(--card,#fff);border-radius:var(--r-lg);box-shadow:0 18px 50px rgba(36,22,31,.22);width:min(1040px,100%);padding:18px 20px 20px}
-.all-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.all-h b{font-size:1.1rem;color:var(--plum)}
+.all-pop{position:fixed;inset:0;z-index:70;background:rgba(36,22,31,.28);display:flex;align-items:flex-start;justify-content:center;padding:20px 16px 16px;overflow:auto}
+.all-in{background:var(--card,#fff);border-radius:var(--r-lg);box-shadow:0 18px 50px rgba(36,22,31,.22);width:min(1040px,100%);max-height:calc(100vh - 36px);overflow:auto;align-self:flex-start;padding:0 20px 16px}
+.all-h{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:1;background:var(--card,#fff);padding:12px 0 6px;margin-bottom:4px}.all-h b{font-size:1.1rem;color:var(--plum)}
 .all-x{font:inherit;font-size:1.5rem;line-height:1;background:none;border:0;cursor:pointer;color:var(--muted);width:36px;height:36px;border-radius:50%}.all-x:hover{background:var(--plum-soft)}
 .all-g{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
-.all-c h4{margin:0 0 6px;font-size:.82rem;color:var(--gold-ink);font-weight:600}
-.all-i{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:var(--r-sm);text-decoration:none;color:var(--ink)}
-.all-i:hover,.all-i:focus{background:var(--plum-soft);outline:none}.all-i.on{background:var(--gold-soft)}
+.all-c h4,.all-adm h4{margin:0 0 6px;font-size:.84rem;color:var(--plum);font-weight:700;border-bottom:2px solid var(--plum-soft);padding:0 8px 4px}.all-adm{margin-top:8px}.all-adm>div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 16px}.all-foot{margin:8px 0 0;border-top:1px solid var(--line);padding-top:8px}.all-foot .all-i{display:inline-block;font-size:.82rem;color:var(--muted);text-decoration:underline}#procs,#p-regs .tabs{scroll-margin-top:150px}
+.all-i{display:flex;gap:10px;align-items:flex-start;padding:5px 8px;border-radius:var(--r-sm);text-decoration:none;color:var(--ink)}
+.all-i:hover{background:var(--plum-soft)}.all-i:focus-visible{background:var(--plum-soft);outline:2px solid var(--plum);outline-offset:-2px}.all-i.on{background:var(--plum-soft);box-shadow:inset 0 0 0 1.5px var(--plum)}
 .all-i b{display:block;font-size:.92rem}.all-i small{display:block;color:var(--muted);font-size:.78rem;line-height:1.5}
 .all-ic{flex:none;width:30px;height:30px;border-radius:8px;background:var(--plum-soft);color:var(--plum);display:grid;place-items:center}
-@media(max-width:980px){.all-g{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:640px){.all-pop{padding:0;align-items:stretch}.all-in{border-radius:0;min-height:100%}.all-g{grid-template-columns:1fr 1fr}}
-@media(max-width:420px){.all-g{grid-template-columns:1fr}}
+@media(max-width:980px){.all-g{grid-template-columns:repeat(3,1fr)}.all-adm>div{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.all-pop{padding:0;align-items:stretch}.all-in{border-radius:0;max-height:100%;align-self:stretch;padding:0 12px 16px}.all-g{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.all-g,.all-adm>div{grid-template-columns:1fr}}
 @media print{.all-pop,.r-all{display:none!important}}
 
 .cp-tabs{margin-bottom:12px}.cp-k{margin:12px 0 6px;font-size:.85rem;color:var(--gold-ink);font-weight:600}
@@ -651,7 +651,12 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
  <symbol id="i-guide" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></g></symbol>
  <symbol id="i-journals" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="M16 5l3.5-1 2.5 15.5-3.5 1z"/></g></symbol>
  <symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H5v17h14V4h-4"/><rect x="9" y="2.5" width="6" height="3.5" rx="1"/><path d="M8.5 13l2.5 2.5 4.5-5"/></g></symbol>
- <symbol id="i-map" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></symbol>
+ <symbol id="i-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M8 14h3"/></g></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21H5V3h9l4 4v3M9 9h5M9 13h2"/><circle cx="15.5" cy="15.5" r="3.5"/><path d="M18 18l3 3"/></g></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.9-.9 1.7M12 17h.01"/></g></symbol>
+<symbol id="i-board" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M8 13v-3M12 13V8M16 13v-2"/></g></symbol>
+<symbol id="i-trend" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></g></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></symbol>
  <symbol id="i-chart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
  <symbol id="i-up" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M12 19V5M6 11l6-6 6 6"/></symbol>
  <symbol id="i-travel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/></g></symbol>
@@ -4567,13 +4572,15 @@ const NAV_BASE=['home','newreq','track','ready','manafidh','regs'];
 /* كل الصفحات مجمّعة بحسب الحاجة */
 const NAV_GROUPS=[
  [['حسابي','My account'],[['today','ملخصي','My summary','وضعك ومواعيدك في صفحة واحدة','Your situation and dates on one page'],['me','بياناتي','My details','بياناتك الوظيفية والعلمية والتذكير','Your job and academic details, reminders'],['track','طلباتي','My requests','أين طلبك الآن، وما صُرف لك','Where your request is, and what was paid']]],
- [['الطلبات','Requests'],[['newreq','تقديم طلب جديد','Submit a new request','طلبات المجلس العلمي الست عشرة','The sixteen council requests'],['leave','فحص الأهلية','Eligibility check','هل تستوفي شروط الطلب قبل تقديمه؟','Do you meet the conditions before applying?']]],
+ [['الطلبات','Requests'],[['newreq','قدّم طلبًا','Submit a request','طلبات المجلس العلمي الست عشرة','The sixteen council requests'],['leave','فحص الأهلية','Eligibility check','هل تستوفي شروط الطلب قبل تقديمه؟','Do you meet the conditions before applying?'],['procs','إجراءات أخرى','Other procedures','المؤتمرات، والأستاذ الزائر، والاستشارات، والنقل','Conferences, visiting professor, consulting, transfer']]],
  [['الترقية','Promotion'],[['ready','جاهزية الترقية','Promotion readiness','هل ملفك جاهز للتقديم؟','Is your file ready?'],['guide','دليل الترقية','Promotion guide','الشروط والخطوات بلغة سهلة','Conditions and steps, plainly']]],
  [['النشر والمكافآت','Publishing and rewards'],[['manafidh','اختر مجلة لبحثك','Find a journal','المجلة المناسبة لبحثك وسبب ترشيحها','The right journal and why'],['reward','حاسبة المكافآت','Rewards calculator','كم تستحق عن بحثك أو كتابك','What your paper or book earns'],['pubs','الإنتاج العلمي','Research output','بحوث منسوبي الجامعة وكتبهم','Staff papers and books']]],
- [['اللوائح والمجلس','Regulations and council'],[['regs','الأنظمة واللوائح','Regulations','اسأل، فتأتيك المادة النظامية','Ask, get the article itself'],['council','عن المجلس','About the council','تشكيله ومواعيد جلساته','Members and session dates']]],
- [['المتابعة والإحصاءات','Oversight and statistics'],[['admin','لوحات المتابعة','Oversight boards','القسم والكلية والأمانة والجلسة','Department, college, secretariat, session'],['cplan','خطة المجلس','Council plan','الأهداف ومؤشراتها والممارسات','Goals, indicators and practices'],['numbers','الإحصاءات','Statistics','المجلس العلمي بالأرقام','The council in figures'],['kpi','مؤشرات النشر','Publishing indicators','قياس أثر النشر','Measuring publishing impact']]],
- [['عن المنصة','About the platform'],[['plan','مراحل المنصة','Platform phases','مراحل بناء المنصة وتطويرها','Build and development phases']]]
+ [['اللوائح والمجلس','Regulations and council'],[['regs','الأنظمة واللوائح','Regulations','اسأل، فتأتيك المادة النظامية','Ask, get the article itself'],['faq','الأسئلة الشائعة','FAQ','أجوبة مختصرة بمراجعها','Short answers with references'],['council','عن المجلس','About the council','تشكيله ومواعيد جلساته','Members and session dates']]],
+ [['للإدارة والمتابعة','Management and oversight'],[['admin','لوحات المتابعة','Oversight boards','القسم والكلية والأمانة والجلسة','Department, college, secretariat, session'],['cplan','خطة المجلس','Council plan','الأهداف ومؤشراتها والممارسات','Goals, indicators and practices'],['numbers','الإحصاءات','Statistics','المجلس العلمي بالأرقام','The council in figures'],['kpi','مؤشرات النشر','Publishing indicators','قياس أثر النشر','Measuring publishing impact']],'adm'],
+ [['عن المنصة','About the platform'],[['plan','مراحل المنصة','Platform phases','مراحل بناء المنصة وتطويرها','Build and development phases']],'foot']
 ];
+const ALL_IC={today:'target',me:'user',track:'list',newreq:'plus',leave:'check',procs:'travel',ready:'up',guide:'book',pplan:'calendar',manafidh:'journals',simchk:'scan',reward:'calc',pubs:'award',regs:'scale',faq:'help',council:'hand',admin:'board',cplan:'map',numbers:'chart',kpi:'trend'};
+function allAct(a){ go('regs'); setTimeout(()=>{ setRgTab(a==='faq'?'faq':'ask'); const t=a==='faq'?document.querySelector('#p-regs .tab8[data-t=faq]').closest('.tabs'):$('#procs'); if(t) t.scrollIntoView({block:'start'}); },120); }
 function allBtn(){ const b=document.createElement('button'); b.type='button'; b.className='r-all'; b.id='r-all';
   b.setAttribute('aria-haspopup','dialog'); b.setAttribute('aria-expanded','false');
   b.innerHTML=`<svg class="ico"><use href="#i-grid"/></svg>${esc(L('كل الصفحات','All pages'))}`;
@@ -4582,11 +4589,13 @@ function allOpen(){
   if($('#all-pop')){ allClose(); return; }
   const cur=(location.hash||'#home').slice(1)||'home';
   const d=document.createElement('div'); d.id='all-pop'; d.className='all-pop'; d.setAttribute('role','dialog'); d.setAttribute('aria-label',L('كل الصفحات','All pages'));
-  d.innerHTML=`<div class="all-in"><div class="all-h"><b>${esc(L('كل الصفحات','All pages'))}</b><button type="button" class="all-x" aria-label="${esc(L('إغلاق','Close'))}">×</button></div><p class="hint all-warn" style="margin:0 0 8px">${esc(L('هذه قائمة تصفّح لكل الصفحات، وليست صلاحية لك. ما تراه في كل صفحة يحدده دورك وصلاحياتك الفعلية، وهي تُربط بحسابات الجامعة لاحقًا.','This is a browsing list of all pages, not a permission. What you can see on each page depends on your role; real permissions will be linked to university accounts later.'))}</p><div class="all-g">${NAV_GROUPS.map(g=>`<div class="all-c"><h4>${esc(L(g[0][0],g[0][1]))}</h4>${g[1].map(i=>{ const a=NAV_ORIG&&NAV_ORIG.find(x=>x.dataset.p===i[0]); const ic=a?(a.querySelector('use')||{}).getAttribute?a.querySelector('use').getAttribute('href'):'#i-grid':'#i-grid';
-    return `<a href="#${i[0]}" class="all-i${cur===i[0]?' on':''}"><span class="all-ic"><svg class="ico"><use href="${ic}"/></svg></span><span><b>${esc(L(i[1],i[2]))}</b><small>${esc(L(i[3],i[4]))}</small></span></a>`; }).join('')}</div>`).join('')}</div></div>`;
+  const item=i=>{ const act=i[0]==='procs'||i[0]==='faq';
+    return `<a href="#${act?'regs':i[0]}" class="all-i${cur===i[0]?' on':''}"${act?` data-act="${i[0]}"`:''}><span class="all-ic"><svg class="ico" aria-hidden="true"><use href="#i-${ALL_IC[i[0]]||'grid'}"/></svg></span><span><b>${esc(L(i[1],i[2]))}</b><small>${esc(L(i[3],i[4]))}</small></span></a>`; };
+  const head=g=>`<h4>${esc(L(g[0][0],g[0][1]))}</h4>`;
+  d.innerHTML=`<div class="all-in"><div class="all-h"><b>${esc(L('كل الصفحات','All pages'))}</b><button type="button" class="all-x" aria-label="${esc(L('إغلاق','Close'))}">×</button></div><p class="hint all-warn" style="margin:0 0 8px">${esc(L('هذه قائمة تصفّح لكل الصفحات، وليست صلاحية لك. ما تراه في كل صفحة يحدده دورك وصلاحياتك الفعلية، وهي تُربط بحسابات الجامعة لاحقًا.','This is a browsing list of all pages, not a permission. What you can see on each page depends on your role; real permissions will be linked to university accounts later.'))}</p><div class="all-g">${NAV_GROUPS.filter(g=>!g[2]).map(g=>`<div class="all-c">${head(g)}${g[1].map(item).join('')}</div>`).join('')}</div>${NAV_GROUPS.filter(g=>g[2]==='adm').map(g=>`<div class="all-adm">${head(g)}<div>${g[1].map(item).join('')}</div></div>`).join('')}<p class="all-foot">${NAV_GROUPS.filter(g=>g[2]==='foot').flatMap(g=>g[1]).map(i=>`<a class="all-i" href="#${i[0]}">${esc(L(i[1],i[2]))}</a>`).join('')}</p></div>`;
   document.body.appendChild(d); $('#r-all').setAttribute('aria-expanded','true'); document.body.classList.add('all-open');
-  d.addEventListener('click',e=>{ if(e.target===d||e.target.closest('.all-x')||e.target.closest('a.all-i')) allClose(); });
-  document.addEventListener('keydown',allKey); const f=d.querySelector('a.all-i'); if(f) f.focus({preventScroll:true}); }
+  d.addEventListener('click',e=>{ const x=e.target.closest('a[data-act]'); if(x){ e.preventDefault(); allClose(); allAct(x.dataset.act); return; } if(e.target===d||e.target.closest('.all-x')||e.target.closest('a.all-i')) allClose(); });
+  document.addEventListener('keydown',allKey); const f=d.querySelector('.all-x'); if(f) f.focus({preventScroll:true}); }
 function allKey(e){ if(e.key==='Escape') allClose(); }
 function allClose(){ const d=$('#all-pop'); if(d) d.remove(); const b=$('#r-all'); if(b){ b.setAttribute('aria-expanded','false'); } document.body.classList.remove('all-open'); document.removeEventListener('keydown',allKey); }
 
@@ -4623,7 +4632,7 @@ function applyRole(){
 }
 
 const NAV_PARENT={guide:'ready',reward:'manafidh',pubs:'manafidh',leave:'newreq',services:'newreq',forms:'newreq'};
-const SUBNAV=[[['newreq','تقديم طلب جديد','i-plus'],['track','طلباتي','i-list'],['leave','فحص الأهلية','i-check']],[['ready','جاهزية الترقية','i-up'],['guide','دليل الترقية','i-book']],[['manafidh','اختر مجلة لبحثك','i-journals'],['reward','حاسبة المكافآت','i-calc'],['pubs','الإنتاج العلمي','i-award']]];
+const SUBNAV=[[['newreq','قدّم طلبًا','i-plus'],['track','طلباتي','i-list'],['leave','فحص الأهلية','i-check']],[['ready','جاهزية الترقية','i-up'],['guide','دليل الترقية','i-book']],[['manafidh','اختر مجلة لبحثك','i-journals'],['reward','حاسبة المكافآت','i-calc'],['pubs','الإنتاج العلمي','i-award']]];
 function subnavMark(p){ document.querySelectorAll('.subnav').forEach(e=>e.remove()); const g=SUBNAV.find(g=>g.some(x=>x[0]===p)); if(!g) return; const sec=$('#p-'+p); if(!sec) return;
   const d=document.createElement('div'); d.className='subnav'; d.setAttribute('role','navigation');
   d.innerHTML=g.map(x=>`<a href="#${x[0]}" class="${x[0]===p?'on':''}"${x[0]===p?' aria-current="page"':''}><svg class="ico s"><use href="#${x[2]}"/></svg>${esc(L(x[1],(typeof EN!=='undefined'&&EN[x[1]])||x[1]))}</a>`).join('');
@@ -6391,7 +6400,7 @@ function fRulesHTML(x){ if(!x||!x.rules) return `<p>${L('قُدّم هذا ال�
 function fRulesBind(w){ w.querySelectorAll('details.rr').forEach(d=>d.addEventListener('toggle',()=>{ if(!d.open||d.dataset.done) return; d.dataset.done='1'; const b=d.querySelector('.rr-b');
  window.RT_API.rules(+d.dataset.rid).then(x=>{ b.innerHTML=fRulesHTML(x); }).catch(e=>{ delete d.dataset.done; b.textContent=e.message||L('تعذّر تحميل الأحكام.','Could not load the rules.'); }); })); }
 function renderForm(key){ const w=$('#fm-wrap'); if(!w) return; const def=FORMS[key];
- if(!def){ w.innerHTML='<div class="card">النموذج غير موجود. <a href="#newreq">عد إلى تقديم طلب جديد</a></div>'; return; }
+ if(!def){ w.innerHTML='<div class="card">النموذج غير موجود. <a href="#newreq">عد إلى «قدّم طلبًا»</a></div>'; return; }
  F_CUR=key; const S=fGet(key); fPrefill(key,S); if(S.step>=def.s.length) S.step=0; fPut(key,S);
  const st=def.s[S.step], last=S.step===def.s.length-1, sent=F_LOCK.includes(S.status), SM=fStepMiss(key,S), pct=fPct(key,S);
  const lock=sent?'disabled':'';
@@ -6412,7 +6421,7 @@ function renderForm(key){ const w=$('#fm-wrap'); if(!w) return; const def=FORMS[
   body=`${pubStep&&!sent?`<div class="card" style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="small" style="flex:1;min-width:200px">أدخلت بحوثك من قبل في «منشوراتي» أو «فحص الجاهزية»؟ استوردها هنا بدل كتابتها من جديد.</span><button class="btn sm" data-fimp="1">استيراد من منشوراتي</button></div>`:''}${key==='rpub'&&S.step===1&&S.jq?`<div class="callout" style="margin-top:12px">بيانات المجلة من قائمة المجلات: ${esc(S.jq.name)}${S.jq.rW||S.jq.rS?' · مؤهلة للمكافأة':' · غير مدرجة في قائمة المكافأة'}${S.jq.q?' · WoS Q'+esc(S.jq.q):''}${S.jq.qs?' · Scopus Q'+esc(S.jq.qs):''}</div>`:''}${st.warn?`<div class="callout r" style="margin-top:12px">${esc(st.warn)}</div>`:''}${st.hint?`<p class="hint" style="margin-top:10px">${esc(st.hint)}</p>`:''}${prog}
   ${flds.length?`<div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px">${esc(st.t)}</h3><div class="grid g3">${flds.map(fld).join('')}</div></div>`:''}
   ${(st.lists||[]).map(list).join('')}${(st.lists||[]).length?(st.f||[]).filter(x=>x[2]==='c').map(x=>`<div class="card" style="margin-top:12px">${fld(x)}</div>`).join(''):''}`; }
- w.innerHTML=`<div class="ph"><h2 style="display:flex;align-items:center;gap:10px">${fIcon(key)}${esc(def.t)}</h2><p><a href="#newreq">تقديم طلب جديد</a> / ${esc(def.t)} · <b>${esc(F_ST[S.status]||'مسودة')}</b>${['sent','fwd','cmt','council'].includes(S.status)?` منذ ${fAgo(fStAt(S))}`:''}${S.id?' · رقم الطلب '+esc(S.id)+' بتاريخ '+esc((S.sentAt||'').slice(0,10)):''} · مكتمل ${pct}%</p>${F_GUIDE[key]?`<p class="small" style="margin:4px 0 0"><a href="${fUrl(F_GUIDE[key][1])}" target="_blank" rel="noopener">إجراءات وضوابط شؤون المجلس العلمي (${esc(F_GUIDE[key][0])}) ←</a></p>`:''}</div>
+ w.innerHTML=`<div class="ph"><h2 style="display:flex;align-items:center;gap:10px">${fIcon(key)}${esc(def.t)}</h2><p><a href="#newreq">قدّم طلبًا</a> / ${esc(def.t)} · <b>${esc(F_ST[S.status]||'مسودة')}</b>${['sent','fwd','cmt','council'].includes(S.status)?` منذ ${fAgo(fStAt(S))}`:''}${S.id?' · رقم الطلب '+esc(S.id)+' بتاريخ '+esc((S.sentAt||'').slice(0,10)):''} · مكتمل ${pct}%</p>${F_GUIDE[key]?`<p class="small" style="margin:4px 0 0"><a href="${fUrl(F_GUIDE[key][1])}" target="_blank" rel="noopener">إجراءات وضوابط شؤون المجلس العلمي (${esc(F_GUIDE[key][0])}) ←</a></p>`:''}</div>
  ${demoBar()}${typeof vFormHead==='function'?vFormHead(key,S,pct):''}${S.status==='done'&&S.dec?`<div class="callout ${S.dec.res==='موافقة'?'':'r'}" style="margin-bottom:10px"><b>قرار المجلس العلمي:</b> ${esc(S.dec.res)}${S.dec.no?' · رقم القرار '+esc(S.dec.no):''} · بتاريخ ${esc(S.dec.date)}${S.dec.rec?`<div class="small" style="margin-top:4px">توصية اللجنة: ${esc(S.dec.rec)}</div>`:''} <button class="btn sm" data-fdec="1" style="margin-inline-start:8px">طباعة القرار</button>${window.RT_BOOT&&RT_BOOT.viewOnly?'':' <button class="btn g sm" data-fnew="1">بدء طلب جديد من النوع نفسه</button>'}</div>`:''}
  ${window.RT_BOOT&&RT_BOOT.viewOnly?`<div class="callout" style="margin-bottom:10px">عرض للقراءة فقط: طلب ${esc(RT_BOOT.viewOf||'')}.</div>`:''}
  ${key==='promo'&&!sent?fReadyBox():''}${S.status==='ret'&&S.note?`<div class="callout r" style="margin-bottom:10px"><b>ملحوظات الإعادة:</b> ${esc(S.note)}</div>`:''}
