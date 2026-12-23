@@ -4867,7 +4867,9 @@ function trPrint(i){ const r=TR[i], S=trState(r), v=trVerdict(r,S); const by={};
 
 /* الرئيسية: «طلبي الحالي» يأخذ من المعاملات */
 function renderHomeReq(){ const box=$('#home-req'); if(!box) return;
-  if(!(typeof ROLE!=='undefined'&&ROLE&&ROLE!=='fac')){ box.innerHTML=''; return; }
+  const own=!(typeof ROLE!=='undefined'&&ROLE&&ROLE!=='fac'), head=box.previousElementSibling;
+  if(head&&head.classList.contains('sec')) head.style.display=own?'none':''; /* لعضو هيئة التدريس تكفيه بطاقة «طلباتي» أعلى الصفحة */
+  if(own){ box.innerHTML=''; return; }
   const mine=trLive().filter(x=>TR_OPEN.includes(x.S.status));
   if(mine.length){ box.innerHTML=trLiveCard(mine[0],true).replace('</h3>',`</h3><button class="btn sm lnk" onclick="go('track')">${L('كل طلباتي','All my requests')}</button>`); return; }
   const i=TR.findIndex(r=>!r.out);
