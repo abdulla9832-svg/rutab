@@ -6270,7 +6270,8 @@ const F_STAGE={head:{st:['sent'],t:'الطلبات الواردة من أعضا�
 function fInbox(role){ const C=F_STAGE[role];
  if(window.RT_BOOT){ const L=(RT_BOOT.inbox||[]).filter(r=>C.st.includes(r.status)&&FORMS[r.form_key]);
   const lab={fwd:'الموافقة والرفع إلى عميد الكلية',cmt:'الموافقة والرفع إلى المجلس العلمي',council:'رفع توصية اللجنة إلى المجلس العلمي',ret:'إعادة لاستكمال النواقص'};
-  const bt=r=>(r.moves||[]).map(to=>to==='done'?`<span class="v-pill">مُدرج في جدول أعمال الجلسة</span> <a class="btn g sm" href="#admin" onclick="event.preventDefault();goAdm('sess')">فتح الجلسة</a>`:`<button class="btn ${to==='ret'?'g':''} sm" onclick="fAct(${r.id},'${to}')">${lab[to]}</button>`).join(' ');
+  const bt=r=>{ const m=r.moves||[], ses=m.some(to=>['mins','done','univ'].includes(to));
+   return (ses?[`<span class="v-pill">${r.status==='mins'?'يُعتمد محضره من جلسة المجلس':'مُدرج في جدول أعمال الجلسة'}</span> <a class="btn g sm" href="#admin" onclick="event.preventDefault();goAdm('sess')">فتح الجلسة</a>`]:[]).concat(m.filter(to=>lab[to]).map(to=>`<button class="btn ${to==='ret'?'g':''} sm" onclick="fAct(${r.id},'${to}')">${lab[to]}</button>`)).join(' '); };
   const rows=L.map(r=>`<tr><td>${esc(FORMS[r.form_key].t)}<div class="small muted">${esc(r.number||'')} · ${esc(r.sent_at||'')}</div>${demoTag()}</td><td>${esc(r.name)}<div class="small muted">${esc(r.department||'')}</div></td><td>${esc(F_ST[r.status])}</td><td>${bt(r)} <a class="small" href="${RT_BOOT.viewUrl?RT_BOOT.viewUrl(r.id):RT_BOOT.base+'/requests/'+r.id}" target="_blank" rel="noopener">عرض الطلب</a></td></tr>`).join('');
   return `<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 6px">${C.t}</h3>${L.length?`<div style="overflow-x:auto"><table class="t"><tr><th>الطلب</th><th>مقدم الطلب</th><th>الحالة</th><th></th></tr>${rows}</table></div>`:'<p class="hint">لا توجد طلبات في هذه المرحلة.</p>'}</div>`; }
  const A=fAll(); const ks=Object.keys(A).filter(k=>FORMS[k]&&C.st.includes(A[k].status));
@@ -6719,7 +6720,7 @@ window.fWithdraw=function(key){ let A={}; try{ A=fAll(); }catch(e){} const S=A[k
  if(window.RT_BOOT){ if(!RT_BOOT.act||!S.rid){ alert('تعذّر سحب الطلب الآن.'); return; } if(RT_BOOT.act(S.rid,{to:'draft',note:n})) location.reload(); return; }
  const d=new Date().toISOString().slice(0,10); S.status='draft'; (S.log=S.log||[]).push([d,'سحبه صاحبه قبل اعتماد رئيس القسم'+(n?': '+n:'')+'، وعاد مسودة']); A[key]=S; fSaveAll(A);
  if(typeof toast==='function') toast('سُحب الطلب وعاد إلى مسوداتك، فعدّله وارفعه متى شئت.'); location.hash='#f-'+key; window.dispatchEvent(new HashChangeEvent('hashchange')); };
-(function(){ const o=vFormHead; vFormHead=function(key,S,pct){ return o(key,S,pct)+(S.status==='sent'?`<div class="callout" style="margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:200px">طلبك لدى رئيس القسم ولم يُعتمد بعد، فيمكنك سحبه وتعديله ثم رفعه من جديد.</span><button class="btn g sm" onclick="fWithdraw('${key}')">سحب الطلب</button></div>`:''); }; })();
+(function(){ const o=vFormHead; vFormHead=function(key,S,pct){ return o(key,S,pct)+(S.status==='sent'&&!(window.RT_BOOT&&RT_BOOT.viewOnly&&RT_BOOT.viewOf!==(RT_BOOT.user||{}).name)?`<div class="callout" style="margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:200px">طلبك لدى رئيس القسم ولم يُعتمد بعد، فيمكنك سحبه وتعديله ثم رفعه من جديد.</span><button class="btn g sm" onclick="fWithdraw('${key}')">سحب الطلب</button></div>`:''); }; })();
 
 /* ================== توصية اللجنة المختصة، وجدول اجتماع اللجان يوم الاثنين ================== */
 function vNextDow(dow){ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+((dow-d.getDay()+7)%7)); return d; }
