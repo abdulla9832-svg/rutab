@@ -719,7 +719,7 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
   <div class="facts">
    <div class="fact"><b>16</b><span>طلبًا رسميًا للمجلس العلمي</span><span class="hint">إلكترونيًا من التقديم إلى القرار</span></div>
    <div class="fact"><b id="jcount">—</b><span>مجلة في قوائم الجامعة</span><span class="hint" id="jhint">بيانات توضيحية</span></div>
-   <div class="fact"><b>15</b><span>شرطًا يُفحص آليًّا للترقية</span></div>
+   <div class="fact"><b>آلي</b><span>فحص شروط الترقية بحسب رتبتك ومسارك</span></div>
    <div class="fact"><b>6</b><span>مراحل اعتماد واضحة</span></div>
   </div>
  </div>
@@ -3546,7 +3546,7 @@ function renderSessAgenda(){ const rows=sAgendaRows();
  <tr><td>1</td><td><b>${L('المصادقة على محضر الجلسة السابقة','Approval of the previous minutes')}</b></td><td>${L('الأمانة','Secretariat')}</td><td>—</td></tr>
  <tr><td>2</td><td><b>${L('متابعة تنفيذ قرارات الجلسة السابقة','Follow-up on previous decisions')}</b></td><td>${L('الأمانة','Secretariat')}</td><td>—</td></tr>
  ${rows.map(r=>r.g?`<tr class="grow"><td colspan="4">${L(r.g,SK[SESS_ITEMS.find(i=>SK[i.k].g===r.g).k].en)}</td></tr>`:r.x?`<tr><td>${r.n}</td><td><b>${L(r.x,'Any other business')}</b></td><td>—</td><td>—</td></tr>`:
-  `<tr><td>${r.n}</td><td><b>${esc(SK[r.i.k].subj(r.i))}</b><span class="hint">${r.i.id} · ${esc(SK[r.i.k].ref)}${r.i.note?` · ${esc(r.i.note)}`:''}${r.i.votes?` · ${L('المحكّمون:','Referees:')} ${r.i.votes.filter(Boolean).length} ${L('موافقة من 3','of 3 in favour')}`:''}</span>${demoTag()}</td><td>${L('قسم','Dept. of')} ${esc(r.i.dept)}<span class="hint">${L('كلية','College of')} ${esc(r.i.col)}</span></td>
+  `<tr><td>${r.n}</td><td><b>${esc(SK[r.i.k].subj(r.i))}</b><span class="hint">${r.i.id} · ${esc(SK[r.i.k].ref)}${r.i.note?` · ${esc(r.i.note)}`:''}${r.i.votes?` · ${L('المحكّمون:','Referees:')} ${r.i.votes.filter(Boolean).length} ${L('موافقة من 3','of 3 in favour')}`:''}</span>${demoTag()}</td><td>${L('قسم','Dept. of')} ${esc(r.i.dept)}${r.i.col?`<span class="hint">${L('كلية','College of')} ${esc(r.i.col)}</span>`:''}</td>
   <td><div class="sess-path">${SESS_STAGES.map((s,k)=>r.i.st[k]?`<span title="${r.i.st[k]} ${L('يومًا','days')}">${ICK('ok')}${L(s,s)}</span>`:'').join('')}</div><span class="hint">${L(`${durTxt(sTot(r.i))} حتى الجلسة`,`${sTot(r.i)} days to session`)}</span></td></tr>`).join('')}
  </table></div><span class="hint">${L('تُدرج الطلبات المكتملة فقط بعد فحص الأمانة؛ وما ينقصه مرفق يظهر في التقرير المرئي ولا يُدرج. الرتب والمدد وأرقام الطلبات توضيحية.','Only complete requests are listed after the Secretariat check; incomplete ones appear in the visual report. Sample data.')}</span></div>`; }
 
@@ -3554,7 +3554,7 @@ function renderSessAgenda(){ const rows=sAgendaRows();
 function sBars(pairs,max,col){ return pairs.map(([t,v])=>`<div class="sbar"><span class="sl">${esc(t)}</span><span class="strk"><i style="width:${max?v/max*100:0}%;background:${col||'var(--plum)'}"></i></span><b>${v}</b></div>`).join(''); }
 function sReportInner(){ const I=SESS_ITEMS, held=sHeld();
  const byG=SESS_GROUPS.map(g=>[g,I.filter(i=>SK[i.k].g===g).length]).filter(x=>x[1]);
- const cols=[...new Set(I.map(i=>i.col))].map(c=>[c,I.filter(i=>i.col===c).length]).sort((a,b)=>b[1]-a[1]);
+ const cols=[...new Set(I.map(i=>i.col).filter(Boolean))].map(c=>[c,I.filter(i=>i.col===c).length]).sort((a,b)=>b[1]-a[1]);
  const avg=Math.round(I.reduce((a,i)=>a+sTot(i),0)/I.length); const long=I.filter(i=>sTot(i)>60);
  const promo=I.filter(i=>i.votes);
  const mx=Math.max(...I.map(sTot));
