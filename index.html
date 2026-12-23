@@ -2471,12 +2471,12 @@ async function idxLoad(){
  if(!IDX.on||!window.RT.token()) return;
  try{ const r=await idxCall('rt_idx_flags'); IDX.sources=r.sources||{}; IDX.alerts=r.alerts||[]; IDX.mail=!!r.mail; IDX.flags=new Map();
   (r.flags||[]).forEach(f=>{ (f.keys||[]).forEach(k=>IDX.flags.set(k,f.idx)); if(f.name) IDX.flags.set(String(f.name).toLowerCase(),f.idx); });
-  IDX.ready=true; idxAlertsBox(); if(typeof JF_R!=='undefined'&&JF_R) jfResults(); if(typeof renderPplan==='function'&&document.querySelector('#p-pplan.on')) renderPplan();
+  IDX.ready=true; idxAlertsBox(); if(typeof vMyField==='function'&&document.querySelector('#p-manafidh.on')) vMyField(); if(typeof JF_R!=='undefined'&&JF_R) jfResults(); if(typeof renderPplan==='function'&&document.querySelector('#p-pplan.on')) renderPplan();
  }catch(e){ IDX.err=true; }
 }
 if(IDX.on){
  const st=document.createElement('style');
- st.textContent='.idx:empty{display:none}.idx{margin:8px 0}.idx-r{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:start;padding:5px 0;border-top:1px dashed var(--line);font-size:.86rem}.idx-r .hint{display:block;margin:2px 0 0}.idx-past .hint,.idx-mini .hint{display:block;margin:2px 0}.idx-warn{background:var(--fail-soft);border:1px solid #EED0D0;color:var(--fail);border-radius:10px;padding:8px 10px;margin:4px 0 6px;font-size:.88rem}.idx-fresh{margin:6px 0 0;font-size:.84rem;color:var(--warn)}.idx-full{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.idx-check{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.idx-check h4,.idx-full h4{margin:0 0 4px}.idx-a{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:5px 0;border-top:1px dashed var(--line)}table .idx-r{grid-template-columns:1fr;gap:2px}';
+ st.textContent='#t-check .idx-r{grid-template-columns:1fr;gap:2px}.idx:empty{display:none}.idx{margin:8px 0}.idx-r{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:start;padding:5px 0;border-top:1px dashed var(--line);font-size:.86rem}.idx-r .hint{display:block;margin:2px 0 0}.idx-past .hint,.idx-mini .hint{display:block;margin:2px 0}.idx-warn{background:var(--fail-soft);border:1px solid #EED0D0;color:var(--fail);border-radius:10px;padding:8px 10px;margin:4px 0 6px;font-size:.88rem}.idx-fresh{margin:6px 0 0;font-size:.84rem;color:var(--warn)}.idx-full{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.idx-check{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.idx-check h4,.idx-full h4{margin:0 0 4px}.idx-a{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:5px 0;border-top:1px dashed var(--line)}table .idx-r{grid-template-columns:1fr;gap:2px}';
  document.head.appendChild(st);
  new MutationObserver(idxSoon).observe(document.documentElement,{childList:true,subtree:true});
  setTimeout(idxLoad,400);
@@ -2487,7 +2487,7 @@ if(IDX.on){
 const NAME_IDX=new Map(); // اسم المجلة (بأحرف صغيرة) ← المجلة
 function rebuildNameIdx(){ NAME_IDX.clear(); for(const j of JOURNALS) NAME_IDX.set(j.name.toLowerCase().trim(),j); }
 const byName=n=>NAME_IDX.get(String(n||'').toLowerCase().trim());
-function similarOf(j,k=6){ return JOURNALS.filter(x=>x.id!==j.id).map(x=>{ let c=0; for(const t in j._vec) if(x._vec[t]) c+=j._vec[t]*x._vec[t]; return {x,c}; }).filter(o=>o.c>0.3).sort((a,b)=>b.c-a.c||((b.x.cs||0)-(a.x.cs||0))).slice(0,k); }
+function similarOf(j,k=6){ return JOURNALS.filter(x=>x.id!==j.id&&!(typeof idxStopped==='function'&&idxStopped(x))).map(x=>{ let c=0; for(const t in j._vec) if(x._vec[t]) c+=j._vec[t]*x._vec[t]; return {x,c}; }).filter(o=>o.c>0.3).sort((a,b)=>b.c-a.c||((b.x.cs||0)-(a.x.cs||0))).slice(0,k); }
 async function openJournal(id){
  const j=byId(id); if(!j) return;
  const sims=similarOf(j);
@@ -4777,10 +4777,13 @@ function vMoney(sel,what){ const box=$(sel); if(!box||box.querySelector('.vwrap'
   PS_LAST[sel]={title:L('ملخص المكافأة التقديرية','Estimated reward summary'),v,facts:got.map(x=>[x.n,x.b]),table:{title:L('بنود الحساب','Calculation items'),head:[L('الحالة','Status'),L('البند','Item')],rows:cards.flatMap(c=>psRows(c))}}; }
 function vJC(){ const box=$('#t-check'); if(!box||!JC.name) return; const res=[...box.querySelectorAll('.card')].find(c=>{ const h=c.querySelector('h3'); return h&&h.textContent.trim()===L('النتيجة','Result'); }); if(!res||res.querySelector('.vwrap')) return;
   const j=byName(JC.name); let v;
-  if(j&&j.approved!==false) v={k:'ok',t:L('معتمدة لترقيتك','Approved for your promotion'),d:L(`في قوائم المجلس العلمي${j.q?' · '+j.q:''}. وأجب عن الأسئلة لتتحقق من موثوقيتها.`,`On the Council's lists${j.q?' · '+j.q:''}.`),needs:[]};
+  const stop=j&&typeof idxStopped==='function'&&idxStopped(j);
+  if(j&&j.approved!==false&&stop) v={k:'mid',t:L('في قوائم الجامعة، لكن تغطيتها توقفت: تحقق قبل الإرسال','On the University lists, but coverage has stopped: check before submitting'),d:L(`مدرجة في قوائم المجلس العلمي${j.q?' · '+j.q:''}. وإدراجها فيها لا يعني استمرار فهرستها؛ راجع حالة الفهرسة أدناه.`,`On the Council's lists${j.q?' · '+j.q:''}. Listing there does not mean it is still indexed; see the status below.`),needs:[]};
+  else if(j&&j.approved!==false) v={k:'ok',t:L('معتمدة لترقيتك','Approved for your promotion'),d:L(`في قوائم المجلس العلمي${j.q?' · '+j.q:''}. وأجب عن الأسئلة لتتحقق من موثوقيتها.`,`On the Council's lists${j.q?' · '+j.q:''}.`),needs:[]};
   else if(j) v={k:'no',t:L('غير معتمدة للترقية','Not approved for promotion'),d:L('المجلة في قوائم المجلس، لكنها غير معتمدة للترقية. ابحث عن بديل معتمد.','Listed, but not approved for promotion.'),needs:[]};
   else v={k:'no',t:L('ليست في قوائم المجلس المعتمدة','Not on the Council\u2019s approved lists'),d:L('لا تُحتسب للترقية ما لم يعتمدها المجلس. تحقق من الاسم أو ابحث عن بديل معتمد.','Not counted unless the Council approves it.'),needs:[]};
-  vInsert(res,v,res.querySelector('h3'),{key:'jc',title:L('ملخص فحص مجلة: ','Journal check: ')+JC.name}); }
+  vInsert(res,v,res.querySelector('h3'),{key:'jc',title:L('ملخص فحص مجلة: ','Journal check: ')+JC.name});
+  const w=res.querySelector('.vwrap'); if(j&&w&&typeof idxSlot==='function') w.insertAdjacentHTML('afterend',idxSlot(j,'check')); }
 
 /* ================== الملخص المطبوع ================== */
 function psDate(){ const d=new Date(); const g=`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
@@ -6939,7 +6942,7 @@ Object.assign(EN,{});
   const sel=`<select id="vmf-s" style="max-width:340px"><option value="">اختر تخصصك</option>${F.map(x=>`<option value="${x[0]}" ${x[0]===k?'selected':''}>${esc(x[1])}</option>`).join('')}</select>`;
   if(!f){ el.innerHTML=`<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><b style="color:var(--plum)">مجلات تخصصي</b><span class="small muted" style="flex:1;min-width:200px">اختر تخصصك، فترى عدد المجلات المعتمدة فيه لعام 2027، وأفضلها للترقية والمكافأة.</span>${sel}</div>`; }
   else { const L=JOURNALS.filter(f[2]), n=L.length, q1=L.filter(j=>best(j)===1).length, rw=L.filter(j=>code(j)).length, oa=L.filter(j=>j.oa).length;
-   const top=L.filter(j=>best(j)===1).sort((a,b)=>(code(a)||'Z').localeCompare(code(b)||'Z')||(b.cs||0)-(a.cs||0)).slice(0,8);
+   const top=L.filter(j=>best(j)===1&&!(typeof idxStopped==='function'&&idxStopped(j))).sort((a,b)=>(code(a)||'Z').localeCompare(code(b)||'Z')||(b.cs||0)-(a.cs||0)).slice(0,8);
    el.innerHTML=`<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><b style="color:var(--plum);font-size:1.05rem">مجلات تخصصي: ${esc(f[1])}</b><span style="flex:1"></span>${sel}</div>
     <div class="v-nums" style="margin-bottom:12px"><div class="v-num"><b>${fmtN0(n)}</b><span>مجلة معتمدة</span></div><div class="v-num"><b>${n?Math.round(q1/n*100):0}%</b><span>في الربع الأول Q1</span></div><div class="v-num k"><b>${fmtN0(rw)}</b><span>لها مكافأة نشر</span></div><div class="v-num"><b>${fmtN0(oa)}</b><span>مفتوحة الوصول</span></div></div>
     <div class="small muted" style="margin-bottom:6px">من أفضل مجلات تخصصك: الربع الأول، وما له مكافأة أولًا</div>
