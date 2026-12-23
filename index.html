@@ -2556,7 +2556,7 @@ async function loadKPI(force=false){
   const rows=groups.map(g=>{ const sid=g.key.split('/').pop(); const is=srcIssn.get(sid)||[]; const j=is.map(x=>idx.get(x)).find(Boolean); return {name:g.key_display_name,n:g.count,j:j?{id:j.id,q:j.q,code:j.code,approved:j.approved!==false}:null}; });
   KPI={at:new Date().toISOString().slice(0,10),from:FROMK.slice(0,4),years:(yrs.group_by||[]).map(g=>[+g.key,g.count]).sort((a,b)=>a[0]-b[0]),fields:(fields.group_by||[]).slice(0,10).map(g=>[g.key_display_name,g.count]),rows};
   store.set('iau_kpi',KPI); renderKPI();
- }catch(e){ if(window.OA_OFF){ box.innerHTML=oaNoteBox(); return; } box.innerHTML=stErr(T('تعذّر جمع البيانات الآن'),T('تحقق من الاتصال بالإنترنت ثم أعد المحاولة. تظهر المؤشرات الحية بعد استضافة المنصة.'),'loadKPI(true)'); }
+ }catch(e){ if(window.OA_OFF){ box.innerHTML=oaNoteBox(); return; } box.innerHTML=stErr(T('تعذّر جمع البيانات الآن'),oaWhy(e)+' '+L('الأرقام التوضيحية أدناه لا تتأثر.','The illustrative figures below are unaffected.'),'loadKPI(true)'); }
 }
 function renderKPI(){
  const K=KPI, box=$('#kpi-real'); if(!K||!box) return;
