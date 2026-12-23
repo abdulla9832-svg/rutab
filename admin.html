@@ -60,6 +60,7 @@ function dash(){ call('rt_admin_stats').then(S=>{ ME=S.user; nav(); const b=S.by
   <div class="card"><h2>المجلات واللوائح</h2><div class="small" style="display:flex;justify-content:space-between"><span>كل المجلات</span><b>${S.journals.all.toLocaleString('en')}</b></div><div class="small" style="display:flex;justify-content:space-between"><span>المعتمدة</span><b>${S.journals.approved.toLocaleString('en')}</b></div><div class="small" style="display:flex;justify-content:space-between"><span>نصوص اللوائح</span><b>${S.regs}</b></div><p style="margin-bottom:0"><a class="btn g" href="#jr">إدارة المجلات</a></p></div>
  </div>
  <div class="card"><h2>آخر الطلبات تحديثًا</h2>${reqRows(S.recent)}<p style="margin-bottom:0"><a href="#req">كل الطلبات ←</a></p></div>`;
+ if(window.idxDashNote) idxDashNote();
 }).catch(x=>bad(x.message)); }
 function demoSet(add){ if(!add&&!confirm('حذف كل بيانات العرض وطلباتها نهائيًا؟')) return; call('rt_demo',{p_add:add}).then(()=>{ ok(add?'أُضيفت بيانات العرض.':'حُذفت بيانات العرض.'); dash(); }).catch(x=>bad(x.message)); }
 async function seedAll(j,r){ const m=$('#seedm'), b=$('#seedb'); b.disabled=true;
@@ -310,5 +311,5 @@ function codes(){ V.innerHTML=`<h1>رموز الدخول</h1><p class="muted sma
 call('rt_admin_stats').then(S=>{ ME=S.user; $('#who').textContent=ME.name+' · '+ME.roleName; if(!ME.isAdmin&&['regs','users','codes'].includes(TAB)) TAB='dash'; show(); })
  .catch(x=>{ if(/صلاحيتك/.test(x.message)) location.replace('index.html'); else bad(x.message); });
 </script>
-<script src="idx-admin.js?v=1"></script>
+<script src="idx-admin.js?v=2"></script>
 </body></html>

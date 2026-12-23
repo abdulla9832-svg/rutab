@@ -23,7 +23,8 @@
    const latest={}; P.batches.forEach(b=>{ if(b.state==='applied'&&!latest[b.source]) latest[b.source]=b.id; });
    V.innerHTML=`<h1>تحديث الفهرسة</h1>
     <p class="muted">لا يُنزَّل شيء آليًا: قوائم Web of Science تطلب حسابًا، وشروط Elsevier تمنع التنزيل الآلي. نزّل الملف الرسمي بنفسك ثم ارفعه هنا.</p>
-    <p class="small muted">المهمة اليومية (ترصد تقادم البيانات): ${P.job.scheduled?'مجدولة':'غير مجدولة'} · آخر تشغيل: ${P.job.last?new Date(P.job.last).toLocaleString('ar-SA-u-ca-gregory-nu-latn'):'لم تعمل بعد'}</p>
+    <p class="small muted">المهمة اليومية (ترصد تقادم البيانات): ${P.job.scheduled?'مجدولة':'غير مجدولة'} · آخر تشغيل: ${P.job.last?new Date(P.job.last).toLocaleString('ar-SA-u-ca-gregory-nu-latn'):'لم تعمل بعد'}${P.job.run_status?` · نتيجة آخر تشغيل: ${P.job.run_status==='succeeded'?'نجح':P.job.run_status==='failed'?'فشل':e(P.job.run_status)}`:''}</p>
+    ${P.job.run_error?`<div class="err">خطأ المهمة اليومية: <bdi dir="ltr">${e(P.job.run_error)}</bdi></div>`:''}
     <div class="grid g2">${P.sources.map(card).join('')}</div>
     <div class="card"><h2>رفع ملف رسمي</h2>
      <div class="grid g2"><div><label>المصدر</label><select id="ix-src"><option value="scopus">Scopus</option><option value="wos">Web of Science</option></select></div>
@@ -140,6 +141,17 @@
    <div style="display:flex;gap:8px;margin-top:10px">${b.state==='preview'?`<button class="btn p" type="button" onclick="IDXA.apply()">اعتمد التحديث</button>`:''}<button class="btn" type="button" onclick="IDXA.discard()">ألغِ هذا الاستيراد</button></div></div>`;
   box.scrollIntoView({behavior:'smooth'});
  }
+ /* تنبيه في لوحة الإدارة: مهمة رفع يدوية أو خطأ لم يُعالج */
+ window.idxDashNote=function(){
+  call('rt_idx_panel').then(P=>{
+   const items=P.sources.filter(s=>s.stale||s.last_error).map(s=>`<li><b dir="ltr">${SRC[s.key]}</b>: ${!s.last_ver?'لم يُعتمد أي ملف بعد':s.stale?'البيانات تجاوزت مدة صلاحيتها (إصدار '+e(d(s.last_pub))+')':'فشلت آخر محاولة، وبقيت آخر نسخة صالحة'}${s.last_error?` · <span style="color:var(--fail)">${e(s.last_error)}</span>`:''}</li>`);
+   if(!P.job.scheduled) items.push('<li>المهمة اليومية غير مجدولة.</li>');
+   if(P.job.run_error) items.push('<li>فشل آخر تشغيل للمهمة اليومية.</li>');
+   if(!items.length||TAB!=='dash'||$('#idx-note')) return;
+   V.insertAdjacentHTML('afterbegin',`<div class="card" id="idx-note"><h2>تحديث الفهرسة يحتاج إجراء</h2><ul style="margin:0 0 10px">${items.join('')}</ul><a class="btn" href="#idx">افتح «تحديث الفهرسة»</a></div>`);
+  }).catch(()=>{});
+ };
+
  window.IDXA={
   upload,
   open:id=>call('rt_idx_preview',{p_batch:id}).then(show_).catch(x=>bad(x.message)),

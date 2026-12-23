@@ -2387,6 +2387,9 @@ const idxFlag=j=>{ for(const k of idxKeys(j)){ const f=IDX.flags.get(k)||IDX.fla
 const idxStop=s=>!!s&&(s.st==='discontinued'||s.st==='suspended');
 const idxStopped=j=>{ const f=idxFlag(j); return !!f&&(idxStop(f.scopus)||idxStop(f.wos)); };
 const idxDate=d=>d?String(d).slice(0,10):'';
+/* نص يسمّي القاعدة التي توقفت أو عُلّقت، حتى لا يوصف حال المجلة وصفًا إجماليًا */
+const idxBadText=j=>{ const f=idxFlag(j); return f?IDX_DB.filter(([k])=>idxStop(f[k])).map(([k,n])=>f[k].st==='suspended'?L(`الفهرسة معلّقة للمراجعة في ${n}`,`indexing is on hold in ${n}`):L(`توقفت التغطية في ${n}`,`coverage stopped in ${n}`)).join(L('، و',', and ')):''; };
+const idxTag=j=>idxStopped(j)?` <span class="tag na">${idxBadText(j)}</span>`:'';
 function idxPill(s){
  if(!s) return `<span class="tag">${L('لم يُتحقق من الحالة','Not verified')}</span>`;
  const old=s.stale?` <span class="tag wr">${L('البيانات تحتاج تحديثًا','Data needs updating')}</span>`:'';
@@ -2465,8 +2468,20 @@ function idxAlertsBox(){
 function idxOpen(k){ const j=jfByKey(k); if(!j){ toast(L('المجلة ليست في القوائم الحالية.','The journal is not in the current lists.')); return; } openJournal(j.id); }
 function idxSeen(){ idxCall('rt_idx_seen').then(()=>{ IDX.alerts.forEach(a=>a.read_at=a.read_at||new Date().toISOString()); idxAlertsBox(); }).catch(()=>toast('تعذّر الحفظ.')); }
 function idxMail(v){ idxCall('rt_state_set',{p_key:'idx_mail',p_value:!!v}).then(()=>{ IDX.mail=!!v; toast(v?'سترسل التنبيهات إلى بريدك وفق إعدادات الإرسال.':'أُوقف البريد.'); }).catch(()=>toast('تعذّر الحفظ.')); }
-/* «جاهز للإرسال» في أبحاثي: يُفحص ساعتها */
-function idxGuard(name){ const j=name?byName(name):null; if(!j) return; idxKeys(j).forEach(k=>IDX.cache.delete(k)); if(idxStopped(j)) toast(L('تنبيه: المجلة توقفت تغطيتها أو عُلّقت فهرستها. راجع حالتها قبل الإرسال.','Warning: coverage stopped or on hold. Check the journal before submitting.')); }
+/* «جاهز للإرسال» في أبحاثي: تُعرض حالة الفهرسة وحداثتها قبل نقل البحث، والقرار للباحث */
+function idxGuard(name,go){
+ const j=IDX.on&&name?byName(name):null;
+ if(!j){ go&&go(); return; }
+ idxKeys(j).forEach(k=>IDX.cache.delete(k));
+ $('#mbody').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 style="margin:0">${L('قبل نقل البحث إلى «جاهز للإرسال»','Before marking the paper ready')}</h3><button type="button" class="btn g sm" id="idx-g-x">${L('إلغاء','Cancel')}</button></div>
+  <p style="margin:8px 0 0" dir="auto"><b>${esc(j.name)}</b></p>${idxSlot(j,'check')}
+  <div class="acts" style="margin-top:12px"><button type="button" class="btn p sm" id="idx-g-ok" disabled>${L('اطّلعت، انقله إلى «جاهز للإرسال»','Seen it, mark as ready')}</button></div>`;
+ $('#modal').classList.add('on');
+ const ok=$('#idx-g-ok'), wait=setInterval(()=>{ if(!ok.isConnected){ clearInterval(wait); return; } if($('#mbody .idx[data-done]')){ ok.disabled=false; clearInterval(wait); } },150);
+ $('#idx-g-x').onclick=()=>$('#modal').classList.remove('on');
+ ok.onclick=()=>{ $('#modal').classList.remove('on'); go&&go(); };
+ idxSoon();
+}
 async function idxLoad(){
  if(!IDX.on||!window.RT.token()) return;
  try{ const r=await idxCall('rt_idx_flags'); IDX.sources=r.sources||{}; IDX.alerts=r.alerts||[]; IDX.mail=!!r.mail; IDX.flags=new Map();
@@ -2476,7 +2491,7 @@ async function idxLoad(){
 }
 if(IDX.on){
  const st=document.createElement('style');
- st.textContent='#t-check .idx-r{grid-template-columns:1fr;gap:2px}.idx:empty{display:none}.idx{margin:8px 0}.idx-r{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:start;padding:5px 0;border-top:1px dashed var(--line);font-size:.86rem}.idx-r .hint{display:block;margin:2px 0 0}.idx-past .hint,.idx-mini .hint{display:block;margin:2px 0}.idx-warn{background:var(--fail-soft);border:1px solid #EED0D0;color:var(--fail);border-radius:10px;padding:8px 10px;margin:4px 0 6px;font-size:.88rem}.idx-fresh{margin:6px 0 0;font-size:.84rem;color:var(--warn)}.idx-full{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.idx-check{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.idx-check h4,.idx-full h4{margin:0 0 4px}.idx-a{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:5px 0;border-top:1px dashed var(--line)}table .idx-r{grid-template-columns:1fr;gap:2px}';
+ st.textContent='#t-check .idx-r{grid-template-columns:1fr;gap:2px}.idx:empty{display:none}@media(max-width:600px){.idx .idx-r{grid-template-columns:1fr;gap:2px}}.idx{margin:8px 0}.idx-r{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:start;padding:5px 0;border-top:1px dashed var(--line);font-size:.86rem}.idx-r .hint{display:block;margin:2px 0 0}.idx-past .hint,.idx-mini .hint{display:block;margin:2px 0}.idx-warn{background:var(--fail-soft);border:1px solid #EED0D0;color:var(--fail);border-radius:10px;padding:8px 10px;margin:4px 0 6px;font-size:.88rem}.idx-fresh{margin:6px 0 0;font-size:.84rem;color:var(--warn)}.idx-full{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.idx-check{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.idx-check h4,.idx-full h4{margin:0 0 4px}.idx-a{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:5px 0;border-top:1px dashed var(--line)}table .idx-r{grid-template-columns:1fr;gap:2px}';
  document.head.appendChild(st);
  new MutationObserver(idxSoon).observe(document.documentElement,{childList:true,subtree:true});
  setTimeout(idxLoad,400);
@@ -2487,10 +2502,10 @@ if(IDX.on){
 const NAME_IDX=new Map(); // اسم المجلة (بأحرف صغيرة) ← المجلة
 function rebuildNameIdx(){ NAME_IDX.clear(); for(const j of JOURNALS) NAME_IDX.set(j.name.toLowerCase().trim(),j); }
 const byName=n=>NAME_IDX.get(String(n||'').toLowerCase().trim());
-function similarOf(j,k=6){ return JOURNALS.filter(x=>x.id!==j.id&&!(typeof idxStopped==='function'&&idxStopped(x))).map(x=>{ let c=0; for(const t in j._vec) if(x._vec[t]) c+=j._vec[t]*x._vec[t]; return {x,c}; }).filter(o=>o.c>0.3).sort((a,b)=>b.c-a.c||((b.x.cs||0)-(a.x.cs||0))).slice(0,k); }
+function similarOf(j,k=6,all){ return JOURNALS.filter(x=>x.id!==j.id&&(all||typeof idxStopped!=='function'||IDX.show||!idxStopped(x))).map(x=>{ let c=0; for(const t in j._vec) if(x._vec[t]) c+=j._vec[t]*x._vec[t]; return {x,c}; }).filter(o=>o.c>0.3).sort((a,b)=>b.c-a.c||((b.x.cs||0)-(a.x.cs||0))).slice(0,k); }
 async function openJournal(id){
  const j=byId(id); if(!j) return;
- const sims=similarOf(j);
+ const sims=similarOf(j), hid=typeof idxStopped==='function'&&!IDX.show?similarOf(j,6,true).filter(o=>idxStopped(o.x)).length:0;
  $('#mbody').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h3 style="margin:0">${esc(j.name)}</h3><span class="hint" dir="ltr" style="text-align:start">${j.issn?'ISSN '+esc(j.issn):''}${j.eissn&&j.eissn!==j.issn?' · e-ISSN '+esc(j.eissn):''}${j.pub?' · '+esc(j.pub):''}</span></div><button class="btn g sm" onclick="$('#modal').classList.remove('on')">إغلاق</button></div>
   <div class="tags" style="margin-top:10px">${j.approved===false?'<span class="tag na">غير معتمدة للترقية</span>':'<span class="tag ap">معتمدة للترقية</span>'}${dbTags(j)}${j.award?(j.code?`<span class="tag aw">مكافأة التميز · فئة ${esc(catAr(j.code))}</span>`:'<span class="tag aw">مؤهلة لمكافأة التميز</span>'):''}${j.oa?'<span class="tag free">وصول مفتوح</span>':''}${prevTag(j)}</div>
   ${idxSlot(j,'full')}
@@ -2508,7 +2523,7 @@ async function openJournal(id){
   <div class="ib" id="jp-x" style="margin-top:10px"><h4>علامات تهمّك</h4><div class="sk"></div></div>
   <div class="ib" id="jp-top" style="margin-top:10px"><h4>أكثر بحوثها استشهادًا</h4><div class="sk"></div></div>
   <span class="hint" id="jp-at" data-issn="${esc(j.issn||'')}"></span>
-  ${sims.length?`<div class="ib" style="margin-top:10px"><h4>مجلات مشابهة</h4>${sims.map(o=>`<div style="padding:4px 0"><a href="javascript:void 0" onclick="openJournal('${o.x.id}')">${esc(o.x.name)}</a> ${dbTags(o.x)}${o.x.code?` <span class="tag aw">${esc(o.x.code)}</span>`:''} <span class="muted small">${Math.round(o.c*100)}%</span></div>`).join('')}</div>`:''}
+  ${sims.length||hid?`<div class="ib" style="margin-top:10px"><h4>مجلات مشابهة</h4>${sims.map(o=>`<div style="padding:4px 0"><a href="javascript:void 0" onclick="openJournal('${o.x.id}')">${esc(o.x.name)}</a> ${dbTags(o.x)}${o.x.code?` <span class="tag aw">${esc(o.x.code)}</span>`:''} <span class="muted small">${Math.round(o.c*100)}%</span>${typeof idxTag==='function'?idxTag(o.x):''}</div>`).join('')}${hid?`<span class="hint">أُخفيت ${hid} مجلة مشابهة توقفت تغطيتها أو عُلّقت. <button type="button" class="btn lnk sm" onclick="IDX.show=true;openJournal('${j.id}')">أظهرها</button></span>`:''}${typeof idxStopped==='function'&&IDX.show&&sims.some(o=>idxStopped(o.x))?`<span class="hint"><button type="button" class="btn lnk sm" onclick="IDX.show=false;openJournal('${j.id}')">أخفِ المتوقفة</button></span>`:''}</div>`:''}
   <div class="acts" style="margin-top:12px">${j.sid?`<a class="btn g sm" href="https://www.scopus.com/sourceid/${esc(j.sid)}" target="_blank" rel="noopener">صفحتها في Scopus</a>`:''}<span id="jp-home"></span>
    <button class="btn g sm" onclick="toggleSave('${j.id}',this)">${saved.has(j.id)?'<svg class="ico s"><use href="#i-bookmark-on"/></svg>محفوظة':'<svg class="ico s"><use href="#i-bookmark"/></svg>احفظ'}</button>
    <button class="btn g sm" onclick="useInReady('${j.id}')">استعملها في جاهزية الترقية</button></div>`;
@@ -3891,14 +3906,14 @@ function renderReview(){ const box=$('#t-review'); if(!box) return; rvSave();
   :stEmpty(L('ابدأ بإضافة بحثك الأول','Add your first paper'),L('أضف بحوثك المرسلة إلى المجلات لتتابع حالتها ومددها وأثرها في ترقيتك.','No papers yet. Add your submitted papers to track their status, timing and effect on your promotion.'))}`;
  const ji=$('#rv-journal'); ji.addEventListener('input',()=>{ const v=ji.value.toLowerCase().trim(); if(v.length<2){ $('#rvlist').innerHTML=''; return; } const out=[]; for(const j of JOURNALS){ if(j.name.toLowerCase().includes(v)) out.push(j.name); if(out.length>=30) break; } $('#rvlist').innerHTML=out.map(x=>`<option value="${esc(x)}">`).join(''); });
  $('#rv-sub').value=new Date().toISOString().slice(0,10);
- $('#rv-add').onclick=()=>{ const title=$('#rv-title').value.trim(); if(!title){ toast(T('اكتب عنوان البحث.')); return; } RV.unshift({title,journal:ji.value.trim(),auth:$('#rv-auth').value,st:$('#rv-st').value,sub:$('#rv-sub').value,due:$('#rv-due').value}); renderReview(); };
+ $('#rv-add').onclick=()=>{ const title=$('#rv-title').value.trim(); if(!title){ toast(T('اكتب عنوان البحث.')); return; } const it={title,journal:ji.value.trim(),auth:$('#rv-auth').value,st:$('#rv-st').value,sub:$('#rv-sub').value,due:$('#rv-due').value}; const add=()=>{ RV.unshift(it); renderReview(); }; if(it.st==='ready') idxGuard(it.journal,add); else add(); };
  const s=$('#rv-sample'); if(s) s.onclick=()=>{ const ago=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10), ahead=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
   const pick=re=>{ const j=JOURNALS.find(j=>re.test(j.name)&&j.approved!==false); return j?j.name:''; };
   RV=[{title:'أثر المقاصد في ترجيح الأقوال في المعاملات المالية المعاصرة',journal:pick(/Islamic Law and Society/i),auth:'solo',st:'rev',sub:ago(125)},
    {title:'الحوكمة الشرعية في المصارف الإسلامية: دراسة مقارنة',journal:pick(/ISRA International/i),auth:'two_first',st:'mod',sub:ago(160),due:ahead(10)},
    {title:'قاعدة سد الذرائع وتطبيقاتها في التمويل الإسلامي',journal:pick(/Journal of Islamic Accounting/i),auth:'solo',st:'acc',sub:ago(240)},
    {title:'منهج القرافي في التفريق بين الفتوى والحكم',journal:pick(/^Journal of Islamic Studies/i),auth:'many_lead',st:'rej',sub:ago(200)}]; renderReview(); };
- $$('.rv-sel').forEach(e=>e.onchange=()=>{ const x=RV[+e.dataset.i]; x.st=e.value; x.upd=new Date().toISOString().slice(0,10); if(x.st==='ready') idxGuard(x.journal); renderReview(); });
+ $$('.rv-sel').forEach(e=>e.onchange=()=>{ const x=RV[+e.dataset.i], v=e.value; const go=()=>{ x.st=v; x.upd=new Date().toISOString().slice(0,10); renderReview(); }; if(v==='ready'&&x.st!=='ready'){ e.value=x.st; idxGuard(x.journal,go); } else go(); });
  $$('.rv-due').forEach(e=>e.onchange=()=>{ RV[+e.dataset.i].due=e.value; renderReview(); });
  $$('.rv-pf').forEach(e=>e.onchange=()=>{ RV[+e.dataset.i][e.dataset.k]=e.value; renderReview(); }); }
 function rvStepCls(cur,s){ const seq=['sub','rev','mod','acc','pub']; const c={ready:-1,sub:0,rev:1,resub:1,mod:2,acc:3,pub:4,rej:-2}[cur]; const k=seq.indexOf(s);
@@ -4778,7 +4793,7 @@ function vMoney(sel,what){ const box=$(sel); if(!box||box.querySelector('.vwrap'
 function vJC(){ const box=$('#t-check'); if(!box||!JC.name) return; const res=[...box.querySelectorAll('.card')].find(c=>{ const h=c.querySelector('h3'); return h&&h.textContent.trim()===L('النتيجة','Result'); }); if(!res||res.querySelector('.vwrap')) return;
   const j=byName(JC.name); let v;
   const stop=j&&typeof idxStopped==='function'&&idxStopped(j);
-  if(j&&j.approved!==false&&stop) v={k:'mid',t:L('في قوائم الجامعة، لكن تغطيتها توقفت: تحقق قبل الإرسال','On the University lists, but coverage has stopped: check before submitting'),d:L(`مدرجة في قوائم المجلس العلمي${j.q?' · '+j.q:''}. وإدراجها فيها لا يعني استمرار فهرستها؛ راجع حالة الفهرسة أدناه.`,`On the Council's lists${j.q?' · '+j.q:''}. Listing there does not mean it is still indexed; see the status below.`),needs:[]};
+  if(j&&j.approved!==false&&stop) v={k:'mid',t:L(`في قوائم الجامعة، لكن ${idxBadText(j)}: تحقق قبل الإرسال`,'On the University lists, but coverage has stopped: check before submitting'),d:L(`مدرجة في قوائم المجلس العلمي${j.q?' · '+j.q:''}. وإدراجها فيها لا يعني استمرار فهرستها؛ راجع حالة الفهرسة أدناه.`,`On the Council's lists${j.q?' · '+j.q:''}. Listing there does not mean it is still indexed; see the status below.`),needs:[]};
   else if(j&&j.approved!==false) v={k:'ok',t:L('معتمدة لترقيتك','Approved for your promotion'),d:L(`في قوائم المجلس العلمي${j.q?' · '+j.q:''}. وأجب عن الأسئلة لتتحقق من موثوقيتها.`,`On the Council's lists${j.q?' · '+j.q:''}.`),needs:[]};
   else if(j) v={k:'no',t:L('غير معتمدة للترقية','Not approved for promotion'),d:L('المجلة في قوائم المجلس، لكنها غير معتمدة للترقية. ابحث عن بديل معتمد.','Listed, but not approved for promotion.'),needs:[]};
   else v={k:'no',t:L('ليست في قوائم المجلس المعتمدة','Not on the Council\u2019s approved lists'),d:L('لا تُحتسب للترقية ما لم يعتمدها المجلس. تحقق من الاسم أو ابحث عن بديل معتمد.','Not counted unless the Council approves it.'),needs:[]};
@@ -6942,13 +6957,14 @@ Object.assign(EN,{});
   const sel=`<select id="vmf-s" style="max-width:340px"><option value="">اختر تخصصك</option>${F.map(x=>`<option value="${x[0]}" ${x[0]===k?'selected':''}>${esc(x[1])}</option>`).join('')}</select>`;
   if(!f){ el.innerHTML=`<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><b style="color:var(--plum)">مجلات تخصصي</b><span class="small muted" style="flex:1;min-width:200px">اختر تخصصك، فترى عدد المجلات المعتمدة فيه لعام 2027، وأفضلها للترقية والمكافأة.</span>${sel}</div>`; }
   else { const L=JOURNALS.filter(f[2]), n=L.length, q1=L.filter(j=>best(j)===1).length, rw=L.filter(j=>code(j)).length, oa=L.filter(j=>j.oa).length;
-   const top=L.filter(j=>best(j)===1&&!(typeof idxStopped==='function'&&idxStopped(j))).sort((a,b)=>(code(a)||'Z').localeCompare(code(b)||'Z')||(b.cs||0)-(a.cs||0)).slice(0,8);
+   const q1s=L.filter(j=>best(j)===1).sort((a,b)=>(code(a)||'Z').localeCompare(code(b)||'Z')||(b.cs||0)-(a.cs||0)), isOff=j=>typeof idxStopped==='function'&&idxStopped(j), off=q1s.filter(isOff), top=q1s.filter(j=>!isOff(j)).slice(0,8).concat(off.length&&IDX.show?off:[]);
    el.innerHTML=`<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><b style="color:var(--plum);font-size:1.05rem">مجلات تخصصي: ${esc(f[1])}</b><span style="flex:1"></span>${sel}</div>
     <div class="v-nums" style="margin-bottom:12px"><div class="v-num"><b>${fmtN0(n)}</b><span>مجلة معتمدة</span></div><div class="v-num"><b>${n?Math.round(q1/n*100):0}%</b><span>في الربع الأول Q1</span></div><div class="v-num k"><b>${fmtN0(rw)}</b><span>لها مكافأة نشر</span></div><div class="v-num"><b>${fmtN0(oa)}</b><span>مفتوحة الوصول</span></div></div>
     <div class="small muted" style="margin-bottom:6px">من أفضل مجلات تخصصك: الربع الأول، وما له مكافأة أولًا</div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px">${top.map(j=>`<button type="button" class="v-dr vmf-j" data-n="${esc(j.name)}" style="background:var(--paper);border:0;border-radius:10px;padding:8px 12px;text-align:start;font:inherit;cursor:pointer"><div><span dir="ltr" style="text-align:left">${esc(j.name)}</span><b style="color:var(--plum);white-space:nowrap">Q1${code(j)?' · '+code(j):''}</b></div></button>`).join('')}</div>`; }
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px">${top.map(j=>`<button type="button" class="v-dr vmf-j" data-n="${esc(j.name)}" style="background:var(--paper);border:0;border-radius:10px;padding:8px 12px;text-align:start;font:inherit;cursor:pointer"><div><span dir="ltr" style="text-align:left">${esc(j.name)}</span><b style="color:var(--plum);white-space:nowrap">Q1${code(j)?' · '+code(j):''}</b></div>${isOff(j)?idxTag(j):''}</button>`).join('')}</div>${off.length?`<div class="small muted" style="margin-top:8px">${IDX.show?`المتوقفة تظهر في آخر القائمة وعليها تنبيه.`:`أُخفيت ${off.length} من مجلات الربع الأول في تخصصك لتوقف تغطيتها أو تعليقها.`} <button type="button" class="btn lnk sm" id="vmf-off">${IDX.show?'أخفها':'أظهرها'}</button></div>`:''}`; }
   const s=$('#vmf-s'); if(s) s.onchange=()=>{ store.set('my_field',s.value); vMyField(); };
-  el.querySelectorAll('.vmf-j').forEach(b=>b.onclick=()=>{ const i=$('#qi'); if(i){ i.value=b.dataset.n; const g=$('#go'); if(g) g.click(); i.scrollIntoView({behavior:'smooth',block:'center'}); } }); };
+  const of=$('#vmf-off'); if(of) of.onclick=()=>{ IDX.show=!IDX.show; vMyField(); };
+  el.querySelectorAll('.vmf-j').forEach(b=>b.onclick=()=>{ const sj=byName(b.dataset.n); if(sj&&typeof idxStopped==='function'&&idxStopped(sj)){ openJournal(sj.id); return; } const i=$('#qi'); if(i){ i.value=b.dataset.n; const g=$('#go'); if(g) g.click(); i.scrollIntoView({behavior:'smooth',block:'center'}); } }); };
  const _rm=roleMark; roleMark=function(){ _rm(); const p=(location.hash||'#home').slice(1); if(p==='manafidh') setTimeout(()=>{ try{ vMyField(); }catch(e){} },60); };
 })();
 
@@ -7308,8 +7324,10 @@ window.ppReset=b=>{ if(!sure(b)) return; const s=S(); s.papers=[]; s.act=''; sav
 window.ppAdd=e=>{ e.preventDefault(); const f=e.target, s=S(), id='p'+Date.now().toString(36); DRAFT={}; s.papers.push({id,title:f.t.value.trim(),auth:f.a.value,st:f.st.value,kw:f.kw.value.trim(),ladder:[],cur:0,log:[[stN(f.st.value),today()]],chk:{},ct:{}}); s.act=id; save(s); TAB[id]=f.st.value==='sub'?'find':''; f.reset(); renderPplan(); toast_('أُضيف البحث'); return false; };
 window.ppDel=(id,b)=>{ if(!sure(b)) return; const s=S(); s.papers=s.papers.filter(p=>p.id!==id); if(s.act===id) s.act=''; save(s); renderPplan(); };
 const unready=x=>{ const w=readyItems().find(y=>y.pid===x.id&&y.src==='plan'); if(!w) return; wkDel(w); x.done=0; if(typeof evalReady==='function') try{ evalReady(); }catch(e){} };
-window.ppSetSt=(id,st)=>upd(id,x=>{ if(st==='sub') idxGuard((x.ladder||[])[x.cur||0]); if(st!=='acc') unready(x); if(st!=='rev') x.minor=0; x.st=st; (x.log=x.log||[]).push([stN(st),today()]); });
-window.ppAdv=id=>upd(id,x=>{ const i=Math.min(ST.length-1,stI(x.st)+1); x.st=ST[i][0]; if(x.st==='sub') idxGuard((x.ladder||[])[x.cur||0]); (x.log=x.log||[]).push([stN(x.st),today()]); TAB[id]=x.st==='sub'&&!(x.ladder||[]).length?'find':x.st==='write'?'check':''; });
+/* قبل «جاهز للإرسال» تُعرض حالة فهرسة المجلة المستهدفة، ولا تتغير حالة البحث إلا بتأكيد الباحث */
+const ppGate=(id,st,fn)=>{ const x=S().papers.find(p=>p.id===id); if(x&&st==='sub'&&x.st!=='sub'){ renderPplan(); idxGuard((x.ladder||[])[x.cur||0],fn); } else fn(); };
+window.ppSetSt=(id,st)=>ppGate(id,st,()=>upd(id,x=>{ if(st!=='acc') unready(x); if(st!=='rev') x.minor=0; x.st=st; (x.log=x.log||[]).push([stN(st),today()]); }));
+window.ppAdv=id=>{ const p=S().papers.find(p=>p.id===id); if(!p) return; const nxt=ST[Math.min(ST.length-1,stI(p.st)+1)][0]; ppGate(id,nxt,()=>upd(id,x=>{ const i=Math.min(ST.length-1,stI(x.st)+1); x.st=ST[i][0]; (x.log=x.log||[]).push([stN(x.st),today()]); TAB[id]=x.st==='sub'&&!(x.ladder||[]).length?'find':x.st==='write'?'check':''; })); };
 window.ppPin=(id,name)=>upd(id,x=>{ x.ladder=x.ladder||[]; const k=x.ladder.indexOf(name); if(k>=0){ x.ladder.splice(k,1); if((x.cur||0)>=x.ladder.length) x.cur=0; } else if(x.ladder.length<3) x.ladder.push(name); else toast_('السلّم ثلاث مجلات. احذف واحدة أولًا بالضغط على «في السلّم ✓»'); });
 window.ppChk=(id,k,v)=>{ const s=S(), x=s.papers.find(p=>p.id===id); if(!x) return; (x.chk=x.chk||{})[k]=v; save(s); renderPplan(); };
 window.ppCt=(id,k,v)=>{ const s=S(), x=s.papers.find(p=>p.id===id); if(!x) return; (x.ct=x.ct||{})[k]=v.trim(); save(s); };
@@ -8037,7 +8055,7 @@ function jfCard(x){
    <span class="tag jf-t${x.tier}">${jfTier(x)}</span></div>
   <p class="why">${jfWhy(x)}</p>
   <dl class="jfc-facts">
-   <div><dt>قائمة الترقية</dt><dd>${jfPromo(j)}</dd></div><div><dt>قائمة المكافأة</dt><dd>${jfReward(j)}</dd></div>
+   <div><dt>قائمة الترقية 2027</dt><dd>${jfPromo(j)}</dd></div><div><dt>قائمة المكافأة 2027</dt><dd>${jfReward(j)}</dd></div>
    <div><dt>لغة النشر</dt><dd>${jfLangText(x)}</dd></div><div><dt>نوع العمل</dt><dd>${jfTypeText(x)}</dd></div>
    <div><dt>رسوم النشر</dt><dd>${jfFeeText(x)}</dd></div><div><dt>الوصول المفتوح</dt><dd>${jfOaText(j)}</dd></div>
   </dl>
@@ -8144,7 +8162,7 @@ function openCmp(){
   ${row('الصلة بموضوعك',x=>x.tier==null?`<span class="muted">${L('ابحث أولًا','Search first')}</span>`:`${jfTier(x)}<span class="hint">${L(`${x.e.close.length} مطابقة · ${x.e.rel.length} جزئية`,`${x.e.close.length} matching · ${x.e.rel.length} partial`)}</span>`)}
   ${row('لغة النشر',jfLangText)}${row('نوع العمل',jfTypeText)}${row('رسوم النشر',jfFeeText)}${row('الوصول المفتوح',x=>jfOaText(x.j))}
   ${IDX.on?row(L('حالة الفهرسة','Indexing status'),x=>idxSlot(x.j,'cmp')):''}
-  ${row('قائمة الترقية',x=>jfPromo(x.j))}${row('قائمة المكافأة',x=>jfReward(x.j))}
+  ${row('قائمة الترقية 2027',x=>jfPromo(x.j))}${row('قائمة المكافأة 2027',x=>jfReward(x.j))}
   ${row('Scopus',x=>x.j.qS?qtag(x.j.qS):'—')}${row('Web of Science',x=>x.j.qW?qtag(x.j.qW):'—')}
   ${row('CiteScore',x=>x.j.cs||'غير متوفر')}${row('JIF',x=>x.j.jif||'غير متوفر')}
  </table></div>`;
