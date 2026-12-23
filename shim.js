@@ -15,6 +15,14 @@
  /* بلاغ «ترشيح غير مناسب» يصل إلى أمانة المجلس */
  window.RT_API={report:d=>RT.call('rt_journal_report',{p_token:tok,p:d}),
   rules:id=>RT.call('rt_request_rules',{p_token:tok,p_id:id}),
+  /* السجل الموحد ومسار طلب الترقية */
+  record:()=>RT.call('rt_record',{p_token:tok}),
+  requestRecord:id=>RT.call('rt_request_record',{p_token:tok,p_id:id}),
+  mark:d=>RT.call('rt_record_mark',Object.assign({p_token:tok},d)),
+  path:id=>RT.call('rt_request_path',{p_token:tok,p_id:id}),
+  stepSave:(id,step,p,name,b64)=>RT.call('rt_step_save',{p_token:tok,p_id:id,p_step:step,p:p,p_file_name:name,p_file_b64:b64}),
+  stepFile:id=>RT.call('rt_step_file',{p_token:tok,p_step_id:id}).then(d=>{ const bin=atob(d.b64), a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i);
+   const url=URL.createObjectURL(new Blob([a],{type:d.mime||'application/octet-stream'})), l=document.createElement('a'); l.href=url; l.download=d.name; document.body.appendChild(l); l.click(); setTimeout(()=>{URL.revokeObjectURL(url); l.remove();},1000); }),
   /* بيانات النشر العالمية تمر عبر وظيفة الخادم «scholar»؛ مفتاح المصدر لا يصل إلى المتصفح */
   scholar:body=>fetch(window.RT_CFG.url+'/functions/v1/scholar',{method:'POST',headers:{'Content-Type':'application/json',apikey:window.RT_CFG.key},body:JSON.stringify(Object.assign({token:tok},body))})
    .then(r=>r.json()).then(x=>{ if(x&&x.kind==='auth') RT.expired(); return x; })};
