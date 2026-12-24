@@ -8707,7 +8707,7 @@ const jfSave=()=>store.set('jf_form',JF);
 const JF_LANGS={ar:'العربية',en:'الإنجليزية',fr:'الفرنسية',tr:'التركية',id:'الإندونيسية',ms:'الملايوية',fa:'الفارسية'};
 const JF_GOALS={promo:'الترقية',reward:'مكافأة النشر',both:'الترقية ومكافأة النشر',explore:'الاستكشاف العلمي'};
 const JF_LANGS_EN={ar:'Arabic',en:'English',fr:'French',tr:'Turkish',id:'Indonesian',ms:'Malay',fa:'Persian'};
-const jfLn=k=>L(JF_LANGS[k]||k,JF_LANGS_EN[k]||k);
+const jfLn=k=>L(JF_LANGS[k]||(k==='es'?'الإسبانية':k),JF_LANGS_EN[k]||(k==='es'?'Spanish':k));
 const JF_GOALS_EN={promo:'promotion',reward:'publication reward',both:'promotion and reward',explore:'exploration'};
 const JF_TIERS_EN={3:'Strong evidence',2:'Moderate evidence',1:'Limited evidence',0:'No published evidence'};
 const JF_TYPES_EN={original:'Original research',tahqiq:'Critical edition of a manuscript',review:'Review article',case:'Case study'};
@@ -8787,8 +8787,18 @@ Object.assign(JF_DOCS,{
  '1985-9899':{fee:jfFree('https://www.emerald.com/agjsr/pages/transparency-statement','page')},
  '0889-8731':{note:{v:'إعلان سابق للمجلة (2018) يذكر أن المقالات العربية يُنظر فيها، وصفحة الإرسال الحالية لا تحدد اللغة؛ راسلهم قبل الإرسال',url:'https://linguistlist.org/issues/29/982/',kind:'page'}},
 });
-/* مجلات قانون عامة ومجلات تربية (ومنها التربية الإسلامية): لا تظهر ضمن قائمة الدراسات الإسلامية */
-const JF_NOT_SHARIA=['2715-9698','1412-2723','2194-6558','2641-0044','2548-8457','1675-8110','2077-5504','1985-9899','0889-8731','2614-8013','2355-4339','1829-5746'];
+/* دفعة مجلات الآداب واللغة العربية */
+const jfIj='https://ijaes2011.net/index.php/IJAES/ProcessingCharge', jfQi='https://doaj.org/toc/2476-9304', jfTc='https://doaj.org/toc/2075-0943', jfJm='https://journals.yu.edu.jo/jjmll/ManuscriptSubmission.html';
+Object.assign(JF_DOCS,{
+ '1878-4631':jfL('ar,en,fr','https://alkindi.ideo-cairo.org/manifestation/135443','desc',{note:{v:'متخصصة في المخطوطات الإسلامية ودراسة النصوص؛ وبعض المواقع تذكر الإنجليزية وحدها، فراسلهم قبل الإرسال'}}),
+ '2355-1895':jfL('ar,en',jfQi,'doaj',{fee:jfFree(jfQi),note:{v:'دراسات إسلامية؛ ظهرت في نتائج البحث صفحة من موقعها بعنوان إعلانات قمار، فتأكد من سلامة الموقع قبل إدخال بياناتك'}}),
+ '2075-0943':jfL('en',jfTc,'doaj',{fee:jfFree(jfTc)}),
+ '1994-6953':jfL('en,fr,es',jfJm,'guide',{fee:jfFree('https://jjmll.yu.edu.jo/index.php/jjmll/PublicationEthics','page'),note:{v:'أي لغة أخرى، ومنها العربية، تحتاج موافقة هيئة التحرير',url:jfJm,kind:'guide'}}),
+ '0521-9744':jfL('en,fr','https://benjamins.com/catalog/babel/guidelines','guide',{note:{v:'إعلان للناشر (2016) يذكر أنها تقبل العربية أيضًا، والتعليمات الحالية تفضّل الإنجليزية أو الفرنسية؛ راسلهم قبل الإرسال',url:'https://linguistlist.org/issues/27/2668/',kind:'page'}}),
+ '1680-0982':{note:{v:'رسوم النشر 650 دينارًا أردنيًا للباحث غير العضو من دولة مرتفعة الدخل، في البحث الذي لا يزيد مؤلفوه على اثنين',url:jfIj,kind:'page'}},
+});
+/* مجلات قانون عامة ومجلات تربية ولغات (ومنها التربية الإسلامية): لا تظهر ضمن قائمة الدراسات الإسلامية */
+const JF_NOT_SHARIA=['2715-9698','1412-2723','2194-6558','2641-0044','2548-8457','1675-8110','2077-5504','1985-9899','0889-8731','2614-8013','2355-4339','1829-5746','1994-6953','0521-9744'];
 const jfClosed=j=>jfFv(j,'closed');
 const JF_FACTS=(()=>{ const c=(typeof COUNCIL_RAW!=='undefined'&&COUNCIL_RAW&&COUNCIL_RAW.facts)||{}, o={...c}; for(const k in JF_DOCS){ const d=JF_DOCS[k]; if(d.note&&!d.note.url&&d.lang) d.note={...d.note,url:d.lang.url,kind:d.lang.kind}; o[k]={...d,...(c[k]||{})}; } return o; })();
 JFC.setAlt((typeof COUNCIL_RAW!=='undefined'&&COUNCIL_RAW&&COUNCIL_RAW.alt)||{});
@@ -9032,18 +9042,21 @@ function jfOffSubject(j){
  const text=[P.title,P.en||'',...(P.concepts||[]).flatMap(c=>c.terms)].join(' ');
  const s=JF_SUBJ.find(([n,name,mine,fields])=>name.test(j.name)&&!mine.test(text)&&!fields.includes(P.field)); return s?(/educat/i.test(j.name)?'تعليم '+s[0]:s[0]):'';
 }
-/* مجلات تقبل لغة البحث بحسب موقعها، ولم يظهر فيها موضوعك: للشريعة، وللقانون والتربية بالعربية */
+/* مجلات تقبل لغة البحث بحسب مصدرها، ولم يظهر فيها موضوعك: للشريعة، وللقانون والتربية واللغة والأدب والتاريخ بالعربية */
 const jfEduJ=j=>/\beducation\b/i.test(j.subjects||'')||/educat|pendidikan|tarbiy|teaching/i.test(j.name);
+/* للآداب: لم نوثّق مجلة أدب أو لغة تقبل العربية، فلا نعرض إلا مجلة المخطوطات لبحوث المخطوطات والتحقيق */
+const jfArtsJ=j=>j.issn==='1878-4631'||j.eissn==='1878-4631';
 const jfLawJ=j=>/\blaw\b/i.test(j.subjects||'')||/\blaw\b|hukum/i.test(j.name);
 function jfDocList(have){
  const law=JF_P&&JF_P.field==='law'&&JF_P.lang==='ar', edu=JF_P&&JF_P.field==='edu'&&JF_P.lang==='ar';
- if(!JF_P||(JF_P.field!=='sharia'&&!law&&!edu)) return [];
+ const arts=JF_P&&JF_P.field==='arts'&&JF_P.lang==='ar'&&/مخطوط|دراسة وتحقيق|تحقيق (كتاب|نص|ديوان|رسالة)/.test(JF_P.title||'');
+ if(!JF_P||(JF_P.field!=='sharia'&&!law&&!edu&&!arts)) return [];
  const reward=JF_P.goal==='reward'||JF_P.goal==='both';
- const xs=Object.keys(JF_DOCS).filter(k=>law||edu||!JF_NOT_SHARIA.includes(k)).map(k=>jfByKey(k)).filter(j=>j&&(!law||jfLawJ(j))&&(!edu||jfEduJ(j))&&!have.has(j.id)&&(!reward||j.award)&&!jfFacts(j).closed&&String((jfFacts(j).lang||{}).v||'').split(',').includes(JF_P.lang));
+ const xs=Object.keys(JF_DOCS).filter(k=>law||edu||arts||!JF_NOT_SHARIA.includes(k)).map(k=>jfByKey(k)).filter(j=>j&&(!law||jfLawJ(j))&&(!edu||jfEduJ(j))&&(!arts||jfArtsJ(j))&&!have.has(j.id)&&(!reward||j.award)&&!jfFacts(j).closed&&String((jfFacts(j).lang||{}).v||'').split(',').includes(JF_P.lang));
  return jfFiltered(xs.map(j=>({j,tier:0,rel:0}))).map(x=>x.j);
 }
 function jfDocRows(list){
- return `<div class="card jf-docs"><p class="hint">${JF_P.field==='law'?L('مجلات قانون تقبل لغة بحثك بحسب المصدر المذكور لكل منها، ولم نرصد فيها موضوعك. أغلبها متخصص في القانون الإسلامي، فراجع نطاقها قبل الإرسال.','Law journals that accept your language according to the cited source, where we did not see your topic. Most focus on Islamic law, so check their scope first.'):JF_P.field==='edu'?L('مجلات تربوية تقبل لغة بحثك بحسب المصدر المذكور لكل منها، ولم نرصد فيها موضوعك. المتاح منها الآن في التربية الإسلامية والدراسات الإسلامية، فراجع نطاقها قبل الإرسال.','Education journals that accept your language according to the cited source, where we did not see your topic. Those available now focus on Islamic education and Islamic studies, so check their scope first.'):L('مجلات دراسات إسلامية تقبل لغة بحثك بحسب موقعها، ولم نرصد فيها موضوعك. راجع نطاقها قبل الإرسال.','Islamic studies journals that accept your language according to their websites, where we did not see your topic. Check their scope first.')}</p>${list.map(j=>{ const f=jfFacts(j), n=f.note?f.note.v:''; return `<div class="jf-row"><span><a href="javascript:void 0" onclick="openJournal('${j.id}')" dir="auto">${esc(j.name)}</a> <span class="muted small">${[j.q,j.award?L('مكافأة','reward'):'',n].filter(Boolean).map(esc).join(' · ')}</span></span><span class="jf-rowacts">${jfLink(f.lang.url,L('شرط اللغة','Language policy'),'btn g sm')}</span></div>`; }).join('')}</div>`;
+ return `<div class="card jf-docs"><p class="hint">${JF_P.field==='law'?L('مجلات قانون تقبل لغة بحثك بحسب المصدر المذكور لكل منها، ولم نرصد فيها موضوعك. أغلبها متخصص في القانون الإسلامي، فراجع نطاقها قبل الإرسال.','Law journals that accept your language according to the cited source, where we did not see your topic. Most focus on Islamic law, so check their scope first.'):JF_P.field==='edu'?L('مجلات تربوية تقبل لغة بحثك بحسب المصدر المذكور لكل منها، ولم نرصد فيها موضوعك. المتاح منها الآن في التربية الإسلامية والدراسات الإسلامية، فراجع نطاقها قبل الإرسال.','Education journals that accept your language according to the cited source, where we did not see your topic. Those available now focus on Islamic education and Islamic studies, so check their scope first.'):JF_P.field==='arts'?L('مجلة للمخطوطات ودراسة النصوص تقبل لغة بحثك بحسب المصدر المذكور، ولم نرصد فيها موضوعك، فراجع نطاقها قبل الإرسال.','A manuscripts and textual studies journal that accepts your language according to the cited source, where we did not see your topic. Check its scope first.'):L('مجلات دراسات إسلامية تقبل لغة بحثك بحسب موقعها، ولم نرصد فيها موضوعك. راجع نطاقها قبل الإرسال.','Islamic studies journals that accept your language according to their websites, where we did not see your topic. Check their scope first.')}</p>${list.map(j=>{ const f=jfFacts(j), n=f.note?f.note.v:''; return `<div class="jf-row"><span><a href="javascript:void 0" onclick="openJournal('${j.id}')" dir="auto">${esc(j.name)}</a> <span class="muted small">${[j.q,j.award?L('مكافأة','reward'):'',n].filter(Boolean).map(esc).join(' · ')}</span></span><span class="jf-rowacts">${jfLink(f.lang.url,L('شرط اللغة','Language policy'),'btn g sm')}</span></div>`; }).join('')}</div>`;
 }
 function jfFiltered(list){
  const out=list.filter(x=>{ const j=x.j;
@@ -9117,7 +9130,7 @@ function jfEvidence(x,n){
  return `<div class="jf-works"><div class="jf-sub">${L('أقرب ما نشرته','Closest papers it published')}</div><ul>${all.slice(0,n).map(w=>`<li dir="auto">${jfLink(w.url,jfMark(w.title))||jfMark(w.title)} <span class="muted small">(${[w.year,w.doc?L('مثال موثق من موقع المجلة','documented example'):'',JF_EX==='cited'&&!w.doc?L('استشهادات ','citations ')+w.cites:''].filter(Boolean).join(' · ')})</span></li>`).join('')}</ul></div>`;
 }
 const jfNeed=()=>`<span class="jf-need">${L('يحتاج تحققًا','Needs checking')}</span>`;
-const jfKindText=k=>k==='doaj'?L('وفق دليل DOAJ','per DOAJ'):k==='guide'?L('وفق تعليمات المؤلفين','per the author guidelines'):L('وفق صفحة في موقع المجلة','per a page on the journal website');
+const jfKindText=k=>k==='desc'?L('وفق وصف المجلة في فهرس مكتبي','per the journal description in a library catalogue'):k==='doaj'?L('وفق دليل DOAJ','per DOAJ'):k==='guide'?L('وفق تعليمات المؤلفين','per the author guidelines'):L('وفق صفحة في موقع المجلة','per a page on the journal website');
 const jfSeenLang=k=>L(k==='ar'?'منشورات عربية':'منشورات ب'+(JF_LANGS[k]||k),jfLn(k)+'-language papers');
 function jfLangText(x){
  const l=x.lang||{k:'unknown'}, code=JF_P?JF_P.lang:JF.lang, doc=jfFv(x.j,'lang');
