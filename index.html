@@ -8664,12 +8664,22 @@ function rank2(P,journals,ev,opt={}){
  return {ranked:out, named:named.slice(0,8)};
 }
 /* مجال البحث: ألفاظ دالة صريحة أولًا، ثم المعجم دون ما ابتلعته عبارة أطول */
-const CUES={sharia:'حكم أحكام اختيارات المذهب الحنبلي المالكي الشافعي الحنفي نوازل مختصر شرح متن حاشية تحقيق الفقه الفقهي الفقهية فقهية الشرعي الشرعية الأصولية الأصوليين القرآن الحديث العقيدة التفسير fiqh sharia shariah quranic hadith',law:'القانون القانوني القانونية النظام النظامية القضاء المسؤولية الجنائية المدنية التحكيم law legal arbitration',edu:'التعلم التعليم التدريس المعلمين الطلاب المنهج teaching learning students teachers curriculum',medicine:'الأعضاء الأسنان المرضى الطبي الصحي العلاج المستشفى patients clinical disease diabetes cancer',nursing:'الممرضين التمريض ممرضي nurses nursing',eng:'الخرسانة الإنشائي الكهربائية الميكانيكية concrete structural engineering solar',cs:'الخوارزميات التصيد التشفير network networks detection algorithm learning-based intrusion IoT',business:'الشركات المالي التسويق المحاسبة المصرفي الاستثمار firm market marketing financial accounting',arts:'الشعر الرواية النحو النحوي البلاغة بلاغية تداولية الأدب اللغوية translation linguistic literature novel poetry'};
+const CUES={sharia:'حكم أحكام اختيارات المذهب الحنبلي المالكي الشافعي الحنفي نوازل المناط المفسرين الفقه الفقهي الفقهية فقهية الشرعي الشرعية الأصولية الأصوليين القرآن الحديث العقيدة التفسير fiqh sharia shariah quranic hadith',law:'القانون القانوني القانونية النظام النظامية القضاء المسؤولية الجنائية المدنية التحكيم المظالم law legal arbitration',edu:'التعلم التعليم التدريس المعلمين الطلاب المناهج teaching learning students teachers curriculum',medicine:'الأعضاء الأسنان المرضى الطبي الصحي العلاج المستشفى patients clinical disease diabetes cancer',nursing:'الممرضين التمريض ممرضي nurses nursing',eng:'الخرسانة الإنشائي الكهربائية الميكانيكية concrete structural engineering solar',cs:'الخوارزميات التصيد التشفير network networks detection algorithm learning-based intrusion IoT',business:'الشركات المالي التسويق المحاسبة المصرفي الاستثمار firm market marketing financial accounting',arts:'الشعر الرواية النحو النحوي البلاغة بلاغية البلاغية تداولية الأدب أدبية الأدبية اللغوية النحوية الصرفية المعجمية ديوان شاعر الشاعر شعراء الشعرية translation linguistic literature novel poetry'};
+/* ألفاظ التحقيق والشروح مشتركة بين العلوم: قرينة ضعيفة على الشريعة يغلبها أي دليل آخر.
+   و«تحقيق» وحدها لا تُعد: قد تكون بمعنى الإنجاز («تحقيق التنمية») */
+const EDITING=['دراسة وتحقيق','تحقيق ودراسة','تحقيق ودراسه','تحقيق كتاب','تحقيق رسالة','تحقيق جزء','تحقيق مخطوط','تحقيق مخطوطة','تحقيق المخطوطات','تحقيق التراث','شرح','حاشية','متن','مختصر'];
 let CUEM=null;
 function fieldOf(title){
+ /* «ديوان المظالم» وأمثاله جهات، وليست دواوين شعر */
+ title=String(title||'').replace(/ديوان\s+(?=(ال)?(مظالم|محاسبة|خدمة|مراقبة))/g,'');
  if(!CUEM){ CUEM=new Map(); for(const [f,l] of Object.entries(CUES)) for(const w of CK(l)) if(!CUEM.has(w)) CUEM.set(w,f); }
  const sc={}; CK(title).forEach((t,i)=>{ const f=CUEM.get(t)||CUEM.get(t.replace(/^[وبلفك]/,'')); if(f) sc[f]=(sc[f]||0)+(i<3?1.2:1); });
  if(sc.sharia) sc.sharia*=1.6;
+ const tk=TK(title);
+ if(hasAny(tk,EDITING)) sc.sharia=(sc.sharia||0)+0.5;
+ if(hasAny(tk,['اللغة العربية','ألفية ابن مالك','الآجرومية'])) sc.arts=(sc.arts||0)+0.9;
+ /* «منهج» وحدها منهجية العالم؛ لا تُعد تربوية إلا في المنهج الدراسي */
+ if(hasAny(tk,['المنهج الدراسي','المنهج المدرسي','منهج مادة','منهج العلوم','منهج الرياضيات','منهج اللغة','الصف الدراسي'])) sc.edu=(sc.edu||0)+1.2;
  return Object.entries(sc).sort((a,b)=>b[1]-a[1])[0]?.[0]||'';
 }
 /* إعادة الترتيب من البحوث المجلوبة نفسها (عند حذف مفهوم مثلًا) دون طلب جديد */
