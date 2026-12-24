@@ -8729,6 +8729,22 @@ const JF_DOCS={
  '2548-3374':{lang:{v:'en',kind:'guide',url:'https://journal.iaincurup.ac.id/index.php/alistinbath/SubmissionGuide'}},
  '2527-8169':{lang:{v:'en',kind:'guide',url:'https://ejournal.uinsaid.ac.id/index.php/al-ahkam/authorguidelines'}},
 };
+/* الدفعة الثانية */
+const jfDoc=(lang,url,more)=>({...(lang?{lang:{v:lang,kind:'guide',url}}:{}),...more});
+Object.assign(JF_DOCS,{
+ '1978-6670':jfDoc('ar,en,id','https://ejournal.uinsaizu.ac.id/index.php/almanahij/authorguidelines',{note:{v:'تعليمات المؤلفين تقبل العربية، لكن سجلها في DOAJ لا يذكرها؛ ورسومها حتى 850 ألف روبية إندونيسية'}}),
+ '1411-9544':jfDoc('ar,en,id','https://ejournal.uinsalatiga.ac.id/index.php/ijtihad/authorguidelines',{note:{v:'العربية مقبولة من الباحثين من خارج إندونيسيا'}}),
+ '1985-7454':jfDoc('ar,en,ms','https://mjsl.usim.edu.my/index.php/jurnalmjsl/about/submissions',{fee:{v:550,kind:'page',url:'https://doaj.org/toc/2590-4396'},note:{v:'البحث العربي يلزمه عنوان وملخص بالإنجليزية'}}),
+ '2462-2206':jfDoc('ar,en,ms','https://ejournal.um.edu.my/index.php/JSLR/AimsScope',{lang:{v:'ar,en,ms',kind:'page',url:'https://ejournal.um.edu.my/index.php/JSLR/AimsScope'},note:{v:'صفحة «النطاق» تقبل العربية، وصفحة التعليمات تذكر الملايوية والإنجليزية فقط؛ تأكد منهم قبل الإرسال'}}),
+ '2086-9029':jfDoc('en,id','https://journal.uinsgd.ac.id/index.php/asy-syariah/authorsguidelines',{closed:{v:'أعلنت في 2026-10-13 إيقاف استقبال البحوث مؤقتًا',kind:'page',url:'https://journal.uinsgd.ac.id/index.php/asy-syariah'}}),
+ '1829-7382':jfDoc('en','https://e-journal.uingusdur.ac.id/jhi/AuthorGuidelines',{fee:{v:70,kind:'page',url:'https://doaj.org/toc/2502-7719'}}),
+ '0852-0720':jfDoc('en,id','https://jurnalmiqotojs.uinsu.ac.id/index.php/jurnalmiqot/about/submissions'),
+ '2721-5032':jfDoc('en,id','https://e-journal.iainptk.ac.id/index.php/jil/Author-Guidelines'),
+ '1412-6109':jfDoc('',null,{closed:{v:'صفحة التقديم تقول إنها لا تستقبل بحوثًا الآن',kind:'page',url:'https://ejournal.uinmybatusangkar.ac.id/ojs/index.php/Juris/about/submissions'}}),
+ '1412-6303':jfDoc('',null,{fee:{v:0,kind:'page',url:'https://doaj.org/toc/2549-001X'}}),
+ '2502-8006':jfDoc('',null,{fee:{v:0,kind:'page',url:'https://petita.ar-raniry.ac.id/index.php/petita/announcements'}}),
+});
+const jfClosed=j=>jfFv(j,'closed');
 const JF_FACTS=(()=>{ const c=(typeof COUNCIL_RAW!=='undefined'&&COUNCIL_RAW&&COUNCIL_RAW.facts)||{}, o={...c}; for(const k in JF_DOCS){ const d=JF_DOCS[k]; if(d.note&&!d.note.url&&d.lang) d.note={...d.note,url:d.lang.url,kind:d.lang.kind}; o[k]={...d,...(c[k]||{})}; } return o; })();
 JFC.setAlt((typeof COUNCIL_RAW!=='undefined'&&COUNCIL_RAW&&COUNCIL_RAW.alt)||{});
 const jfFacts=j=>{ for(const s of JFC.issnsOf(j)) if(JF_FACTS[s]) return JF_FACTS[s]; return JF_FACTS[j.name]||null; };
@@ -8975,7 +8991,7 @@ function jfOffSubject(j){
 function jfDocList(have){
  if(!JF_P||JF_P.field!=='sharia') return [];
  const reward=JF_P.goal==='reward'||JF_P.goal==='both';
- const xs=Object.keys(JF_DOCS).map(k=>jfByKey(k)).filter(j=>j&&!have.has(j.id)&&(!reward||j.award)&&String(jfFacts(j).lang.v).split(',').includes(JF_P.lang));
+ const xs=Object.keys(JF_DOCS).map(k=>jfByKey(k)).filter(j=>j&&!have.has(j.id)&&(!reward||j.award)&&!jfFacts(j).closed&&String((jfFacts(j).lang||{}).v||'').split(',').includes(JF_P.lang));
  return jfFiltered(xs.map(j=>({j,tier:0,rel:0}))).map(x=>x.j);
 }
 function jfDocRows(list){
@@ -8990,7 +9006,7 @@ function jfFiltered(list){
   if(JF.oa&&!j.oa) return false;
   return true; });
  const down=x=>jfReported(x.j)?1:0;
- const off=x=>jfOffSubject(x.j)?1:0;
+ const off=x=>(jfClosed(x.j)?2:0)+(jfOffSubject(x.j)?1:0);
  return out.map((x,i)=>[x,i]).sort((a,b)=>{ const A=a[0],B=b[0];
   return down(A)-down(B) || off(A)-off(B) || B.tier-A.tier
    || (JF.sort==='q'?jfMerit(A.j)-jfMerit(B.j):JF.sort==='c'?(B.j.cs||0)-(A.j.cs||0):0)
@@ -9035,6 +9051,7 @@ function jfReasons(x){
  if(x.hit==='exact') out.push(L('اسمها متخصص في موضوعك.','Its title is specific to your topic.'));
  else if(x.hit) out.push(L('اسمها في تخصصك.','Its title is in your discipline.'));
  const ld=jfFv(x.j,'lang'); if(ld&&ld.url) out.push(L(`شرط اللغة موثّق من ${jfLink(ld.url,'صفحة المجلة')}.`,`Language policy documented on ${jfLink(ld.url,'the journal page')}.`));
+ const cl=jfClosed(x.j); if(cl) out.push(`<b>${L('لا تستقبل بحوثًا الآن:','Not accepting submissions:')}</b> ${esc(cl.v)} (${jfLink(cl.url,'المصدر')}).`);
  const nt=jfFv(x.j,'note'); if(nt) out.push(`<b>${L('تنبّه:','Note:')}</b> ${esc(nt.v)}.`);
  const off=jfOffSubject(x.j); if(off) out.push(L(`أُخّر ترتيبها: مجلة متخصصة في ${off}، وبحثك ليس فيها.`,`Ranked lower: it specialises in a subject your research is not about.`));
  if(x.past>0.35) out.push(L('قريبة من موضوعات بحوثك السابقة.','Close to your earlier research topics.'));
@@ -9098,6 +9115,7 @@ const jfTier=x=>JF_R&&JF_R.offline?(x.hit?L('تطابق في اسم المجلة
 /* شارات مختصرة بالمعلوم فقط */
 function jfBadges(x){
  const j=x.j, f=x.fee||JFC.feeStatus(jfFacts(j),x.apc), l=x.lang||{k:'unknown'}, code=JF_P.lang, b=[];
+ if(jfClosed(j)) b.push(['wr',L('لا تستقبل بحوثًا الآن','Not accepting submissions')]);
  const offS=jfOffSubject(j); if(offS) b.push(['wr',L('متخصصة في '+offS,'Other specialism')]);
  if(j.approved!==false) b.push(['',L('قائمة الترقية 2027','Promotion list 2027')]);
  if(j.award) b.push(['gold',L('مكافأة','Reward')+(j.code?' — '+L('الفئة ','cat. ')+(LANG==='en'?j.code:catAr(j.code)):'')]);
@@ -9202,7 +9220,7 @@ function jfNamed(list,open){
  if(!list.length) return '';
  return `<details class="card jf-other" ${open?'open':''}><summary>${L('مجلات من تخصصك لم نجد فيها موضوعك','Journals in your field where we did not find your topic')} (${list.length})</summary>
   <span class="hint">${L('رُشحت بالاسم أو التخصص فقط. اقرأ أعدادها الأخيرة قبل الإرسال.','Suggested by title or discipline only. Read recent issues before submitting.')}</span>
-  ${[...list].sort((a,b)=>jfLangRank(b)-jfLangRank(a)).map(x=>`<div class="jf-row"><span><a href="javascript:void 0" onclick="openJournal('${x.j.id}')" dir="auto">${esc(x.j.name)}</a> <span class="muted small">${[x.j.q,x.j.award?L('مكافأة','reward'):'',x.hit==='exact'?L('اسمها متخصص في موضوعك','title matches your topic'):'',jfLangNote(x)].filter(Boolean).join(' · ')}</span></span><span class="jf-rowacts">${jfSite(x)}<button class="btn g sm" type="button" onclick="toggleSave('${x.j.id}',this)">${jfSavedBtn(x.j.id)}</button></span></div>`).join('')}</details>`;
+  ${[...list].sort((a,b)=>(jfClosed(a.j)?1:0)-(jfClosed(b.j)?1:0)||jfLangRank(b)-jfLangRank(a)).map(x=>`<div class="jf-row"><span><a href="javascript:void 0" onclick="openJournal('${x.j.id}')" dir="auto">${esc(x.j.name)}</a> <span class="muted small">${[x.j.q,x.j.award?L('مكافأة','reward'):'',x.hit==='exact'?L('اسمها متخصص في موضوعك','title matches your topic'):'',jfClosed(x.j)?L('لا تستقبل بحوثًا الآن','not accepting submissions'):'',jfLangNote(x)].filter(Boolean).join(' · ')}</span></span><span class="jf-rowacts">${jfSite(x)}<button class="btn g sm" type="button" onclick="toggleSave('${x.j.id}',this)">${jfSavedBtn(x.j.id)}</button></span></div>`).join('')}</details>`;
 }
 function jfResults(){
  const R=JF_R, box=$('#res'); if(!box) return; if(!R){ return; }
@@ -9412,7 +9430,7 @@ function jfDocTable(j){
   ${row('الفئة الموضوعية',cats,list,'2027')}
   ${fx('scope','نطاق المجلة',v=>`<span dir="auto">${esc(v)}</span>`)}
   ${fx('lang','قبول اللغة',(v,f)=>esc(String(v).split(/[,،\s]+/).filter(Boolean).map(jfLn).join(L('، ',', ')))+kind(f))}
-  ${jfFv(j,'note')?fx('note','تنبيه'):''}
+  ${jfFv(j,'note')?fx('note','تنبيه'):''}${jfFv(j,'closed')?fx('closed','استقبال البحوث'):''}
   ${fx('types','أنواع الأعمال المقبولة',(v,f)=>esc(v)+kind(f))}
   ${fx('examples','أمثلة منشورة موثقة',exList)}
   ${row('الوصول المفتوح',j.oa?L('نعم','Yes'):L('غير محدد','Not stated'),list,'2027')}
