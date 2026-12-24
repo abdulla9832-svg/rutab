@@ -55,6 +55,8 @@
   RT.call('rt_download',{p_token:tok,p_id:id}).then(d=>RT.call('rt_upload',{p_token:tok,p_form:key,p_field:field,p_name:d.name,p_mime:d.mime||'',p_b64:d.b64}))
    .then(d=>{ if(d){ B.forms=d.forms; B.att=d.att; } }).catch(()=>{}); };
  B.viewUrl=id=>'index.html?view='+id;
+ /* «عرض الطلب» يفتح في التبويب نفسه: الدخول محفوظ للتبويب وحده ولا ينتقل إلى تبويب جديد */
+ document.addEventListener('click',ev=>{ const a=ev.target.closest&&ev.target.closest('a[href^="index.html?view="]'); if(a) a.removeAttribute('target'); },true);
  B.act=function(id,body){ const x=RT.callSync('rt_action',{p_token:tok,p_id:+id,p_to:body.to,p_res:body.res||null,p_note:body.note||null,p_rec:body.rec||null,p_no:body.no||null});
   if(!x.ok){ if(x.msg!=='AUTH') alert(x.msg); return false; } return true; };
 
