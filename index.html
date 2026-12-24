@@ -733,7 +733,7 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
    <a href="#pubs" data-p="pubs"><svg class="ico"><use href="#i-award"/></svg>الإنتاج العلمي</a>
    <a href="#admin" data-p="admin"><svg class="ico"><use href="#i-grid"/></svg>لوحات المتابعة</a>
    <a href="#cplan" data-p="cplan"><svg class="ico"><use href="#i-map"/></svg>خطة المجلس</a>
-   <a href="#numbers" data-p="numbers"><svg class="ico"><use href="#i-chart"/></svg>الإحصاءات</a>
+   <a href="#numbers" data-p="numbers"><svg class="ico"><use href="#i-chart"/></svg>المجلس في أرقام</a>
    <a href="#kpi" data-p="kpi"><svg class="ico"><use href="#i-target"/></svg>مؤشرات النشر</a>
    <a href="#plan" data-p="plan"><svg class="ico"><use href="#i-refresh"/></svg>مراحل المنصة</a>
   </nav>
@@ -1210,7 +1210,7 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
 
 <!-- ============ اللوائح ============ -->
 <section class="page" id="p-regs">
- <div class="ph"><h2>اللوائح والقواعد</h2><p>لوائح المجلس العلمي في مكان واحد بروابط تعمل، مع مرشد يجد لك المادة النظامية من سؤالك.</p>
+ <div class="ph"><h2>اللوائح</h2><p>لوائح المجلس العلمي في مكان واحد بروابط تعمل، مع مرشد يجد لك المادة النظامية من سؤالك.</p>
   <span class="hint">مصدر الأحكام ملفات القواعد التنفيذية المنشورة على موقع الجامعة. «موثق» منقول بنصه، و«يحتاج تأكيدًا» صيغة مختصرة أو لم تُطابق بعد. والمرجع المعتمد هو الملف نفسه.</span></div>
 <div class="card" id="procs" style="margin:0 0 14px"><h3 style="margin:0 0 4px">إجراءات أخرى من اللوائح</h3><p class="hint" style="margin:0 0 10px">ليست من طلبات بوابة المجلس العلمي، وتبقى هنا للاطلاع على شروطها وفحص الأهلية فقط.</p>
  <div class="grid g3">
@@ -1332,18 +1332,18 @@ body:is([data-role=head],[data-role=dean],[data-role=sec],[data-role=pub]) #p-ho
 
 <!-- ============ المؤشرات ============ -->
 <section class="page" id="p-pubs">
- <div class="ph"><h2>إنجازات منسوبي الجامعة</h2><p>بحوث منسوبي الجامعة وكتبهم المؤلفة والمحققة والمترجمة، وبراءات اختراعهم وجوائزهم ومشروعاتهم الممولة، في صفحة عامة واحدة.</p>
+ <div class="ph"><h2>الإنتاج العلمي</h2><p>بحوث منسوبي الجامعة وكتبهم المؤلفة والمحققة والمترجمة، وبراءات اختراعهم وجوائزهم ومشروعاتهم الممولة، في صفحة عامة واحدة.</p>
   <span class="hint">صفحة عامة للزوار والإعلام والباحثين. يضيف عضو هيئة التدريس إنجازه مع ملفه، وتعتمده الأمانة قبل نشره.</span></div>
  <div id="ach-out"></div>
 </section>
 <section class="page" id="p-numbers">
- <div class="ph"><h2>المجلس العلمي في أرقام</h2><p>ما أنجزه المجلس العلمي في عام: الترقيات والتعيينات والتفرغ والاتصال والمكافآت والنشر، ومدة البت في كل منها.</p>
+ <div class="ph"><h2>المجلس في أرقام</h2><p>ما أنجزه المجلس العلمي في عام: الترقيات والتعيينات والتفرغ والاتصال والمكافآت والنشر، ومدة البت في كل منها.</p>
   <span class="hint">صفحة عامة. <b>أرقامها للأعوام 1445–1447هـ توضيحية</b>، ولا تدخل فيها بعدُ قرارات العام الحالي 1448هـ، وتُستبدل ببيانات أمانة المجلس عند الاعتماد.</span></div>
  <div id="num-out"></div>
 </section>
 
 <section class="page" id="p-kpi">
- <div class="ph"><h2>لوحة مؤشرات المجلس</h2><p>نشر منسوبي الجامعة مقارنًا بقوائم المجلس، من بيانات OpenAlex الحية.</p></div>
+ <div class="ph"><h2>مؤشرات النشر</h2><p>نشر منسوبي الجامعة مقارنًا بقوائم المجلس، من بيانات OpenAlex الحية.</p></div>
  <div id="kpi-real"></div>
  <div class="sec"><h2>مؤشرات أعمال المجلس</h2></div>
  <span class="hint" style="margin-bottom:10px"><b>الأرقام في هذا القسم توضيحية</b>، وتُستبدل ببيانات نظام المجلس الفعلية عند الربط. مثال توضيحي للعرض — لا يمثل معاملة أو قرارًا فعليًا.</span>
@@ -4434,7 +4434,7 @@ function renderNum(){ const box=$('#num-out'); if(!box) return; const Ys=Object.
  <div class="card"><h3 style="margin:0 0 8px">${L(`متوسط مدة البت (بالأشهر)`,'Average decision time (months)')}</h3>${sBars(Object.entries(NUM_DUR).map(([k,v])=>[T(ARCH_T[k]),Math.round(v/30*10)/10]),Math.round(Math.max(...Object.values(NUM_DUR))/30*10)/10,'#B07A1E')}<span class="hint">${L('من رفع الطلب لمجلس القسم إلى قرار المجلس العلمي.','From department submission to Council decision.')}</span></div></div>
  <div class="grid g2"><div class="card"><h3 style="margin:0 0 8px">${L(`ترقيات ومكافآت ${last}هـ حسب الكلية`,`Promotions and rewards by college`)}</h3>${sBars(Object.entries(NUM_COL).map(([c,v])=>[T(c),v]),cmax,'#8C6A82')}</div>
  <div class="card"><h3 style="margin:0 0 8px">${L('المسجَّل في المنصة (لا يدخل في أرقام الأعوام أعلاه)','Recorded in the platform (not part of the year figures)')}</h3>${rwRow('ok',L(`قرارات غير توضيحية في أرشيف القرارات: ${arch.length}`,`Non-sample decisions in the archive: ${arch.length}`),L('من «أرشيف القرارات».','From the decisions archive.'))}${rwRow('ok',L(`إنجازات معتمدة أضافها المنسوبون: ${achN}`,`Approved achievements: ${achN}`),L('من صفحة «الإنجازات».','From the achievements page.'))}
- <a class="small" href="#pubs">${L('اطلع على إنجازات منسوبي الجامعة ←','See the achievements ←')}</a></div></div>
+ <a class="small" href="#pubs">${L('اطلع على الإنتاج العلمي ←','See the research output ←')}</a></div></div>
  ${demoBar()}<div class="card" style="margin-top:12px">${rwRow('wr',L('أرقام الأعوام في هذه الصفحة توضيحية لعرض الفكرة، وتُستبدل ببيانات أمانة المجلس عند الاعتماد.','Year figures are illustrative and will be replaced by Secretariat data.'))}</div>`; }
 function bindPubs(){ addEventListener('hashchange',()=>{ if(location.hash==='#pubs') renderAch(); if(location.hash==='#numbers') renderNum(); }); renderAch(); renderNum(); }
 
@@ -4535,12 +4535,12 @@ const GS_SERV=[
  ['المجلس العلمي','نبذة وهيكل وتواصل','مجلس علمي تشكيل أعضاء تواصل',"go('council')"],
  ['روزنامة المجلس','مواعيد الجلسات','روزنامة جلسات مواعيد',"goTab('council','.tab4[data-t=cal]')"],
  ['الإنتاج العلمي','بحوث وكتب وبراءات','إنتاج علمي إنجاز إنجازات براءة كتاب جائزة',"go('pubs')"],
- ['الإحصاءات','أعداد القرارات ومددها','أرقام إحصاءات احصائيات',"go('numbers')"],
+ ['المجلس في أرقام','أعداد القرارات ومددها','أرقام إحصاءات احصائيات الإحصاءات',"go('numbers')"],
  ['مؤشرات النشر','مؤشرات أعمال المجلس','مؤشرات مؤشر',"go('kpi')"]];
 const gsN=s=>String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^ال|\sال/g,' ').replace(/\s+/g,' ').trim();
 function gsSearch(q){ const n=gsN(q); if(n.length<2) return null; const W=n.split(' ').filter(w=>w.length>1);
   const hit=s=>{ const h=gsN(s); return W.every(w=>h.includes(w))?2:W.some(w=>h.includes(w))?1:0; };
-  const serv=GS_SERV.map(s=>({s,sc:hit(s[0]+' '+s[2])*2+hit(s[1])})).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,4).map(x=>x.s);
+  const gsP=s=>(/go(?:Tab)?\('(\w+)'/.exec(s[3])||[])[1]; const serv=GS_SERV.filter(s=>pageOk(gsP(s))).map(s=>({s,sc:hit(s[0]+' '+s[2])*2+hit(s[1])})).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,4).map(x=>x.s);
   const jr=[]; if(typeof JOURNALS!=='undefined'){ for(const j of JOURNALS){ const h=gsN(j.name); if(W.every(w=>h.includes(w))){ jr.push(j); if(jr.length>=4) break; } } }
   let rg=[]; try{ rg=regSearch(q).slice(0,3).map(o=>REG_ITEMS[o.i]); }catch(e){}
   const fq=(typeof FAQ!=='undefined'?FAQ:[]).map(f=>({f,sc:hit(f.q)*2+hit(f.a)})).filter(x=>x.sc>1).sort((a,b)=>b.sc-a.sc).slice(0,3).map(x=>x.f);
@@ -4596,13 +4596,13 @@ const ROLES={
        act:[['افتح لوحة القسم','Open department board',"goAdm('head')",1],['افحص أهلية طلب','Check a request',"go('leave')"],['اسأل اللوائح','Ask the regulations',"go('regs')"]]},
   dean:{n:['إدارة الكلية','College administration'],d:['صورة الكلية: الترقيات والطلبات والإنتاج','College view: promotions, requests and output'],
        nav:['@dean','numbers','kpi','cplan','regs'],
-       act:[['افتح لوحة الكلية','Open college board',"goAdm('dean')",1],['الكلية في أرقام','College in numbers',"go('numbers')"],['المؤشرات','Indicators',"go('kpi')"]]},
+       act:[['افتح لوحة الكلية','Open college board',"goAdm('dean')",1],['الكلية في أرقام','College in numbers',"go('numbers')"],['مؤشرات النشر','Publishing indicators',"go('kpi')"]]},
   sec:{n:['أمانة المجلس','Council secretariat'],d:['إعداد الجلسات والمعاملات والقرارات','Sessions, cases and decisions'],
        nav:['@sec','@sess','@rev','@arch','cplan'],
        act:[['افتح لوحة الأمانة','Open secretariat board',"goAdm('sec')",1],['جهّز جلسة المجلس','Prepare a session',"goAdm('sess')"],['أرشيف القرارات','Decisions archive',"goAdm('arch')"]]},
   pub:{n:['زائر','Visitor'],d:['تعرّف المجلس والمنصة ونتائجها','Learn about the council and its results'],
        nav:['council','guide','regs','pubs','numbers'],
-       act:[['عن المجلس العلمي','About the council',"go('council')",1],['الإنجازات','Achievements',"go('pubs')"],['في أرقام','In numbers',"go('numbers')"]]}
+       act:[['عن المجلس العلمي','About the council',"go('council')",1],['الإنتاج العلمي','Research output',"go('pubs')"],['المجلس في أرقام','The council in figures',"go('numbers')"]]}
 };
 const ROLE_ORDER=['fac','head','dean','sec','pub'];
 let ROLE=store.get('rutab_role','');
@@ -4610,14 +4610,19 @@ let NAV_ORIG=null;
 const NAV_BASE=['home','newreq','track','ready','manafidh','regs'];
 /* كل الصفحات مجمّعة بحسب الحاجة */
 const NAV_GROUPS=[
- [['حسابي','My account'],[['today','ملخصي','My summary','وضعك ومواعيدك في صفحة واحدة','Your situation and dates on one page'],['me','بياناتي','My details','بياناتك الوظيفية والعلمية والتذكير','Your job and academic details, reminders'],['track','طلباتي','My requests','أين طلبك الآن، وما صُرف لك','Where your request is, and what was paid']]],
- [['الطلبات','Requests'],[['newreq','قدّم طلبًا','Submit a request','طلبات المجلس العلمي الست عشرة','The sixteen council requests'],['leave','فحص الأهلية','Eligibility check','هل تستوفي شروط الطلب قبل تقديمه؟','Do you meet the conditions before applying?'],['procs','إجراءات أخرى','Other procedures','المؤتمرات، والأستاذ الزائر، والاستشارات، والنقل','Conferences, visiting professor, consulting, transfer']]],
+ [['حسابي','My account'],[['today','ملخصي','My summary','وضعك ومواعيدك في صفحة واحدة','Your situation and dates on one page'],['me','بياناتي','My details','بياناتك الوظيفية والعلمية والتذكير','Your job and academic details, reminders']]],
+ [['الطلبات','Requests'],[['newreq','قدّم طلبًا','Submit a request','طلبات المجلس العلمي الست عشرة','The sixteen council requests'],['track','طلباتي','My requests','أين طلبك الآن، وما صُرف لك','Where your request is, and what was paid'],['leave','فحص الأهلية','Eligibility check','هل تستوفي شروط الطلب قبل تقديمه؟','Do you meet the conditions before applying?'],['procs','إجراءات أخرى','Other procedures','المؤتمرات، والأستاذ الزائر، والاستشارات، والنقل','Conferences, visiting professor, consulting, transfer']]],
  [['الترقية','Promotion'],[['ready','جاهزية الترقية','Promotion readiness','هل ملفك جاهز للتقديم؟','Is your file ready?'],['guide','دليل الترقية','Promotion guide','الشروط والخطوات بلغة سهلة','Conditions and steps, plainly']]],
  [['النشر والمكافآت','Publishing and rewards'],[['manafidh','اختر مجلة لبحثك','Find a journal','المجلة المناسبة لبحثك وسبب ترشيحها','The right journal and why'],['reward','حاسبة المكافآت','Rewards calculator','كم تستحق عن بحثك أو كتابك','What your paper or book earns'],['pubs','الإنتاج العلمي','Research output','بحوث منسوبي الجامعة وكتبهم','Staff papers and books']]],
- [['اللوائح والمجلس','Regulations and council'],[['regs','الأنظمة واللوائح','Regulations','اسأل، فتأتيك المادة النظامية','Ask, get the article itself'],['faq','الأسئلة الشائعة','FAQ','أجوبة مختصرة بمراجعها','Short answers with references'],['council','عن المجلس','About the council','تشكيله ومواعيد جلساته','Members and session dates']]],
- [['للإدارة والمتابعة','Management and oversight'],[['admin','لوحات المتابعة','Oversight boards','القسم والكلية والأمانة والجلسة','Department, college, secretariat, session'],['cplan','خطة المجلس','Council plan','الأهداف ومؤشراتها والممارسات','Goals, indicators and practices'],['numbers','الإحصاءات','Statistics','المجلس العلمي بالأرقام','The council in figures'],['kpi','مؤشرات النشر','Publishing indicators','قياس أثر النشر','Measuring publishing impact']],'adm'],
+ [['اللوائح والمجلس','Regulations and council'],[['regs','اللوائح','Regulations','اسأل، فتأتيك المادة النظامية','Ask, get the article itself'],['faq','الأسئلة الشائعة','FAQ','أجوبة مختصرة بمراجعها','Short answers with references'],['council','عن المجلس','About the council','تشكيله ومواعيد جلساته','Members and session dates'],['numbers','المجلس في أرقام','The council in figures','ما أنجزه المجلس العلمي في عام','What the council achieved in a year']]],
+ [['للإدارة والمتابعة','Management and oversight'],[['admin','لوحات المتابعة','Oversight boards','القسم والكلية والأمانة والجلسة','Department, college, secretariat, session'],['cplan','خطة المجلس','Council plan','الأهداف ومؤشراتها والممارسات','Goals, indicators and practices'],['kpi','مؤشرات النشر','Publishing indicators','قياس أثر النشر','Measuring publishing impact']],'adm'],
  [['عن المنصة','About the platform'],[['plan','مراحل المنصة','Platform phases','مراحل بناء المنصة وتطويرها','Build and development phases']],'foot']
 ];
+/* صفحات الإدارة تظهر لمن تخصه: لوحات المتابعة للقسم والكلية والأمانة، والخطة والمؤشرات للكلية والأمانة */
+const ADM_PAGES={admin:['head','dean','sec'],cplan:['dean','sec'],kpi:['dean','sec']};
+const ACC_ROLE={faculty:'fac',head:'head',dean:'dean',staff:'sec',secretary:'sec'}; /* صفة الحساب هي الحَكَم، لا الصفة المختارة للتصفح */
+function pageOk(p){ if(!ADM_PAGES[p]) return true; const u=window.RT_BOOT&&window.RT_BOOT.user; if(u&&(u.role==='admin'||u.isCouncil)) return true; return ADM_PAGES[p].includes((u&&ACC_ROLE[u.role])||ROLE); }
+const navGroups=k=>NAV_GROUPS.filter(g=>(g[2]||'')===k).map(g=>[g[0],g[1].filter(i=>pageOk(i[0])),g[2]]).filter(g=>g[1].length);
 const ALL_IC={today:'target',me:'user',track:'list',newreq:'plus',leave:'check',procs:'travel',ready:'up',guide:'book',pplan:'calendar',manafidh:'journals',simchk:'scan',reward:'calc',pubs:'award',regs:'scale',faq:'help',council:'hand',admin:'board',cplan:'map',numbers:'chart',kpi:'trend'};
 function allAct(a){ go('regs'); setTimeout(()=>{ setRgTab(a==='faq'?'faq':'ask'); const t=a==='faq'?document.querySelector('#p-regs .tab8[data-t=faq]').closest('.tabs'):$('#procs'); if(t) t.scrollIntoView({block:'start'}); },120); }
 function allBtn(){ const b=document.createElement('button'); b.type='button'; b.className='r-all'; b.id='r-all';
@@ -4631,7 +4636,7 @@ function allOpen(){
   const item=i=>{ const act=i[0]==='procs'||i[0]==='faq';
     return `<a href="#${act?'regs':i[0]}" class="all-i${cur===i[0]?' on':''}"${act?` data-act="${i[0]}"`:''}><span class="all-ic"><svg class="ico" aria-hidden="true"><use href="#i-${ALL_IC[i[0]]||'grid'}"/></svg></span><span><b>${esc(L(i[1],i[2]))}</b><small>${esc(L(i[3],i[4]))}</small></span></a>`; };
   const head=g=>`<h4>${esc(L(g[0][0],g[0][1]))}</h4>`;
-  d.innerHTML=`<div class="all-in"><div class="all-h"><b>${esc(L('كل الصفحات','All pages'))}</b><button type="button" class="all-x" aria-label="${esc(L('إغلاق','Close'))}">×</button></div><p class="hint all-warn" style="margin:0 0 8px">${esc(L('هذه قائمة تصفّح لكل الصفحات، وليست صلاحية لك. ما تراه في كل صفحة يحدده دورك وصلاحياتك الفعلية، وهي تُربط بحسابات الجامعة لاحقًا.','This is a browsing list of all pages, not a permission. What you can see on each page depends on your role; real permissions will be linked to university accounts later.'))}</p><div class="all-g">${NAV_GROUPS.filter(g=>!g[2]).map(g=>`<div class="all-c">${head(g)}${g[1].map(item).join('')}</div>`).join('')}</div>${NAV_GROUPS.filter(g=>g[2]==='adm').map(g=>`<div class="all-adm">${head(g)}<div>${g[1].map(item).join('')}</div></div>`).join('')}<p class="all-foot">${NAV_GROUPS.filter(g=>g[2]==='foot').flatMap(g=>g[1]).map(i=>`<a class="all-i" href="#${i[0]}">${esc(L(i[1],i[2]))}</a>`).join('')}</p></div>`;
+  d.innerHTML=`<div class="all-in"><div class="all-h"><b>${esc(L('كل الصفحات','All pages'))}</b><button type="button" class="all-x" aria-label="${esc(L('إغلاق','Close'))}">×</button></div><p class="hint all-warn" style="margin:0 0 8px">${esc(L('تظهر هنا الصفحات التي تخص صفتك. وما تراه في كل صفحة تحدده صلاحيات حسابك، وتُربط بحسابات الجامعة لاحقًا.','These are the pages for your role. What you see on each page depends on your account permissions, to be linked to university accounts later.'))}</p><div class="all-g">${navGroups('').map(g=>`<div class="all-c">${head(g)}${g[1].map(item).join('')}</div>`).join('')}</div>${navGroups('adm').map(g=>`<div class="all-adm">${head(g)}<div>${g[1].map(item).join('')}</div></div>`).join('')}<p class="all-foot">${navGroups('foot').flatMap(g=>g[1]).map(i=>`<a class="all-i" href="#${i[0]}">${esc(L(i[1],i[2]))}</a>`).join('')}</p></div>`;
   document.body.appendChild(d); $('#r-all').setAttribute('aria-expanded','true'); document.body.classList.add('all-open');
   d.addEventListener('click',e=>{ const x=e.target.closest('a[data-act]'); if(x){ e.preventDefault(); allClose(); allAct(x.dataset.act); return; } if(e.target===d||e.target.closest('.all-x')||e.target.closest('a.all-i')) allClose(); });
   document.addEventListener('keydown',allKey); const f=d.querySelector('.all-x'); if(f) f.focus({preventScroll:true}); }
@@ -4739,7 +4744,7 @@ function renderRoleStrip(){
 function rolePopFrom(e){ e.stopPropagation(); const n=$('#nav'); if(n) n.scrollTo({left:document.documentElement.dir==='ltr'?0:n.scrollWidth,behavior:'auto'}); scrollTo(0,0); setTimeout(rolePop,30); }
 
 (function(){
-  const _r=route; route=function(){ _r(); roleMark(); };
+  const _r=route; route=function(){ if(!pageOk((location.hash||'#home').slice(1))){ location.replace('#home'); return; } _r(); roleMark(); };
   removeEventListener('hashchange',_r); addEventListener('hashchange',route);
   if(typeof renderAdmin==='function'){ const _a=renderAdmin; renderAdmin=function(){ _a.apply(this,arguments); roleMark(); }; }
   const _l=setLang; setLang=function(l){ _l(l); roleClose(); applyRole(); };
@@ -4886,7 +4891,7 @@ function psToday(){ const src=$('#td-out'); if(!src) return; const pr=$('#print-
   doPrint(L('ملخصي','My status today')); }
 Object.assign(EN,{'اطبع الملخص':'Print summary','التقرير الكامل':'Full report'});
 
-Object.assign(EN,{'قدّم طلبًا':'Submit a request','طلباتي':'My requests','الترقية':'Promotion','النشر والمكافآت':'Publishing & rewards','اللوائح':'Regulations','ملخصي':'My summary','بياناتي':'My details','فحص الأهلية':'Eligibility check','حاسبة المكافآت':'Rewards calculator','عن المجلس':'About the council','الإنتاج العلمي':'Research output','لوحات المتابعة':'Oversight boards','الإحصاءات':'Statistics','مؤشرات النشر':'Publishing indicators','مراحل المنصة':'Platform phases','تقديم طلب جديد':'Submit a new request','جاهزية الترقية':'Promotion readiness','دليل الترقية':'Promotion guide','المجلات المعتمدة':'Approved journals','نسخة تجريبية للعرض على المجلس العلمي':'Trial version for the Scientific Council','إدارة الكلية':'College administration','الخدمات':'Services','خطة المجلس':'Council plan'});
+Object.assign(EN,{'قدّم طلبًا':'Submit a request','طلباتي':'My requests','الترقية':'Promotion','النشر والمكافآت':'Publishing & rewards','اللوائح':'Regulations','ملخصي':'My summary','بياناتي':'My details','فحص الأهلية':'Eligibility check','حاسبة المكافآت':'Rewards calculator','عن المجلس':'About the council','الإنتاج العلمي':'Research output','لوحات المتابعة':'Oversight boards','الإحصاءات':'Statistics','المجلس في أرقام':'The council in figures','مؤشرات النشر':'Publishing indicators','مراحل المنصة':'Platform phases','تقديم طلب جديد':'Submit a new request','جاهزية الترقية':'Promotion readiness','دليل الترقية':'Promotion guide','المجلات المعتمدة':'Approved journals','نسخة تجريبية للعرض على المجلس العلمي':'Trial version for the Scientific Council','إدارة الكلية':'College administration','الخدمات':'Services','خطة المجلس':'Council plan'});
 
 /* ================== معاملاتي: أين طلبي؟ وكم يأخذ عادة؟ ================== */
 /* المراحل والمدد المعتادة لكل نوع. المدد تقديرية الآن، وتُحسب عند الربط من أرشيف المجلس الفعلي
@@ -5233,7 +5238,7 @@ const CP_AX=[['أثر مستدام','Lasting impact'],['كفاءة ممكّنة'
 /* الأهداف المقترحة: [عنوان، وصف، محور، أهداف المجلس التي يخدمها، مبادرات، مؤشرات، ممارسة مستلهمة] */
 const CP_G=[
  {vis:[['خمس جامعات ضمن أفضل 200 جامعة دولية','Five universities in the global top 200',40],['ثقافة الجزاء مقابل العمل','Reward for work',36]],t:['نشر نوعي في أوعية معتمدة','Quality publishing in approved outlets'],d:['أن يجد العضو المجلة المناسبة لبحثه من القائمة المعتمدة، ويعرف مكافأته قبل أن ينشر.','Faculty find the right approved journal and know the reward before publishing.'],ax:0,serves:[1,4],
-  ini:[['اختر مجلة لبحثك','Find a journal for your paper','manafidh'],['حاسبة المكافآت','Reward calculator','reward'],['متابعة الأبحاث تحت التحكيم','Papers under review','manafidh'],['صفحة إنجازات منسوبي الجامعة','Achievements page','pubs']],
+  ini:[['اختر مجلة لبحثك','Find a journal for your paper','manafidh'],['حاسبة المكافآت','Reward calculator','reward'],['متابعة الأبحاث تحت التحكيم','Papers under review','manafidh'],['صفحة الإنتاج العلمي','Research output page','pubs']],
   kpi:[['نسبة بحوث المنسوبين المنشورة في أوعية القائمة المعتمدة','Share of staff papers in approved outlets','عام'],['عدد البحوث والكتب المكافأة سنويًّا','Rewarded papers and books per year','عام']]},
  {vis:[['الجدارة مبدأ أساسي، ويُكافأ المتميزون','Merit; the distinguished are rewarded',65]],t:['استبقاء الكفاءات وتطويرها','Retaining and developing talent'],d:['ألا يفوت عضوًا موعد ترقية أو تفرغ أو اتصال علمي يستحقه.','No member misses a promotion, sabbatical or academic visit they are entitled to.'],ax:0,serves:[3],
   ini:[['دليل الترقية وجاهزيتها','Promotion guide and readiness','ready'],['تقويمي النظامي والتذكير','My dates and reminders','me'],['أهلية التفرغ والاتصال العلمي','Sabbatical and visit eligibility','leave']],
