@@ -8744,6 +8744,22 @@ Object.assign(JF_DOCS,{
  '1412-6303':jfDoc('',null,{fee:{v:0,kind:'page',url:'https://doaj.org/toc/2549-001X'}}),
  '2502-8006':jfDoc('',null,{fee:{v:0,kind:'page',url:'https://petita.ar-raniry.ac.id/index.php/petita/announcements'}}),
 });
+/* الدفعة الثالثة (الأخيرة) من مجلات الدراسات الإسلامية */
+const jfL=(v,url,kind,more)=>({lang:{v,kind:kind||'guide',url},...more});
+const jfFree=(url,kind)=>({v:0,kind:kind||'doaj',url});
+Object.assign(JF_DOCS,{
+ '1511-8819':jfL('ar,en,ms','https://ejournal.um.edu.my/index.php/afkar/about/submissions','guide',{fee:{v:350,kind:'page',url:'https://malindojournal.um.edu.my/index.php/afkar'},note:{v:'متخصصة في العقيدة والفكر الإسلامي، والتعليمات تقول إن البحث العربي «يمكن النظر فيه». رقم الرسوم من نسخة أقدم من صفحتها فتأكد منه'}}),
+ '1978-6301':jfL('ar,en','https://jiis.uinsa.ac.id/index.php/JIIs/about/editorialPolicies','page',{note:{v:'متخصصة في الإسلام في إندونيسيا'}}),
+ '2468-5534':jfL('ar,en','https://doaj.org/toc/2468-5534','doaj',{note:{v:'متخصصة في الأخلاق الإسلامية'}}),
+ '1411-6855':jfL('ar,en,id','https://ejournal.uin-suka.ac.id/ushuluddin/alquran/about','page',{note:{v:'متخصصة في دراسات القرآن والحديث'}}),
+ '2690-3733':jfL('en','https://mail.ajis.org/index.php/ajiss/about/submissions','guide',{fee:jfFree('https://www.doaj.org/toc/2690-3741')}),
+ '0250-7196':jfL('en','https://hamdardislamicus.com.pk/index.php/hi/ethical-guide','page',{fee:jfFree('https://doaj.org/toc/2789-8490')}),
+ '2232-1314':jfL('en','https://www.ukm.my/ijit/guidelines/','guide',{note:{v:'صفحة أخرى في موقعها تذكر العربية، لكن صفحة التعليمات تقول بالإنجليزية وحدها'}}),
+ '0955-2340':jfL('en','https://academic.oup.com/Jis/pages/General_Instructions'),
+ '1412-0992':jfL('en','https://journal.uii.ac.id/Millah/article/download/47553/19725/164879','guide',{note:{v:'صفحة أقدم تذكر لغات الأمم المتحدة، وتعليمات 2025 تقول بالإنجليزية'}}),
+ '2088-7957':jfL('en','https://jurnalfuf.uinsa.ac.id/index.php/teosofi/about/submissions'),
+ '2089-1490':{fee:jfFree('https://ejournal.uinsalatiga.ac.id/index.php/ijims/authorguidelines','guide')},
+});
 const jfClosed=j=>jfFv(j,'closed');
 const JF_FACTS=(()=>{ const c=(typeof COUNCIL_RAW!=='undefined'&&COUNCIL_RAW&&COUNCIL_RAW.facts)||{}, o={...c}; for(const k in JF_DOCS){ const d=JF_DOCS[k]; if(d.note&&!d.note.url&&d.lang) d.note={...d.note,url:d.lang.url,kind:d.lang.kind}; o[k]={...d,...(c[k]||{})}; } return o; })();
 JFC.setAlt((typeof COUNCIL_RAW!=='undefined'&&COUNCIL_RAW&&COUNCIL_RAW.alt)||{});
@@ -9069,7 +9085,7 @@ function jfEvidence(x,n){
  return `<div class="jf-works"><div class="jf-sub">${L('أقرب ما نشرته','Closest papers it published')}</div><ul>${all.slice(0,n).map(w=>`<li dir="auto">${jfLink(w.url,jfMark(w.title))||jfMark(w.title)} <span class="muted small">(${[w.year,w.doc?L('مثال موثق من موقع المجلة','documented example'):'',JF_EX==='cited'&&!w.doc?L('استشهادات ','citations ')+w.cites:''].filter(Boolean).join(' · ')})</span></li>`).join('')}</ul></div>`;
 }
 const jfNeed=()=>`<span class="jf-need">${L('يحتاج تحققًا','Needs checking')}</span>`;
-const jfKindText=k=>k==='guide'?L('وفق تعليمات المؤلفين','per the author guidelines'):L('وفق صفحة في موقع المجلة','per a page on the journal website');
+const jfKindText=k=>k==='doaj'?L('وفق دليل DOAJ','per DOAJ'):k==='guide'?L('وفق تعليمات المؤلفين','per the author guidelines'):L('وفق صفحة في موقع المجلة','per a page on the journal website');
 const jfSeenLang=k=>L(k==='ar'?'منشورات عربية':'منشورات ب'+(JF_LANGS[k]||k),jfLn(k)+'-language papers');
 function jfLangText(x){
  const l=x.lang||{k:'unknown'}, code=JF_P?JF_P.lang:JF.lang, doc=jfFv(x.j,'lang');
