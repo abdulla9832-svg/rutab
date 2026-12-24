@@ -9029,6 +9029,7 @@ function jfSections(X){
  const ar=JF_P.lang==='ar', ln=ar?L('بالعربية','in Arabic'):L('بالإنجليزية','in English');
  const ta=L(`مجلات تنشر ${ln}`,`Journals that publish ${ln}`), tb=L(`لم يثبت لنا أنها تنشر ${ln}`,`Not confirmed to publish ${ln}`);
  const docs=jfDocList(new Set(X.a.map(x=>x.j.id))), na=X.a.length+docs.length;
+ jfSections.shown=new Set(docs.map(d=>d.id));
  const none=docs.length?'':`<p class="card jf-none">${L(`لم يثبت لنا من البحوث المفحوصة أن مجلة قريبة من موضوعك تنشر ${ln}.`,`Nothing we checked shows a nearby journal publishing ${ln}.`)}</p>`;
  const jump=X.b.length?`<div class="chips jf-jump"><button type="button" class="chip" onclick="jfJump('a')">${ta}: ${na}</button><button type="button" class="chip" onclick="jfJump('b')">${tb}: ${X.b.length}</button></div>`:'';
  const hintB=ar?L('قد تحتاج إلى ترجمة بحثك. ما كُتب عليه «موثّق» فمن موقع المجلة، وغيره لا يعني الرفض؛ تحقّق من تعليمات المؤلفين.','You may need to translate your paper. This does not mean they reject Arabic; check the author guidelines.'):L('تحقّق من لغة النشر في تعليمات المؤلفين.','Check the language policy in the author guidelines.');
@@ -9225,6 +9226,7 @@ function jfNamed(list,open){
 function jfResults(){
  const R=JF_R, box=$('#res'); if(!box) return; if(!R){ return; }
  const P=JF_P, X=jfLists(R), list=X.list, shown=list.slice(0,JF_SHOWN), named=jfFiltered(R.named||[]);
+ jfSections.shown=new Set();
  const notes=[];
  if(R.savedAt) notes.push(`<b>${L('نتائج محفوظة بتاريخ','Saved results from')} ${jfWhen(R.savedAt,true)}.</b> ${R.savedWhy?jfStop(R.savedWhy):jfAgain()}`);
  if(R.offline){ const why=JF.local?L('لأنك طلبت ألا يُرسل شيء خارج المتصفح.','because you asked that nothing be sent outside the browser.'):window.OA_OFF?L('لأن هذه الصفحة لا تتصل بمواقع خارجية.','because this page cannot reach outside sites.'):'';
@@ -9272,7 +9274,7 @@ function jfResults(){
  /* لا نتيجة من البحوث: نعرض ما وُثق قبوله للغة البحث */
  const dl=list.length||R.offline?[]:jfDocList(new Set());
  const docBlock=dl.length?`<section class="jf-sec"><h4>${P.lang==='ar'?L('مجلات موثّق قبولها للعربية','Journals documented to accept Arabic'):L('مجلات موثّق قبولها للإنجليزية','Journals documented to accept English')} <span class="jf-n">${dl.length}</span></h4>${jfDocRows(dl)}</section>`:'';
- box.innerHTML=body+docBlock+jfNamed(named.filter(x=>!dl.some(d=>d.id===x.j.id)),!list.length)+(list.length?how:'')+group(X.otherLang,L('مجلات لم نرصد فيها منشورات بلغة بحثك','Journals with no papers found in your language'))+group(X.overFee,L('مجلات رسومها تتجاوز شرطك','Journals above your fee limit'))+outside;
+ box.innerHTML=body+docBlock+jfNamed(named.filter(x=>!dl.some(d=>d.id===x.j.id)&&!jfSections.shown.has(x.j.id)),!list.length)+(list.length?how:'')+group(X.otherLang,L('مجلات لم نرصد فيها منشورات بلغة بحثك','Journals with no papers found in your language'))+group(X.overFee,L('مجلات رسومها تتجاوز شرطك','Journals above your fee limit'))+outside;
  jfFilterBind();
 }
 function jfEx(k){ JF_EX=k; jfResults(); }
