@@ -2310,10 +2310,18 @@ function oaErr(kind,retry,reset){ const st=kind==='notfound'?404:kind==='busy'||
 let OA_TURN=Promise.resolve(), OA_TURN_AT=0;
 function oaBroad(path){ try{ return (decodeURIComponent(path).match(/ (OR|AND|NOT) /g)||[]).length>5; }catch(e){ return false; } }
 function oaSpace(gap){ const turn=OA_TURN.then(async()=>{ const wait=OA_TURN_AT+gap-Date.now(); if(wait>0) await new Promise(r=>setTimeout(r,wait)); OA_TURN_AT=Date.now(); }); OA_TURN=turn.catch(()=>{}); return turn; }
+/* مفتاح المصدر الجديد يبطئه المصدر: نباعد بين طلبات البحث التي تصل إليه فعلًا، والمخزّن يرجع فورًا */
+let OA_Q=Promise.resolve(), OA_LIVE_AT=0;
+const oaIsSearch=p=>/[?&]search(\.semantic)?=|\.search(\.no_stem)?(:|%3A)/i.test(p);
+function oaPaced(api,path){
+ const run=OA_Q.then(async()=>{ const wait=OA_LIVE_AT+2600-Date.now(); if(wait>0) await new Promise(r=>setTimeout(r,wait));
+  const before=OA_LIVE_AT, sent=Date.now(); OA_LIVE_AT=sent; const x=await api({path}); if(x&&x.cached&&!x.stale) OA_LIVE_AT=before; return x; });
+ OA_Q=run.catch(()=>{}); return run;
+}
 async function oaFetch(path){
  const api=window.RT_API&&window.RT_API.scholar;
  if(api){ /* الموقع الفعلي: كل طلب يمر بخادم المنصة، بمفتاح أو دونه، ولا اتصال مباشر من المتصفح. التخزين والتنظيم وحدود الاستخدام والتسجيل كلها هناك */
-  let x; try{ x=await api({path}); }catch(e){ throw oaErr('upstream'); }
+  let x; try{ x=await (oaIsSearch(path)?oaPaced(api,path):api({path})); }catch(e){ throw oaErr('upstream'); }
   if(x&&x.ok){ OA_AT.set(path,(x.cached&&Date.parse(x.at))||Date.now()); if(x.cached) OA_STATS.cached++; else { OA_STATS.calls++; OA_STATS.cost+=x.cost||0; }
    if(x.stale){ if(!OA_STATS.staleAt||x.at<OA_STATS.staleAt) OA_STATS.staleAt=x.at; OA_STATS.why=x.why||''; } return x.data; }
   throw oaErr((x&&x.kind)||'upstream',x&&x.retry,x&&x.reset);
@@ -7744,9 +7752,12 @@ const bare=u=>String(u||'').split('/').pop();
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
 /* عند ازدحام المصدر (429) ننتظر المدة المطلوبة ونعيد، ولا ننتظر إن كان الحد يوميًّا */
 function patient(get, opt={}){
+ /* مهلة كلية للبحث الواحد: بعدها نعرض ما وصلنا بدل أن يطول الانتظار */
+ const until=Date.now()+(opt.maxWait||120000);
  return async u=>{ for(let i=0;;i++){ try{ return await get(u); }catch(e){
-   const st=e.status||+e.message; if(st!==429||i>=3||e.retry>30||e.kind==='budget'||e.kind==='user_limit') throw e;
-   if(opt.onWait) opt.onWait(); await (opt.sleep||nap)(((e.retry||4)+1+i*2)*1000); } } };
+   const st=e.status||+e.message, s=(e.retry||4)+1+i*2;
+   if(st!==429||i>=4||e.retry>70||e.kind==='budget'||e.kind==='user_limit'||Date.now()+s*1000>until) throw e;
+   if(opt.onWait) opt.onWait(s); await (opt.sleep||nap)(s*1000); } } };
 }
 async function pool(list, n, fn){ const out=new Array(list.length); let k=0;
  await Promise.all(Array.from({length:Math.min(n,list.length)},async()=>{ while(k<list.length){ const i=k++; out[i]=await fn(list[i]); } })); return out; }
@@ -8636,8 +8647,10 @@ async function search2(P, journals, get, opt={}){
  if(!opt.local){
   const sem=semQueries(P), kw=[...kwQueries(P),...issnQuery(P,candidates(P,journals))];
   sent=sem.length+kw.length;
-  const semRun=(async()=>{ const out=[]; for(const u of sem){ try{ out.push({works:worksOf(await get(u)),sem:true}); semOk++; }catch(e){ bad(e); if(e.kind==='budget'||e.kind==='user_limit') break; } } return out; })();
-  const [a,b]=await Promise.all([semRun, pool(kw,2,u=>get(u).then(w=>({works:worksOf(w),sem:false}),e=>({works:bad(e),sem:false})))]);
+  let done=0; const step=()=>{ if(opt.onStep) opt.onStep(++done,sent); };
+  if(opt.onStep) opt.onStep(0,sent);
+  const semRun=(async()=>{ const out=[]; for(const u of sem){ try{ out.push({works:worksOf(await get(u)),sem:true}); semOk++; step(); }catch(e){ bad(e); step(); if(e.kind==='budget'||e.kind==='user_limit') break; } } return out; })();
+  const [a,b]=await Promise.all([semRun, pool(kw,2,u=>get(u).then(w=>(step(),{works:worksOf(w),sem:false}),e=>(step(),{works:bad(e),sem:false})))]);
   sets=[...a,...b];
  }
  const offline=!!opt.local||(sent>0&&failed===sent), facts=opt.facts;
@@ -8841,9 +8854,11 @@ async function jfSearch(){
  $('#res').innerHTML=`<div class="card jf-wait">${stLoad(local?'جارٍ المطابقة…':'نبحث عن بحوث قريبة من موضوعك في المعنى، ثم نطابقها بقوائم الجامعة…')}</div>`;
  $('#res').scrollIntoView({behavior:'smooth',block:'nearest'});
  let R;
- const onWait=()=>{ if(seq===JF_SEQ) $('#res').innerHTML=`<div class="card jf-wait">${stLoad('مصدر البحوث مزدحم، ننتظر المدة التي طلبها ثم نكمل…')}</div>`; };
+ const say=t=>{ if(seq===JF_SEQ) $('#res').innerHTML=`<div class="card jf-wait">${stLoad(t)}</div>`; };
+ const onWait=s=>say(L(`مصدر البحوث مزدحم، ننتظر ${s||''} ثانية ثم نكمل وحدنا…`,`The source is busy; waiting ${s||''} seconds, then continuing…`));
+ const onStep=(k,n)=>say(k<n?L(`نفحص البحوث المنشورة: ${k} من ${n}. أول بحث قد يأخذ نصف دقيقة.`,`Checking published papers: ${k} of ${n}. A first search can take half a minute.`):L('نطابق النتائج بقوائم الجامعة…','Matching against the university lists…'));
  const S0={...OA_STATS}; OA_STATS.staleAt=''; OA_STATS.why='';
- try{ R=await JFC.search2(P,JOURNALS,oa,{field:P.field,expand:JF.expand,local,facts:jfFacts,onWait}); }
+ try{ R=await JFC.search2(P,JOURNALS,oa,{field:P.field,expand:JF.expand,local,facts:jfFacts,onWait,onStep}); }
  catch(e){ if(seq!==JF_SEQ) return; console.error(e); $('#res').innerHTML=stErr('تعذّر إتمام البحث','أعد المحاولة بعد قليل.'); if(btn) btn.disabled=false; return; }
  if(seq!==JF_SEQ) return;
  R.staleAt=OA_STATS.staleAt; R.stats={calls:OA_STATS.calls-S0.calls,cached:OA_STATS.cached-S0.cached,cost:OA_STATS.cost-S0.cost};
