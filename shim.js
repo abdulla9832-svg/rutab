@@ -2,7 +2,8 @@
    يُحمَّل قبل سكربتات الصفحة، فيجهّز بيانات المستخدم والمجلات واللوائح. */
 (function(){
  const RT=window.RT, tok=RT.token();
- if(!tok){ location.replace('login.html'); throw new Error('login'); }
+ if(!tok){ const v=new URLSearchParams(location.search).get('view'); /* يُحفظ رقم الطلب ليعود إليه بعد الدخول */
+  location.replace(/^\d{1,12}$/.test(v||'')?'login.html?view='+v:'login.html'); throw new Error('login'); }
  const qv=new URLSearchParams(location.search).get('view');
  const r=RT.callSync('rt_boot',{p_token:tok,p_view:qv?+qv:null});
  if(!r.ok){ if(r.msg!=='AUTH'){ document.write('<p style="font-family:sans-serif;padding:30px" dir="rtl">'+r.msg+' <a href="index.html">الرجوع</a></p>'); } throw new Error('boot'); }
@@ -76,11 +77,13 @@
 #rt-out{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid #9b2c4a;color:#9b2c4a;background:#fff;font-weight:700;font-size:14px;text-decoration:none;cursor:pointer}
 #rt-out:hover,#rt-out:focus-visible{background:#9b2c4a;color:#fff;outline:none}
 #rt-out svg{width:18px;height:18px}
-@media(max-width:760px){#rt-acc .nm,#rt-acc .lnk{display:none}#rt-acc .who{padding:3px;border:none;background:none}#rt-out{padding:0 10px;font-size:13px;min-height:36px}header .hbar{gap:8px}#rt-acc .av{width:30px;height:30px}}@media(max-width:440px){#rt-acc .who{display:none}}`;
+@media(max-width:760px){#rt-acc .nm,#rt-acc .lnk{display:none}#rt-acc .who{padding:3px;border:none;background:none}#rt-out{padding:0 10px;font-size:13px;min-height:36px}header .hbar{gap:8px}#rt-acc .av{width:30px;height:30px}#rt-back{display:inline-flex}}#rt-back{position:fixed;inset-inline-start:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:50;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#4A1F3D;color:#fff;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}@media(min-width:761px){#rt-back{display:none}}@media print{#rt-back{display:none!important}}@media(max-width:440px){#rt-acc .who{display:none}}`;
   document.head.appendChild(st);
   const ini=(B.user.name||'').replace(/^(أ\.د\.|د\.|أ\.)\s*/,'').trim().charAt(0)||'؟';
   const acc=document.createElement('div'); acc.id='rt-acc';
   acc.innerHTML=`${B.viewOnly?'<a class="lnk" href="index.html">رجوع إلى المنصة</a>':''}${B.user.isCouncil?'<a class="lnk" href="admin.html">لوحة الإدارة</a>':''}<div class="who" title="${e(B.user.name)} · ${e(B.user.roleName)}"><span class="av">${e(ini)}</span><span class="nm"><b>${e(B.user.name)}</b><small>${e(B.user.roleName)}${B.user.department?' · '+e(B.user.department):''}</small></span></div><a href="#" id="rt-out" role="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg>خروج</a>`;
+  if(B.viewOnly){ /* على الجوال رابط الرأس مخفي، فيظهر زر عائم للرجوع */
+  const back=document.createElement('a'); back.id='rt-back'; back.href='index.html'; back.textContent='رجوع إلى المنصة'; document.body.appendChild(back); }
   const hb=document.querySelector('header .hbar'); if(hb) hb.appendChild(acc); else document.body.insertBefore(acc,document.body.firstChild);
   document.getElementById('rt-out').onclick=ev=>{ ev.preventDefault(); if(confirm('هل تريد تسجيل الخروج من رتب؟')) RT.logout(); };
  });

@@ -25,7 +25,7 @@ const $=id=>document.getElementById(id);
 try{localStorage.removeItem('rt_token');}catch(e){} RT.setToken('');
 $('f').onsubmit=ev=>{ ev.preventDefault(); $('err').classList.add('hidden'); $('go').disabled=true; $('go').textContent='جارٍ الدخول…';
  RT.call('rt_login_user',{p_user:$('user').value,p_pass:$('pass').value,p_remember:$('rem').checked})
-  .then(d=>{ RT.setToken(d.token); location.href=d.user.isCouncil?'admin.html':'index.html'; })
+  .then(d=>{ RT.setToken(d.token); const v=new URLSearchParams(location.search).get('view'); location.href=/^\d{1,12}$/.test(v||'')?'index.html?view='+v:(d.user.isCouncil?'admin.html':'index.html'); })
   .catch(e=>{ $('err').textContent=e.message; $('err').classList.remove('hidden'); $('go').disabled=false; $('go').textContent='دخول'; });
 };
 </script>
