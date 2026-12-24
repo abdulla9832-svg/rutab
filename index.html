@@ -6720,7 +6720,9 @@ const PATH_STEPS=[
  ['decision','قرار الترقية العلمية أو عدم الموافقة','Promotion decision','المجلس العلمي',''],
  ['execution','متابعة التنفيذ الوظيفي','Employment implementation','الجهة المختصة بالتنفيذ','']];
 const PATH_WHEN={rep_review:'sent',dept_council:'sent',dept_eval:'sent',college_council:'fwd',secretariat_check:'cmt',eligibility:'council',refereeing:'council'};
+const PP_S={};
 function fPathBox(key,S){ if(!(key==='promo'&&window.RT_API&&window.RT_API.path&&S.rid&&S.status&&S.status!=='draft')) return '';
+ PP_S[+S.rid]=S;
  return `<div class="card pp" data-rid="${esc(String(S.rid))}" style="margin-bottom:10px"><h3 style="margin:0 0 6px">${L('مسار طلب الترقية','Promotion request path')}</h3><div class="pp-b small">${L('جارٍ التحميل…','Loading…')}</div></div>`; }
 function fRecBox(S){ if(!(window.RT_API&&window.RT_API.requestRecord&&S.rid&&S.status&&S.status!=='draft')) return '';
  return `<details class="rb" data-rid="${esc(String(S.rid))}" style="margin-bottom:10px"><summary class="small" style="cursor:pointer"><b>${L('السجل العلمي والوظيفي المحفوظ مع الطلب','Record saved with this request')}</b></summary><div class="rb-b small" style="margin-top:6px">${L('جارٍ التحميل…','Loading…')}</div></details>`; }
@@ -6778,8 +6780,53 @@ function ppHTML(x){ if(!x.path) return `<p class="small muted" style="margin:0">
    ${text?`<div style="margin-top:4px">${text}${s&&s.by?` <span class="hint" style="display:inline">(${L('سجّله','by')} ${esc(s.by)} · ${esc(s.at)})</span>`:''}${file}</div>`:''}
    ${can?`<details class="pp-d" style="margin-top:4px" ${now&&!done?'open':''}><summary style="cursor:pointer;color:#4A1F3D;font-weight:700">${done?L('تصحيح بسجل جديد','Correct with a new entry'):L('سجِّل هذه الخطوة','Record this step')}</summary>${ppForm(k,x.demo)}</details>`:''}</div>`; }).join('')
   +`<p class="hint" style="margin:8px 0 0">${L('كل سجل يُحفظ باسم من أدخله وتاريخه، ولا يُعدَّل ولا يُحذف. توصيات المجالس لا تحل محل قرار المجلس العلمي.','Each entry is kept with its author and date and cannot be edited or deleted.')} ${L('حدود النقاط هنا لأعضاء هيئة التدريس؛ وللباحثين المتفرغين في مراكز الأبحاث حدود مختلفة (القواعد التنفيذية، ص22–23) غير مفعَّلة.','These thresholds are for faculty; full-time researchers have different ones, not enabled here.')}</p>`; }
+/* ---------- تقرير القسم في طلب الترقية: ورقة للطباعة من بيانات المسار المحفوظة ---------- */
+const drDate=()=>new Date(Date.now()+3*36e5).toISOString().slice(0,10);
+function drCan(x){ const B=window.RT_BOOT; return !!(x&&x.path&&B&&B.viewOnly&&['head','dean','staff','secretary','admin'].includes((B.user||{}).role)); }
+function drData(x){ const last={}; (x.steps||[]).forEach(s=>{ if(!s.stale) last[s.step]=s; });
+ const g=k=>(last[k]&&last[k].data)||{}; return {rep:g('rep_review'),dc:g('dept_council'),ev:g('dept_eval')}; }
+function drMissing(x){ const d=drData(x), m=[];
+ if(!d.rep.outcome) m.push('مراجعة ممثل الكلية');
+ if(!d.dc.outcome) m.push('توصية مجلس القسم');
+ if(d.ev.teaching==null) m.push('درجات التدريس والخدمة');
+ return m; }
+function drHTML(x,S){ const v=(S&&S.v)||{}, d=drData(x), dots='........................';
+ const val=a=>a==null||a===''?dots:esc(String(a));
+ const day=a=>a?'<span dir="ltr">'+esc(String(a))+'</span>':dots;
+ const row=(k,h)=>`<tr><th style="width:34%">${k}</th><td>${h}</td></tr>`;
+ const tb=h=>`<table class="t">${h}</table>`;
+ const box=(on,t)=>`<div style="margin:2px 0">${on?'☒':'☐'} ${t}</div>`;
+ const t=d.ev.teaching, sv=d.ev.service, sum=(t!=null&&sv!=null)?Math.round((Number(t)+Number(sv))*100)/100:null;
+ const names=d.dc.nominees||[], rows=Math.max(8,names.length);
+ const rec=d.dc.outcome;
+ return (x.demo?'<p class="demo-bar" style="border:1px dashed #8C6A82;border-radius:6px;padding:4px;text-align:center"><b>مثال توضيحي للعرض — لا يمثل معاملة أو قرارًا فعليًا</b></p>':'')
+ +`<div class="pr-head"><div><b>جامعة الإمام عبدالرحمن بن فيصل</b><br>${v.col?'كلية '+esc(String(v.col).replace(/^كلية /,'')):'الكلية: '+dots}<br>${v.dept?'قسم '+esc(String(v.dept).replace(/^قسم /,'')):'القسم: '+dots}</div><div>${S&&S.id?'رقم الطلب: <span dir="ltr">'+esc(S.id)+'</span><br>':''}تاريخ الطباعة: <span dir="ltr">${drDate()}</span></div></div>
+ <h2 style="text-align:center;margin:8px 0">تقرير القسم في طلب الترقية العلمية</h2>
+ <h3>أولًا: بيانات المتقدم</h3>`
+ +tb(row('الاسم',val(v.name))+row('الرتبة الحالية',val(v.rank))+row('الرتبة المطلوبة',val(v.promoTo||x.rank))+row('التخصص العام / الدقيق',val(v.spec)+' / '+val(v.spec2))+row('تاريخ تقديم الطلب',day(S&&S.sentAt?String(S.sentAt).slice(0,10):'')))
+ +`<h3>ثانيًا: التحقق من الملف <small>(ق.ت. م26 أولًا)</small></h3>`
+ +tb(row('ممثل الكلية في المجلس العلمي',d.rep.outcome?esc(d.rep.outcome)+(d.rep.name?' — '+esc(d.rep.name):''):dots))
+ +box(false,'استُلمت المسوغات والمستندات كاملة وتحقق منها القسم.')+box(false,'طُلبت الإفادات من الجهات المعنية عن التدريس وخدمة الجامعة والمجتمع.')
+ +`<h3>ثالثًا: جلسة مجلس القسم <small>(ق.ت. م26 ثانيًا)</small></h3>`
+ +tb(row('رقم الجلسة وتاريخها',val(d.dc.session_no)+' — '+day(d.dc.session_date))+row('تاريخ إتاحة الملف للأعضاء (أسبوعان على الأقل)',day(d.dc.shared_date))+row('من تنحّى لتعارض المصالح',d.dc.outcome?esc(d.dc.recused||'لم يُسجَّل أحد'):dots)+row('الرئيس البديل (إن وجد)',d.dc.outcome?esc(d.dc.chair_sub||'—'):dots))
+ +box(false,'كان التصويت سريًّا.')+box(false,'لم يحضر المتقدم ولا قريبه حتى الدرجة الثانية مناقشة الطلب.')
+ +`<h3>رابعًا: تقويم التدريس وخدمة الجامعة والمجتمع <small>(ق.ت. م27)</small></h3><p style="margin:2px 0">يعبّئه رئيس القسم بالتشاور مع ممثل الكلية وعميدها.</p>`
+ +tb(row('التدريس (من 25)',val(t))+row('خدمة الجامعة والمجتمع (من 15)',val(sv))+row('المجموع (من 40، والحد الأدنى 25)',sum==null?dots:'<b>'+esc(String(sum))+'</b>'+(sum<25?' — <b>أقل من الحد الأدنى</b>':''))+(d.ev.note?row('ملاحظات التقويم',esc(d.ev.note)):''))
+ +`<p style="margin:4px 0">للتحقق قبل التوقيع:</p>`
+ +box(false,'تقويم الأداء السنوي لآخر عامين على الأقل.')+box(false,'متوسط تقويم الطلاب لآخر عامين لا يقل عن «جيد مرتفع».')+box(false,'متوسط تقويم الزملاء لا يقل عن «جيد مرتفع».')+box(false,'ثلاث دورات تدريبية على الأقل في التعليم والتعلم.')+box(false,'أُرفقت المستندات المؤيدة، وعُبِّئ نموذج التقويم الإلكتروني.')
+ +`<h3>خامسًا: المحكمون المقترحون <small>(ثمانية على الأقل، م26)</small></h3>`
+ +`<table class="t"><tr><th style="width:8%">م</th><th>الاسم، والرتبة، والتخصص، والجهة، ووسيلة التواصل</th></tr>${Array.from({length:rows},(_,i)=>`<tr><td>${i+1}</td><td style="height:20px">${names[i]?esc(names[i]):''}</td></tr>`).join('')}</table>`
+ +`<h3>سادسًا: توصية مجلس القسم</h3>`
+ +box(rec==='يوصي بالموافقة','يوصي المجلس برفع الطلب إلى مجلس الكلية.')+box(rec==='لا يوصي','لا يوصي المجلس.')
+ +`<p>الأسباب: ${d.dc.reasons?'<span style="white-space:pre-wrap">'+esc(d.dc.reasons)+'</span>':dots+dots}</p>`
+ +(d.dc.note?`<p>ملاحظات المجلس: ${esc(d.dc.note)}</p>`:'')
+ +`<h3>التوقيعات</h3><table class="t"><tr><th style="width:30%">الصفة</th><th>الاسم</th><th style="width:25%">التوقيع</th></tr>${['رئيس القسم ورئيس المجلس','عضو اللجنة (إن وجدت)','عضو اللجنة (إن وجدت)','أمين مجلس القسم'].map(r=>`<tr><td style="height:30px">${r}</td><td></td><td></td></tr>`).join('')}</table>
+ <p style="font-size:9pt;margin-top:8px">ورقة مساعدة من منصة رُتَب، تُعبّأ من سجلات مسار الطلب، ولا تغني عن محضر المجلس ولا عن نموذج التقويم المعتمد.</p>`; }
+function drBar(x){ const m=drMissing(x);
+ return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px"><button type="button" class="btn p sm" data-drep="1"><svg class="ico s" aria-hidden="true"><use href="#i-print"/></svg> ${L('تقرير القسم للطباعة','Department report')}</button><span class="hint" style="display:inline">${m.length?L('لم يُسجَّل بعد: ','Not recorded yet: ')+m.map(T).join('، ')+L(' — تظهر فراغاتٍ في الورقة.',' — left blank in the sheet.'):L('تُملأ من سجلات المسار أدناه.','Filled from the path records below.')}</span></div>`; }
 function ppLoad(box){ const id=+box.dataset.rid, b=box.querySelector('.pp-b');
- window.RT_API.path(id).then(x=>{ b.innerHTML=ppHTML(x); if(typeof fixDates==='function') fixDates(b);
+ window.RT_API.path(id).then(x=>{ b.innerHTML=(drCan(x)?drBar(x):'')+ppHTML(x); if(typeof fixDates==='function') fixDates(b);
+  b.querySelectorAll('[data-drep]').forEach(btn=>btn.onclick=()=>{ const pr=$('#print-report'); if(!pr) return; pr.innerHTML=drHTML(x,PP_S[id]); doPrint(T('تقرير القسم')); });
   b.querySelectorAll('form.pp-f').forEach(fm=>fm.onsubmit=ev=>{ ev.preventDefault(); const p={}; fm.querySelectorAll('[data-pf]').forEach(e=>{ if(e.value!=='') p[e.dataset.pf]=e.value; });
    const msg=fm.querySelector('.pp-m'), btn=fm.querySelector('button[type=submit]'), fi=fm.querySelector('[data-pfile]'), f=fi&&fi.files&&fi.files[0];
    if(f&&f.size>5*1024*1024){ msg.textContent=L('حجم المرفق أكبر من 5 ميجابايت.','The file is larger than 5 MB.'); return; }
@@ -6841,7 +6888,7 @@ function prevSave(name){
    +'#prev-ov .prev-acts{display:flex;gap:6px;flex-wrap:wrap}'
    +'#prev-ov .prev-sheet{background:#fff;color:#000;max-width:820px;margin:0 auto;padding:22px 26px;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.25)}'
    +'#prev-ov #print-report{display:block!important;font-size:11pt;color:#000}'
-   +'@media print{ @page{@bottom-center{content:"مثال توضيحي للعرض — لا يمثل معاملة أو قرارًا فعليًا";font-size:8pt}} body>*:not(#prev-ov){display:none!important} body>#prev-ov{display:block!important} #prev-ov{position:static!important;background:#fff!important;padding:0!important;overflow:visible!important} #prev-ov .prev-bar{display:none!important} #prev-ov .prev-sheet{box-shadow:none!important;border-radius:0!important;padding:0!important;max-width:none!important} }';
+   +'@media print{ @page{@bottom-center{content:"مثال توضيحي للعرض — لا يمثل معاملة أو قرارًا فعليًا";font-size:8pt}} html,body{padding:0!important;margin:0!important;min-height:0!important;height:auto!important;background:#fff!important} body>*:not(#prev-ov){display:none!important} body>#prev-ov{display:block!important} #prev-ov{position:static!important;background:#fff!important;padding:0!important;overflow:visible!important} #prev-ov .prev-bar{display:none!important} #prev-ov .prev-sheet{box-shadow:none!important;border-radius:0!important;padding:0!important;max-width:none!important} }';
   document.head.appendChild(s);
 })();
 
