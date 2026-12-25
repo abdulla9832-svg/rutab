@@ -8766,10 +8766,46 @@ return {setAlt,setGloss,alignEn,fieldOf,concepts,cover,level,semQueries,kwQuerie
 })();
 
 /* ===================== اختر مجلة لبحثك: الواجهة ===================== */
-const JF_DEF={off:[],add:[],syn:{},sendAbs:false,title:'',en:'',enOf:'',abs:'',kw:'',spec:'',specTouched:false,type:'',typeTouched:false,lang:'',langTouched:false,tr:false,goal:'promo',fee:'any',limit:'',past:'',expand:false,local:false,terms:'',more:'',fq:[],fi:'',fc:'',oa:false,sort:'near'};
+const JF_DEF={off:[],add:[],syn:{},sendAbs:false,title:'',en:'',enOf:'',enAuto:false,abs:'',kw:'',spec:'',specTouched:false,type:'',typeTouched:false,lang:'',langTouched:false,tr:false,goal:'promo',fee:'any',limit:'',past:'',expand:false,local:false,terms:'',more:'',fq:[],fi:'',fc:'',oa:false,sort:'near'};
 let JF=Object.assign({},JF_DEF,store.get('jf_form',{}));
 let JF_P=null, JF_R=null, JF_SHOWN=5, JF_SHOWN_B=5, JF_EX='near', JF_DIR=null, JF_SEQ=0;
 const jfSave=()=>store.set('jf_form',JF);
+
+/* ---------- ترجمة العنوان العربي آليًّا بخدمة MyMemory المجانية (دون مفتاح) ----------
+   الترجمة العامة تخطئ في مصطلحات الفقه وأصوله (تجعل «الأصولية» تشددًا، و«النوازل» طوارئ)،
+   فإن كان العنوان شرعيًّا وضّحنا المصطلح قبل الإرسال */
+const JF_TERMS=[
+ [/تخريج الفروع (?:على|من) ال[أا]صول/g,()=>" takhrij al-furu' 'ala al-usul "],
+ [/(ال|لل)?قواعد (?:ال)?[أا]صولية/g,(m,a)=>(a==='لل'?'ل':'')+'قواعد أصول الفقه'],
+ [/(ال|لل)[أا]صولي(?:ين|ون)(?![\u0621-\u0652])/g,(m,a)=>(a==='لل'?'ل':'')+'علماء أصول الفقه'],
+ /* «الأصولية» بمعنى التشدد (حركات أصولية) تبقى كما هي */
+ [/(?<![\u0621-\u0652])(?<!(?:حرك[ةه]|حركات|جماعة|جماعات|تيار|تيارات|تنظيم|تنظيمات) )(ال|لل)?[أا]صولي(?:ة|اً|ًا)?(?![\u0621-\u0652])(?! (?:الدينية|المسيحية|اليهودية|المتطرفة|المعاصرة في السياسة))/g,(m,a)=>a==='لل'?'لأصول الفقه':'في أصول الفقه',1],
+ [/(ال|لل)نوازل(?![\u0621-\u0652])/g,(m,a)=>a+'قضايا المعاصرة',1],
+ [/(^|\s)([وف]?[بكل]?)نوازل (?=\S)/g,(m,a,b)=>a+b+'قضايا معاصرة في ',1],
+ [/(ال|لل)?قواعد (?:ال)?فقهية/g,()=>' Islamic legal maxims '],
+ [/(ال|لل)?(?:مصالح المرسلة|مصلحة المرسلة)/g,()=>' maslaha mursala '],
+ [/تحقيق المناط/g,()=>' tahqiq al-manat '],
+ [/(ال|لل)?[إا]جتهاد(?![\u0621-\u0652])/g,()=>' ijtihad ',1],
+];
+/* القاعدة المعلَّمة بـ1 لفظها محتمل لغير الفقه، فلا تعمل إلا في العنوان الشرعي */
+const jfTerms=(t,sharia)=>JF_TERMS.reduce((s,[re,f,only])=>only&&!sharia?s:s.replace(re,f),t).replace(/\s+/g,' ').trim();
+const JF_TR=new Map();
+async function jfAutoEn(title){
+ let q=String(title||'').replace(/\s+/g,' ').trim();
+ while(new TextEncoder().encode(q).length>420&&q.includes(' ')) q=q.slice(0,q.lastIndexOf(' ')); // حد الخدمة 500 بايت للطلب
+ if(JF_TR.has(q)) return JF_TR.get(q);
+ const send=jfTerms(q,JFC.fieldOf(q)==='sharia'||/فقه|الشرع|مقاصد|المذهب|الشاطبي|القرافي|الغزالي/.test(q)), stop=new AbortController(), timer=setTimeout(()=>stop.abort(),6000);
+ try{ const x=await (await fetch('https://api.mymemory.translated.net/get?langpair=ar|en&q='+encodeURIComponent(send),{signal:stop.signal})).json();
+  const raw=String((x&&x.responseData&&x.responseData.translatedText)||'');
+  const en=new DOMParser().parseFromString(raw,'text/html').documentElement.textContent.replace(/\s+/g,' ').trim().slice(0,300);
+  const ok=+x.responseStatus===200&&!!en&&jfLatin(en)&&!/MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID /.test(en);
+  if(ok) JF_TR.set(q,en); return ok?en:''; }
+ catch(e){ return ''; } finally{ clearTimeout(timer); }
+}
+/* تعمل في الموقع الفعلي فقط، ولا تمس عنوانًا إنجليزيًّا كتبه الباحث */
+const jfNeedsEn=()=>!JF.local&&!window.OA_OFF&&!!(window.RT_API&&window.RT_API.scholar)&&/[\u0621-\u064A]/.test(JF.title)&&!jfLatin(JF.title)&&!JF.en.trim();
+function jfEnHint(){ const h=$('#jf-enhint'); if(h) h.hidden=!(JF.enAuto&&JF.en); }
+function jfDropAuto(){ if(!JF.enAuto) return; JF.en=''; JF.enOf=''; JF.enAuto=false; const e=$('#qe'); if(e) e.value=''; jfEnHint(); }
 const JF_LANGS={ar:'العربية',en:'الإنجليزية',fr:'الفرنسية',tr:'التركية',id:'الإندونيسية',ms:'الملايوية',fa:'الفارسية'};
 const JF_GOALS={promo:'الترقية',reward:'مكافأة النشر',both:'الترقية ومكافأة النشر',explore:'الاستكشاف العلمي'};
 const JF_LANGS_EN={ar:'Arabic',en:'English',fr:'French',tr:'Turkish',id:'Indonesian',ms:'Malay',fa:'Persian'};
@@ -8915,7 +8951,8 @@ function jfTypeOptions(field){ const o={}; jfTypes(field).forEach(k=>o[k]=jfTy(k
 const jfPrivacy=()=>{
  if(JF.local) return L('اخترت ألا يُرسل شيء خارج المتصفح؛ المطابقة عندئذ بأسماء المجلات فقط.','You chose to send nothing outside the browser; matching then uses journal names only.');
  const via=JF_VIA||(window.RT_API&&window.RT_API.scholar)?L('إلى خادم المنصة ثم إلى خدمة OpenAlex الخارجية دون اسمك','to the platform server and then, without your name, to the external OpenAlex service'):L('من متصفحك إلى خدمة OpenAlex الخارجية','from your browser to the external OpenAlex service');
- return L(`عند البحث يُرسل عنوان بحثك وكلماته${JF.sendAbs?' وملخصك':''} ${via}.`,`When you search, your title and its keywords${JF.sendAbs?' and abstract':''} are sent ${via}.`);
+ const tr=window.RT_API&&window.RT_API.scholar?L(' وإن كان العنوان بالعربية يُرسل أيضًا إلى خدمة ترجمة خارجية (MyMemory) ليترجم.',' An Arabic title is also sent to an external translation service (MyMemory).'):'';
+ return L(`عند البحث يُرسل عنوان بحثك وكلماته${JF.sendAbs?' وملخصك':''} ${via}.`,`When you search, your title and its keywords${JF.sendAbs?' and abstract':''} are sent ${via}.`)+tr;
 };
 function jfForm(){
  const box=$('#t-search'); if(!box) return;
@@ -8924,7 +8961,7 @@ function jfForm(){
   <label class="f jf-big" for="qi">${L('عنوان بحثك أو فكرته','Your title or research idea')}</label>
   <textarea id="qi" rows="2" dir="auto" placeholder="${L('مثال: حجية قول الصحابي وأثره في الفروع الفقهية','e.g. Compressive strength of geopolymer concrete')}">${esc(JF.title)}</textarea>
   <div id="jf-enrow" ${jfLatin(JF.title)?'hidden':''}><label class="f" for="qe">${L('العنوان بالإنجليزية','Title in English')} <span class="muted small">${L('(اختياري، يجعل البحث أدق)','(optional, sharpens the search)')}</span></label>
-   <input type="text" id="qe" dir="ltr" value="${esc(JF.en)}" placeholder="e.g. The effect of active learning on critical thinking"></div>
+   <input type="text" id="qe" dir="ltr" value="${esc(JF.en)}" placeholder="e.g. The effect of active learning on critical thinking"><p class="muted small" id="jf-enhint" ${JF.enAuto&&JF.en?'':'hidden'}>${L('ترجمة آلية، راجعها. وإن عدّلتها فأعد البحث.','Machine translation; check it. If you change it, search again.')}</p></div>
   <div class="jf-bar">
    <button class="btn p jf-go" id="go" type="button"><svg class="ico"><use href="#i-search"/></svg>${L('ابحث عن مجلة','Find journals')}</button>
    <button class="btn g sm" id="upbtn" type="button">${L('أرفق ملف البحث','Attach your paper')}</button><input type="file" id="upf" accept=".docx,.pdf,.txt" hidden>
@@ -8977,8 +9014,8 @@ function jfStaleEn(title){
 function jfBind(){
  const on=(id,ev,f)=>{ const e=$(id); if(e) e.addEventListener(ev,()=>{ f(e); jfSave(); }); };
  const priv=()=>{ $('#jf-priv').textContent=jfPrivacy(); };
- on('#qi','input',e=>{ Object.assign(JF,{title:e.value},jfFresh()); jfStaleEn(e.value); $('#jf-enrow').hidden=jfLatin(e.value); });
- on('#qe','input',e=>{ JF.en=e.value; JF.enOf=JF.title; });
+ on('#qi','input',e=>{ Object.assign(JF,{title:e.value},jfFresh()); jfDropAuto(); jfStaleEn(e.value); $('#jf-enrow').hidden=jfLatin(e.value); });
+ on('#qe','input',e=>{ JF.en=e.value; JF.enOf=JF.title; JF.enAuto=false; jfEnHint(); });
  $('#qe').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); run(); } });
  on('#qi','change',()=>jfSuggest()); on('#qa','input',e=>{ JF.abs=e.value; }); on('#qa','change',()=>jfSuggest());
  on('#jf-sendabs','change',e=>{ JF.sendAbs=e.checked; priv(); });
@@ -8996,7 +9033,7 @@ function jfBind(){
 async function onDraft(f){
  $('#upmsg').innerHTML=stLoad('جارٍ قراءة الملف…');
  try{ const text=await readDraft(f); const k=keyParts(text);
-  if(k.title){ Object.assign(JF,{title:k.title,en:'',enOf:''},jfFresh()); $('#qi').value=k.title; $('#qe').value=''; $('#jf-enrow').hidden=jfLatin(k.title); }
+  if(k.title){ Object.assign(JF,{title:k.title,en:'',enOf:''},jfFresh()); $('#qi').value=k.title; $('#qe').value=''; $('#jf-enrow').hidden=jfLatin(k.title); JF.enAuto=false; jfEnHint(); }
   if(k.kw){ JF.kw=k.kw.slice(0,300); $('#jf-kw').value=JF.kw; }
   JF.abs=k.abs.slice(0,3000); $('#qa').value=JF.abs; jfSave(); jfSuggest();
   $('#upmsg').innerHTML=`<span style="color:var(--ok)">${L(`قُرئ «${esc(f.name)}» داخل متصفحك. راجع العنوان ثم ابحث.`,`“${esc(f.name)}” was read inside your browser. Check the title, then search.`)}</span>`;
@@ -9038,11 +9075,17 @@ function run(reset=true){
  if(reset===false){ if(JF_R) jfResults(); else if(JF_DIR) jfDir(true); return; }
  const t=$('#qi').value;
  if(t!==JF.title){ Object.assign(JF,{title:t,abs:'',kw:'',en:'',enOf:''},jfFresh()); $('#qa').value=''; $('#jf-kw').value=''; $('#qe').value=''; }
- JF.en=jfLatin(t)?'':$('#qe').value; if(JF.en) JF.enOf=t; $('#jf-enrow').hidden=jfLatin(t);
+ if(JF.enAuto&&JF.enOf!==t) jfDropAuto();
+ JF.en=jfLatin(t)?'':$('#qe').value; if(JF.en) JF.enOf=t; $('#jf-enrow').hidden=jfLatin(t); jfEnHint();
  if(!JF.title.trim()){ toast('اكتب عنوان البحث أو فكرته أولًا.'); $('#qi').focus(); return; }
  jfSuggest(); jfSave(); jfSearch();
 }
 async function jfSearch(){
+ if(jfNeedsEn()){ const turn=++JF_SEQ, title=JF.title, b=$('#go'); if(b) b.disabled=true;
+  $('#res').innerHTML=`<div class="card jf-wait">${stLoad(L('نترجم العنوان…','Translating your title…'))}</div>`;
+  const en=await jfAutoEn(title); if(b) b.disabled=false; if(turn!==JF_SEQ) return;
+  if(en&&JF.title===title&&!JF.en.trim()){ JF.en=en; JF.enOf=title; JF.enAuto=true; const e=$('#qe'); if(e) e.value=en; jfSave(); }
+  jfEnHint(); }
  const P=jfProfile(); if(!P.concepts.length&&!P.title){ toast('أضف كلمة تدل على موضوع البحث.'); return; }
  const seq=++JF_SEQ, btn=$('#go'); if(btn) btn.disabled=true;
  JF_R=null; JF_DIR=null; $('#und').innerHTML=''; $('#jf-sum').innerHTML='';
