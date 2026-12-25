@@ -3687,11 +3687,13 @@ let SESS=Object.assign({no:7,year:'1448',date:'',day:'الثلاثاء',time:'10
 if(SESS.year==='1447–1448') SESS.year='1448';
 let SESS_TAB=store.get('sess_tab','agenda');
 const sTot=i=>i.st.reduce((a,b)=>a+b,0);
-const sDefDec=i=>i.k==='pp_res'&&i.votes.filter(Boolean).length<3?'ref4':'ok';
+/* الطلب الوارد إلكترونيًّا يبدأ بلا قرار، فلا يصدر إلا ما اختارته الأمانة */
+const sDefDec=i=>i.live?'none':i.k==='pp_res'&&i.votes.filter(Boolean).length<3?'ref4':'ok';
 /* أمثلة التأجيل والرفض للشخصية التجريبية وحدها؛ وأما ما يقدّمه المستخدم في التجربة (i.live) فمساره كامل */
 const sFixed=i=>DEMO_MODE&&!i.live&&i.name!==DEMO_PERSONA;
 const sDec=i=>sFixed(i)?sDefDec(i):SESS.dec[i.id]||sDefDec(i);
 const sDecText=i=>{ const d=sDec(i), s=SK[i.k];
+ if(d==='none') return 'لم يُحدَّد القرار بعد.';
  if(d==='no') return `عدم الموافقة على ${s.subj(i).replace(/^طلب /,'طلب ')}، للأسباب الآتية: ......................................................`;
  if(d==='defer') return `تأجيل النظر في الموضوع إلى الجلسة القادمة، لاستكمال: ......................................................`;
  if(d==='ref4'&&s.ref4) return s.ref4(i);
@@ -3740,7 +3742,7 @@ function renderSessReport(){ return sReportInner(); }
 function sMinutesHtml(edit){ const M=sMembers(); let n=2;
  const items=sOrdered().map(i=>{ n++; const s=SK[i.k];
   const basis=i.live?`بعد الاطلاع على اعتماد رئيس قسم ${i.dept||'العضو'} وعميد الكلية للطلب إلكترونيًّا، وتوصية اللجنة العلمية المختصة،`:`بعد الاطلاع على توصية مجلس قسم ${i.dept} في جلسته (${i.d1[0]}) بتاريخ ${i.d1[1]}هـ، وتوصية مجلس كلية ${i.col} في جلسته (${i.d2[0]}) بتاريخ ${i.d2[1]}هـ، وعلى تقرير الأمانة باكتمال المسوغات${i.votes?`، وعلى تقارير المحكّمين الثلاثة (موافقة ${i.votes.filter(Boolean).length}، وعدم موافقة ${3-i.votes.filter(Boolean).length})`:''}، وعلى ${s.ref}، وبعد الدراسة والمناقشة:`;
-  const sel=edit&&!sFixed(i)?`<select class="sess-dec" data-id="${i.id}">${[['ok','موافقة'],...(s.ref4?[['ref4','إحالة إلى محكّم رابع']]:[]),['no','عدم الموافقة'],['defer','تأجيل']].map(([v,t])=>`<option value="${v}" ${sDec(i)===v?'selected':''}>${t}</option>`).join('')}</select>`:'';
+  const sel=edit&&!sFixed(i)?`<select class="sess-dec" data-id="${i.id}">${[...(i.live?[['none','لم يُحدَّد']]:[]),['ok','موافقة'],...(s.ref4?[['ref4','إحالة إلى محكّم رابع']]:[]),['no','عدم الموافقة'],['defer','تأجيل']].map(([v,t])=>`<option value="${v}" ${sDec(i)===v?'selected':''}>${t}</option>`).join('')}</select>`:'';
   return `<div class="mn-item"><p class="mn-subj">الموضوع (${n}): ${esc(s.subj(i))}.<span class="mn-id"> رقم الطلب: ${i.id}</span></p><p>${esc(basis)}</p><p class="mn-dec"><b>قرر المجلس:</b> ${esc(sDecText(i))} ${sel}</p>${demoTag(1)}</div>`; }).join('');
  return `<div class="mn" dir="rtl" lang="ar">${demoBar(1)}
  <p class="mn-c">بسم الله الرحمن الرحيم</p>
@@ -4225,7 +4227,7 @@ let ARCH_Q=store.get('arch_q',''), ARCH_K=store.get('arch_k','all');
 const ARCH_REAL=[];
 const archAll=()=>[...ARCH_REAL,...store.get('arch_added',[]),...ARCH_DEMO.map(x=>({...x,demo:true}))];
 function archAddSession(){ if(typeof SESS_ITEMS==='undefined') return; const add=store.get('arch_added',[]); const map={pa_init:'pa',pa_res:'pa',pp_res:'pp',ap:'ap',sb:'sb',sbr:'sb',ct:'ct',ex:'ex',pb:'pb'};
- const now=SESS_ITEMS.map(i=>({s:String(SESS.no),y:1448,k:map[i.k],d:({ok:'ok',no:'no',defer:'defer',ref4:'ref'})[sDec(i)],subj:SK[i.k].subj(i),txt:sDecText(i),ref:SK[i.k].ref,tags:'',id:i.id}));
+ const now=SESS_ITEMS.filter(i=>sDec(i)!=='none').map(i=>({s:String(SESS.no),y:1448,k:map[i.k],d:({ok:'ok',no:'no',defer:'defer',ref4:'ref'})[sDec(i)],subj:SK[i.k].subj(i),txt:sDecText(i),ref:SK[i.k].ref,tags:'',id:i.id}));
  const ids=new Set(add.map(x=>x.id)); const nw=now.filter(x=>!ids.has(x.id)); store.set('arch_added',[...nw,...add]); toast(T(`أُضيف ${nw.length} قرارًا إلى الأرشيف.`)); }
 function renderArch(){ const all=archAll(); archExSeed(all); const okD=all.filter(x=>x.d==='ok'), pend=okD.filter(x=>!ARCH_EX[archKey(x)]).length; const q=norm(ARCH_Q||'').trim(); const qt=q?q.split(/\s+/).filter(w=>w.length>1):[];
  let list=all.filter(x=>ARCH_K==='all'||x.k===ARCH_K).map(x=>{ const h=norm(x.subj+' '+x.txt+' '+x.ref+' '+(x.tags||'')+' '+ARCH_T[x.k]); return {x,sc:qt.reduce((a,w)=>a+(h.includes(w)?1:0),0)}; });
@@ -7131,13 +7133,13 @@ window.vCmtAgenda=function(){ let L=[];
 const V_UNIV=new Set(['appoint','contract','ret','sab','ct']);
 const V_ARCHK={promo:'pa',appoint:'ap',sab:'sb',ct:'ct',rpub:'ex',pub:'pb',award:'ts'};
 window.sessApply=function(){ const L=SESS_ITEMS.filter(i=>i.live&&['ok','no'].includes(sDec(i))); if(!L.length){ alert('اختر قرار كل طلب في «نص المحضر» أولًا.'); return; }
- if(!confirm(`سيُثبت قرار المجلس في ${L.length} طلبًا في المحضر، ويبقى إبلاغها حتى يُعتمد المحضر. متابعة؟`)) return;
+ if(!confirm(`سيُثبت القرار في المحضر لهذه الطلبات فقط:\n${L.map(i=>`${i.id}: ${sDec(i)==='ok'?'موافقة':'عدم الموافقة'}`).join('\n')}\n\nويبقى إبلاغها حتى يُعتمد المحضر. متابعة؟`)) return;
  const d=new Date().toISOString().slice(0,10); let n=0;
  L.forEach((i,ix)=>{ const res=sDec(i)==='ok'?'موافقة':'عدم الموافقة', no=`${SESS.no}/${ix+1}/1448`;
   if(window.RT_BOOT&&RT_BOOT.act){ if(RT_BOOT.act(i.rid,{to:'mins',res:res,no:no})) n++; return; }
   const A=fAll(), S=A[i.form]; if(!S) return; S.dec=Object.assign(S.dec||{},{res:res,no:no,date:d,sess:SESS.no}); S.status='mins'; (S.log=S.log||[]).push([d,`أصدر المجلس العلمي قراره في الجلسة (${sNo()}) برقم ${no}، بانتظار اعتماد المحضر`]); A[i.form]=S; fSaveAll(A); n++; });
  if(!n&&window.RT_BOOT) return;
- alert(`ثُبّت القرار في ${n} طلبًا. اعتمد المحضر بعد توقيعه، فتُبلَّغ القرارات.`); if(window.RT_BOOT) location.reload(); else renderAdmin(); };
+ alert(`ثُبّت القرار. عدد الطلبات: ${n}. اعتمد المحضر بعد توقيعه، فتُبلَّغ القرارات.`); if(window.RT_BOOT) location.reload(); else renderAdmin(); };
 window.sessApprove=function(){ if(window.RT_BOOT){ const L=(RT_BOOT.inbox||[]).filter(r=>r.status==='mins'); if(!L.length) return; if(!confirm(`اعتماد المحضر وإبلاغ ${L.length} ${L.length===1?'قرار':'قرارات'} إلى أصحابها ورؤساء أقسامهم وإدارة الكلية؟`)) return; L.forEach(r=>RT_BOOT.act(r.id,{to:(V_UNIV.has(r.form_key)&&r.res==='موافقة')?'univ':'done'})); location.reload(); return; }
  const A=fAll(), ks=Object.keys(A).filter(k=>FORMS[k]&&A[k].status==='mins'); if(!ks.length) return;
  if(!confirm(`اعتماد المحضر وإبلاغ ${ks.length} ${ks.length===1?'قرار':'قرارات'} إلى أصحابها ورؤساء أقسامهم وإدارة الكلية؟`)) return;
