@@ -7811,9 +7811,11 @@ const nap=ms=>new Promise(r=>setTimeout(r,ms));
 function patient(get, opt={}){
  /* مهلة كلية للبحث الواحد: بعدها نعرض ما وصلنا بدل أن يطول الانتظار */
  const until=Date.now()+(opt.maxWait||120000);
- return async u=>{ for(let i=0;;i++){ try{ return await get(u); }catch(e){
+ return async u=>{ const sem=/search\.semantic=/.test(u); for(let i=0;;i++){ try{ return await get(u); }catch(e){
    const st=e.status||+e.message, s=(e.retry||4)+1+i*2;
-   if(st!==429||i>=4||e.retry>70||e.kind==='budget'||e.kind==='user_limit'||Date.now()+s*1000>until) throw e;
+   if(sem&&st===429) e.sem=true;
+   /* البحث بالمعنى تكميلي: إن طلب المصدر مهلة طويلة تجاوزناه ولا نُبقي الباحث ينتظر */
+   if(st!==429||(sem&&s>10)||i>=4||e.retry>70||e.kind==='budget'||e.kind==='user_limit'||Date.now()+s*1000>until) throw e;
    if(opt.onWait) opt.onWait(s); await (opt.sleep||nap)(s*1000); } } };
 }
 async function pool(list, n, fn){ const out=new Array(list.length); let k=0;
@@ -8745,7 +8747,7 @@ async function search2(P, journals, get, opt={}){
   sent=sem.length+kw.length;
   let done=0; const step=()=>{ if(opt.onStep) opt.onStep(++done,sent); };
   if(opt.onStep) opt.onStep(0,sent);
-  const semRun=(async()=>{ const out=[]; for(const u of sem){ try{ out.push({works:worksOf(await get(u)),sem:true}); semOk++; step(); }catch(e){ bad(e); step(); if(e.kind==='budget'||e.kind==='user_limit') break; } } return out; })();
+  const semRun=(async()=>{ const out=[]; for(const u of sem){ try{ out.push({works:worksOf(await get(u)),sem:true}); semOk++; step(); }catch(e){ bad(e); step(); if(e.kind==='budget'||e.kind==='user_limit'||e.kind==='busy') break; } } return out; })();
   const [a,b]=await Promise.all([semRun, pool(kw,2,u=>get(u).then(w=>(step(),{works:worksOf(w),sem:false}),e=>(step(),{works:bad(e),sem:false})))]);
   sets=[...a,...b];
  }
@@ -9286,6 +9288,7 @@ function jfStop(e){
  const k=e&&e.kind, when=e&&e.reset?jfWhen(e.reset,true):'', wait=e&&e.retry>30?Math.ceil(e.retry/60):0;
  if(k==='budget') return L(`نفدت ميزانية اليوم لمصدر البحوث، فتوقفنا ولن نعيد المحاولة${when?`؛ تتجدد ${when}`:''}.`,`Today's budget for the publication source is used up, so we stopped${when?`; it renews ${when}`:''}.`);
  if(k==='user_limit') return L(`بلغت حدّك اليومي في هذه الخدمة${when?`؛ يتجدد ${when}`:''}.`,`You reached your daily limit for this service${when?`; it renews ${when}`:''}.`);
+ if(k==='busy'&&e.sem) return L('البحث «بالمعنى» مزدحم الآن عند المصدر، فهذه النتائج أقل دقة. أعد البحث بعد دقيقة أو دقيقتين.','Search by meaning is busy at the source, so these results are less precise. Search again in a minute or two.');
  if(k==='busy') return L(`مصدر البحوث مزدحم، ولم ينجح الطلب بعد إعادة المحاولة.${wait?` طلب المصدر الانتظار نحو ${wait} دقيقة.`:''} `,`The source is busy and retries did not succeed.${wait?` It asks to wait about ${wait} min.`:''} `)+jfAgain();
  if(k==='badkey') return L('مفتاح المصدر على الخادم لا يعمل. أبلغ مشرف المنصة.','The source key on the server is not working. Tell the platform supervisor.');
  return L('تعذّر الوصول إلى مصدر البحوث المنشورة.','Could not reach the publication source.');
